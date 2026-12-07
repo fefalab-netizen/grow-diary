@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a07">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Grow Log</title>
+<style>
+:root{
+  --bg:#060a07; --ink:#eef2ea; --dim:#a3b3a6; --faint:#6f8073;
+  --serif:Didot,"Bodoni 72","Bodoni MT","Playfair Display","Noto Serif Display","Iowan Old Style","Palatino Linotype",Palatino,ui-serif,Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Code",Menlo,Consolas,"Roboto Mono","DejaVu Sans Mono",monospace;
+  --cond:"Avenir Next Condensed","DIN Condensed",Bahnschrift,"Roboto Condensed","Arial Narrow","Nimbus Sans Narrow","Helvetica Neue",system-ui,sans-serif;
+  --ac:#c4f02e; --acrgb:196,240,46; --on:#0b1204;
+  --vio:#a77bff; --viorgb:167,123,255;
+  --line:rgba(255,255,255,.14); --glass:rgba(255,255,255,.065);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.3 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-stage=germination]{--ac:#bff5dc;--acrgb:191,245,220;--on:#06140e}
+[data-stage=seedling]{--ac:#9be564;--acrgb:155,229,100;--on:#0a1604}
+[data-stage=veg]{--ac:#c4f02e;--acrgb:196,240,46;--on:#0b1204}
+[data-stage=flower]{--ac:#a77bff;--acrgb:167,123,255;--on:#0d0620}
+[data-stage=harvest]{--ac:#ffb23e;--acrgb:255,178,62;--on:#1b0f00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.4 var(--sans);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:radial-gradient(120% 55% at 0% 0%,rgba(112,66,176,.42),transparent 62%),
+             radial-gradient(90% 50% at 100% 10%,rgba(var(--acrgb),.16),transparent 64%),
+             linear-gradient(180deg,#08110b 0%,#050806 65%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:var(--grain);opacity:.075}
+body.noscroll{overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:relative;max-width:720px;margin:0 auto;padding:0 18px calc(132px + env(safe-area-inset-bottom))}
+
+/* top bar (glass) */
+.topbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 -18px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
+  background:linear-gradient(rgba(6,10,7,.7),rgba(6,10,7,.28));-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.eyebrow{display:inline-block;font:700 13px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ac)}
+.eyebrow.hatch::after{content:"";display:block;width:100%;height:6px;margin-top:5px;background:repeating-linear-gradient(135deg,var(--ac) 0 2px,transparent 2px 6px);opacity:.85}
+.iconbtn{width:46px;height:46px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:8px;padding:0;text-decoration:none;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.iconbtn.round{border-radius:50%}
+.title{font:italic 400 clamp(58px,18vw,96px)/.92 var(--serif);letter-spacing:-.025em;margin:18px 0 12px;text-wrap:balance}
+.summary{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink);margin-bottom:22px}
+.sub{font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* buttons */
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);font:600 15px var(--sans);
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--ac);color:var(--on);border-color:transparent}
+.btn.dng{color:#ff9d9d;border-color:rgba(255,130,130,.5);background:rgba(255,90,90,.06)}
+.btn.big{width:100%;min-height:54px;font-size:17px}
+.btn:disabled{opacity:.5}
+.brut{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:2px solid var(--ac);background:var(--ac);color:var(--on);
+  font:800 18px var(--sans);text-decoration:none;border-radius:2px;box-shadow:6px 6px 0 rgba(var(--acrgb),.34);transition:transform .08s,box-shadow .08s}
+.brut:active{transform:translate(5px,5px);box-shadow:1px 1px 0 rgba(var(--acrgb),.34)}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;gap:7px;font:700 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:6px 9px;border-radius:5px;background:var(--ac);color:var(--on);white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+.badge.line{background:rgba(var(--acrgb),.13);color:var(--ac);border:1px solid var(--ac);font-size:12px;padding:8px 12px;border-radius:7px}
+
+/* home bento */
+.bento{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:28px;gap:10px;grid-auto-flow:row dense;align-items:stretch}
+.card{position:relative;display:flex;flex-direction:column;min-width:0;padding:12px;text-decoration:none;color:inherit;overflow:hidden;
+  border:1px solid var(--line);border-radius:18px;
+  background:radial-gradient(130% 70% at 100% 0%,rgba(var(--acrgb),.2),transparent 62%),linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+  -webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.35)}
+.card.t{grid-row:span 9}.card.m{grid-row:span 8;transform:translateY(12px)}.card.s{grid-row:span 6;transform:rotate(-1.2deg)}
+.card.solo{grid-column:1/-1}
+.card.notch{clip-path:polygon(0 0,calc(100% - 32px) 0,100% 32px,100% 100%,0 100%)}
+.card.notch::after{content:"";position:absolute;top:0;right:0;width:32px;height:32px;pointer-events:none;
+  background:linear-gradient(to top right,transparent calc(50% - .75px),rgba(255,255,255,.34) calc(50% - .75px),rgba(255,255,255,.34) calc(50% + .75px),rgba(var(--acrgb),.08) calc(50% + .75px))}
+.thumb{display:block;width:100%;object-fit:cover;background:#101a13;min-height:0}
+.thumb.ph{display:flex;align-items:center;justify-content:center;color:rgba(var(--acrgb),.55);background:radial-gradient(80% 80% at 50% 40%,rgba(var(--acrgb),.2),#0c1510)}
+.thumb.ph .ico{width:46%;height:46%;stroke-width:1.2}
+.card.t .thumb{position:absolute;inset:0;height:100%;border-radius:0}
+.card.t::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(6,10,7,.05) 30%,rgba(6,10,7,.9) 88%)}
+.card.m .thumb{flex:1;margin:0 0 10px;border-radius:62% 38% 55% 45% / 46% 58% 42% 54%}
+.card.s .thumb{flex:1;margin:0 0 8px;border-radius:30% 70% 40% 60% / 55% 38% 62% 45%}
+.cbody{position:relative;z-index:2;margin-top:auto;display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0}
+.cname{font:700 clamp(21px,6.6vw,28px)/.95 var(--cond);text-transform:uppercase;letter-spacing:.015em;overflow-wrap:anywhere}
+.card.s .cname{font-size:clamp(18px,5.4vw,22px)}
+.cstrain{font:500 11px/1.2 var(--mono);color:var(--dim);overflow-wrap:anywhere}
+.cday{font:700 clamp(24px,7.4vw,32px)/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+.card.s .cday{font-size:clamp(20px,6vw,24px)}
+.empty{padding:30px 20px;text-align:center;border:1px dashed var(--line);border-radius:18px;background:var(--glass)}
+.empty .ico{width:54px;height:54px;color:var(--ac);stroke-width:1.2;margin-bottom:8px}
+.empty h2{font:italic 400 30px var(--serif);margin-bottom:6px}
+.empty p{color:var(--dim);margin-bottom:16px}
+.storline{font:500 11px/1.5 var(--mono);letter-spacing:.06em;color:var(--faint);text-align:center;margin-top:26px;text-transform:uppercase}
+.storline.warn{color:#ffb23e}
+
+/* dock */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),680px);z-index:20;display:flex;align-items:center;gap:12px}
+.dock.pill{padding:9px 10px 9px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(16,24,18,.58);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.dock .jr{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);min-height:46px}
+.dock .jr small{display:block;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dock .jr b{display:block;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.dock .newp{margin-left:auto;min-height:50px;padding:0 24px;border-radius:12px;border:0;background:var(--ac);color:var(--on);font:700 16px var(--mono);display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+
+/* plant hero */
+.hero{position:relative;margin:-66px -18px 0;min-height:372px;padding:0 18px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;-webkit-mask-image:linear-gradient(#000 52%,transparent 96%);mask-image:linear-gradient(#000 52%,transparent 96%)}
+.hero-img.ph{display:flex;align-items:center;justify-content:center;color:rgba(var(--acrgb),.4);background:radial-gradient(70% 60% at 60% 30%,rgba(var(--acrgb),.28),transparent 70%)}
+.hero-img.ph .ico{width:150px;height:150px;stroke-width:.9}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(6,10,7,.55) 0,transparent 26%,rgba(6,10,7,.2) 55%,rgba(6,10,7,.85) 100%)}
+.pname{font:italic 400 clamp(50px,15.5vw,84px)/.95 var(--serif);letter-spacing:-.02em;margin-bottom:12px;overflow-wrap:anywhere;text-wrap:balance}
+.pmeta{font:600 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px;color:var(--ink)}
+.herotxt{padding-bottom:58px}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:64px;display:block;pointer-events:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:2px 0 26px}
+.stat{padding:13px 12px 11px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.025));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.stat b{display:block;font:700 clamp(26px,8vw,34px)/1 var(--cond);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
+.stat b i{font-style:normal;font-size:.55em;margin-left:3px;color:var(--dim)}
+.stat small{display:block;margin-top:6px;font:600 10px/1.2 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim)}
+h2.sec{font:italic 400 28px var(--serif);margin:0 0 12px}
+.track{display:grid;grid-template-columns:repeat(5,1fr);padding-right:8px}
+.step{position:relative;height:46px;margin-right:-8px;padding:0;border:0;background:none;min-width:0}
+.step .o,.step .i{position:absolute;inset:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%)}
+.step.first .o,.step.first .i{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
+.step .o{background:rgba(var(--acrgb),.5)}
+.step .i{inset:1.5px;background:#0a110c}
+.step.done .i{background:var(--ac)}
+.step.done .o{background:var(--ac)}
+.step.cur .o{background:var(--ac)}
+.step.cur .i{background:linear-gradient(180deg,rgba(var(--acrgb),.34),rgba(var(--acrgb),.14));box-shadow:inset 0 0 14px rgba(var(--acrgb),.5)}
+.steps-l{display:grid;grid-template-columns:repeat(5,1fr);margin:8px 8px 0 0}
+.steps-l span{font:600 10px/1.35 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-align:center;color:var(--dim);min-width:0}
+.steps-l span.cur{color:var(--ac)}
+.steps-l span small{display:block;font-size:9px;letter-spacing:.03em;color:var(--faint);text-transform:none}
+.tip{display:flex;gap:10px;align-items:flex-start;margin:16px 0 14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font:italic 400 18px/1.35 var(--serif)}
+.tip::after{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-top:11px;box-shadow:0 0 10px var(--ac)}
+.guide{margin:18px 0 8px}
+details.g{margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+details.g summary{list-style:none;display:flex;align-items:center;gap:10px;padding:0 14px;min-height:52px;cursor:pointer}
+details.g summary::-webkit-details-marker{display:none}
+details.g summary b{font:700 18px var(--cond);text-transform:uppercase;letter-spacing:.04em}
+details.g summary small{font:500 11px var(--mono);color:var(--dim);margin-left:auto;text-align:right}
+details.g summary::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ac);flex:none}
+details.g[open]{border-color:rgba(var(--acrgb),.45)}
+details.g.now{background:linear-gradient(165deg,rgba(var(--acrgb),.16),rgba(var(--acrgb),.04));box-shadow:0 0 0 1px rgba(var(--acrgb),.25)}
+details.g .nowtag{font:700 10px var(--mono);letter-spacing:.14em;color:var(--on);background:var(--ac);padding:3px 6px;border-radius:4px}
+details.g ul{margin:0;padding:0 14px 14px 34px}
+details.g li{margin:7px 0;font-size:15px;line-height:1.4;color:#dce6dd}
+details.g li b{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ac);margin-right:6px}
+.legal{font:500 11px/1.5 var(--mono);color:var(--faint);margin:14px 2px 0}
+.tabs{display:flex;gap:8px;margin:30px 0 6px;padding:5px;border:1px solid var(--line);border-radius:14px;background:var(--glass)}
+.tab{flex:1;min-height:46px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;text-decoration:none;font:700 14px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.tab.on{background:var(--ac);color:var(--on)}
+.tab i{font-style:normal;opacity:.75}
+
+/* diary pages */
+.page{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:22px 0 20px;border-top:1px solid rgba(255,255,255,.09)}
+.dt{position:relative;border-right:1px solid rgba(255,255,255,.24);padding-right:10px;display:flex;flex-direction:column;align-items:flex-start;font-family:var(--cond);text-transform:uppercase}
+.dt .mo{font-size:24px;line-height:1;letter-spacing:.06em;font-weight:600}
+.dt .dd{font-size:58px;line-height:.92;font-weight:700;letter-spacing:-.01em}
+.dt .yr{font:500 10px/1.3 var(--mono);color:var(--dim);margin-top:6px;letter-spacing:.06em}
+.dt::after{content:"+";position:absolute;right:-6px;bottom:-4px;font:300 16px/1 var(--mono);color:var(--faint);background:var(--bg)}
+.pg{min-width:0}
+.photo{position:relative;display:block;width:calc(100% - 14px);max-width:360px;margin:8px 0 16px 4px;padding:7px 7px 26px;border:0;background:#ece6d3;border-radius:2px;transform:rotate(var(--rot,1.6deg));box-shadow:0 12px 26px rgba(0,0,0,.55)}
+.photo img{display:block;width:100%;height:auto;max-height:300px;object-fit:cover;background:#222}
+.photo .dayc{position:absolute;right:10px;bottom:6px;font:600 10px var(--mono);letter-spacing:.14em;color:#4a463a}
+.photo::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:25px;margin-left:-46px;transform:rotate(-3deg);background:rgba(232,222,172,.7);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,100% 0,96% 12%,100% 24%,96% 38%,100% 52%,96% 66%,100% 80%,96% 92%,100% 100%,0 100%,4% 86%,0 70%,4% 56%,0 40%,4% 24%)}
+.note{font:italic 400 19px/1.35 var(--serif);color:#e8eee6;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.chip{font:600 12px/1 var(--mono);padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.25);letter-spacing:.04em;text-transform:uppercase}
+.chip.acc{border-color:rgba(var(--acrgb),.6);color:var(--ac)}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{min-height:46px;font-size:14px}
+.mark{display:flex;align-items:center;gap:12px;padding:14px 0 6px;font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+.mark::before,.mark::after{content:"";height:1px;flex:1;background:repeating-linear-gradient(90deg,rgba(var(--acrgb),.6) 0 6px,transparent 6px 11px)}
+.mark span{white-space:nowrap}
+.mute{color:var(--dim);text-align:center;padding:26px 8px}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px}
+.gal button{position:relative;aspect-ratio:1;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#101a13}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+.gal span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:left}
+
+/* forms */
+.ftitle{font:italic 400 clamp(44px,13vw,64px)/.95 var(--serif);margin:14px 0 18px}
+.form{display:flex;flex-direction:column;gap:16px}
+.form label.f,.form .f{display:flex;flex-direction:column;gap:7px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);border:0;padding:0;margin:0}
+input,textarea{width:100%;min-height:50px;font:17px var(--sans);color:var(--ink);background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color-scheme:dark;text-transform:none;letter-spacing:0;-webkit-appearance:none;appearance:none}
+textarea{min-height:110px;resize:vertical;font-family:var(--serif);font-style:italic;font-size:19px}
+input::placeholder,textarea::placeholder{color:var(--faint)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rad{display:flex;flex-wrap:wrap;gap:8px}
+.rad label{position:relative;flex:1 1 auto}
+.rad input{position:absolute;opacity:0;inset:0;width:100%;height:100%;min-height:0;cursor:pointer;z-index:1}
+.rad span{display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.3);font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.rad input:checked+span{background:var(--ac);color:var(--on);border-color:transparent}
+.rad input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.pprev{position:relative;display:none;margin-top:4px}
+.pprev.on{display:block}
+.pprev img{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.pprev button{position:absolute;top:8px;right:8px;width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;display:flex;align-items:center;justify-content:center}
+.status{font:500 12px var(--mono);color:var(--dim);min-height:18px;text-transform:none;letter-spacing:.02em}
+
+/* sheet + toast */
+#sheet{position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#sheet.open{display:flex}
+.sheet-in{width:min(100%,640px);max-height:88vh;overflow:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+  background:linear-gradient(180deg,rgba(26,36,29,.94),rgba(10,15,11,.97));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 -20px 60px rgba(0,0,0,.6)}
+.sheet-in h3{font:italic 400 32px/1 var(--serif);margin-bottom:10px}
+.sheet-in p{color:var(--dim);font-size:15px;margin-bottom:14px}
+.sheet-in .row{display:flex;gap:10px;margin-top:16px}
+.sheet-in .row .btn{flex:1}
+.sheet-in .stack{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.kv{font:500 12px/1.7 var(--mono);color:var(--ink);margin:6px 0 10px;letter-spacing:.03em}
+.kv b{color:var(--ac);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);z-index:80;max-width:min(92vw,520px);padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(18,26,20,.95);font:600 14px/1.35 var(--sans);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+#toast.err{border-color:rgba(255,130,130,.6);color:#ffc1c1}
+
+/* overlays */
+#ov{position:fixed;inset:0;z-index:50;display:none;background:#050806;overflow:auto;-webkit-overflow-scrolling:touch}
+#ov.open{display:block}
+.vwr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,5,4,.97);touch-action:pan-y}
+.vwr img{max-width:100%;max-height:78vh;object-fit:contain;border-radius:6px}
+.vwr .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.85));font:italic 400 17px/1.35 var(--serif);text-align:center}
+.vwr .cap small{display:block;font:600 11px var(--mono);letter-spacing:.14em;color:var(--ac);text-transform:uppercase;margin-bottom:4px}
+.vx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:2}
+.vn{position:absolute;top:50%;margin-top:-26px;width:48px;height:52px;border:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:2;border-radius:10px}
+.vn.prev{left:6px}.vn.next{right:6px}
+.postwrap{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+.postwrap h2{font:italic 400 40px/1 var(--serif);margin:14px 0 16px}
+.seg{display:flex;gap:8px;margin-bottom:14px}
+.seg button{flex:1;min-height:48px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.seg button.on{background:var(--ac);color:var(--on);border-color:transparent}
+#postImg{display:block;width:100%;height:auto;border-radius:10px;margin:16px 0 8px;border:1px solid var(--line);background:#0c120e;min-height:200px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.hint{font:500 12px/1.5 var(--mono);color:var(--dim);margin-bottom:14px}
+.row2{display:flex;gap:10px;flex-wrap:wrap}.row2 .btn{flex:1 1 200px}
+
+@keyframes rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+.anim .card,.anim .stat,.anim .title{animation:rise .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+@supports (animation-timeline:scroll()){
+  @keyframes heroParallax{to{transform:translateY(60px) scale(1.08);opacity:.35}}
+  .hero-img{animation:heroParallax linear both;animation-timeline:scroll(root);animation-range:0 380px}
+}
+@media (min-width:640px){.bento{grid-auto-rows:32px}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-leaf" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32 61V34"/><path d="M32 36C26 26 27 14 32 3c5 11 6 23 0 33z"/><path d="M31 39C22 35 12 27 8 15c12 0 21 8 23 24z"/><path d="M33 39C42 35 52 27 56 15c-12 0-21 8-23 24z"/><path d="M30 43C21 43 11 41 3 34c9-3 18-2 27 9z"/><path d="M34 43c9 0 19-2 27-9-9-3-18-2-27 9z"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="19" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M3.5 5.5c3-1.2 5.7-1 8.5.8 2.8-1.8 5.5-2 8.5-.8V19c-3-1.2-5.7-1-8.5.8C9.200 18 6.500 17.800 3.500 19z"/><path d="M12 6.300V19.800"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chl" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chr" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h3l1.500-2h7L17 8h3v11H4z"/><circle cx="12" cy="13.500" r="3.200"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  </defs>
+</svg>
+<main id="app" aria-live="polite"></main>
+<div id="ov" role="dialog" aria-modal="true"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div class="sheet-in" id="sheetIn"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Grow Log needs JavaScript to run.</p></noscript>
+<script>
+(function () {
+'use strict';
+
+/* ---------- tiny helpers ---------- */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var LS = {
+  get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+var KEY_V1 = 'growDiary.v1', KEY_V2 = 'growDiary.v2', KEY_LABEL = 'growDiary.label', KEY_MIG = 'growDiary.migrated';
+var SERIF = 'Didot,"Bodoni 72","Bodoni MT","Playfair Display","Noto Serif Display","Iowan Old Style",Palatino,ui-serif,Georgia,"Times New Roman",serif';
+var MONO = 'ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Code",Menlo,Consolas,"Roboto Mono","DejaVu Sans Mono",monospace';
+var COND = '"Avenir Next Condensed","DIN Condensed",Bahnschrift,"Roboto Condensed","Arial Narrow","Nimbus Sans Narrow","Helvetica Neue",system-ui,sans-serif';
+var app = $('#app'), ov = $('#ov'), sheetEl = $('#sheet'), sheetIn = $('#sheetIn'), toastEl = $('#toast');
+function ico(id, cls) { return '<svg class="ico ' + (cls || '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>'; }
+function rid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function cleanId(s) { return String(s == null ? '' : s).replace(/[^\w-]/g, '').slice(0, 60); }
+
+/* ---------- stages ---------- */
+var STAGES = [
+  { k: 'germination', name: 'Germination', short: 'Germ', typ: '2–7 days' },
+  { k: 'seedling', name: 'Seedling', short: 'Seedling', typ: '2–3 wk' },
+  { k: 'veg', name: 'Vegetative', short: 'Veg', typ: '3–8 wk' },
+  { k: 'flower', name: 'Flowering', short: 'Flower', typ: '8–11 wk' },
+  { k: 'harvest', name: 'Harvest', short: 'Harvest', typ: 'dry + cure' }
+];
+var SI = {}; STAGES.forEach(function (s, i) { SI[s.k] = i; });
+var STAGE_COL = {
+  germination: { ac: '#bff5dc', rgb: '191,245,220', on: '#06140e' },
+  seedling: { ac: '#9be564', rgb: '155,229,100', on: '#0a1604' },
+  veg: { ac: '#c4f02e', rgb: '196,240,46', on: '#0b1204' },
+  flower: { ac: '#a77bff', rgb: '167,123,255', on: '#0d0620' },
+  harvest: { ac: '#ffb23e', rgb: '255,178,62', on: '#1b0f00' }
+};
+var GUIDE = {
+  germination: { tip: 'Warm, damp and dark. Resist digging seeds up: most sprout in 2–7 days.', items: [
+    ['Warmth', 'Keep the medium around 70–80 °F (21–27 °C).'],
+    ['Moisture', 'Damp like a wrung-out sponge, never soggy. A humidity dome (70%+) helps.'],
+    ['Planting', 'Taproot-down, about ¼–½ in (0.5–1 cm) deep. Light is not needed until the sprout breaks the surface.'],
+    ['Feeding', 'None. The seed carries its own food.'],
+    ['Watch for', 'Seeds still hard after about a week, or damping-off (mold, pinched mushy stem) from too much water.'] ] },
+  seedling: { tip: 'Gentle light and small sips of water. Overwatering is the number one seedling killer.', items: [
+    ['Light', 'About 18 hours on is typical. Start dim or farther away and bring the light in gradually, following your light maker’s guidance.'],
+    ['Climate', '68–77 °F (20–25 °C), humidity around 60–70%.'],
+    ['Water', 'Small amounts near the stem. Let the top inch dry slightly between waterings.'],
+    ['Feeding', 'None to ¼ strength for the first 1–2 weeks. Soil pH about 6.0–7.0 (coco/hydro 5.5–6.5).'],
+    ['Watch for', 'Tall thin stretching (light too far), curled or burnt tips (light too close or too much feed).'] ] },
+  veg: { tip: 'Build the frame: more light, steady feeding, good airflow, and train early.', items: [
+    ['Light', '18/6 is common for photoperiod plants. Autoflowers often run 18–20 hours.'],
+    ['Climate', '70–82 °F (21–28 °C), humidity 40–65%, with gentle airflow across the canopy.'],
+    ['Water', 'Water when the top 1–2 in (2–5 cm) is dry or the pot feels light. In soil, aim for a little runoff.'],
+    ['Feeding', 'Raise nutrients gradually toward the label rate (nitrogen-leaning). Soil pH about 6.0–6.8.'],
+    ['Do', 'Transplant before roots circle the pot. Low-stress training or topping once there are 4–5 healthy nodes.'],
+    ['Watch for', 'Pale lower leaves (hungry), dark clawing leaves (too much feed), pests on leaf undersides.'] ] },
+  flower: { tip: 'Flip, stretch, then bulk up. Keep the dark period truly dark and watch humidity as buds fatten.', items: [
+    ['Light', 'Photoperiod plants flip to 12/12 to trigger flowering; autoflowers start by age. No light leaks in the dark hours.'],
+    ['Stretch', 'Expect 1–3 weeks of fast growth (plants can double in height). Keep the light at a safe distance.'],
+    ['Climate', '68–79 °F (20–26 °C). Humidity about 40–50%, dropping toward 40% or less late on to guard against bud mold.'],
+    ['Feeding', 'Switch to a bloom feed (less nitrogen, more phosphorus and potassium). Back off if tips burn.'],
+    ['Do', 'Support heavy branches, thin some shaded lower growth early, and keep air moving through the canopy.'],
+    ['Watch for', 'Mold in dense buds, hermaphrodite pods (“nanners”), light-stress bleaching. Most photoperiod strains finish in about 8–11 weeks.'] ] },
+  harvest: { tip: 'Check trichomes with a 30–60× loupe: mostly cloudy with a little amber is the usual target.', items: [
+    ['When', 'Judge by trichomes, not the calendar: clear is early, cloudy is peak, amber is later. Pistil color alone is unreliable.'],
+    ['Prep', 'Many growers stop feeding the last week or so and some give 1–2 dark days first. Both are debated, so keep notes.'],
+    ['Dry', 'Hang branches in the dark at about 60 °F / 60% RH with gentle airflow (not blowing on the buds) for roughly 7–14 days, until small stems snap.'],
+    ['Cure', 'Trim, then fill jars about ¾ full. Open them daily at first, then less often, aiming for ~58–62% humidity inside. Cure 2–4+ weeks.'],
+    ['Note', 'Log the dry weight and what you would change next run.'] ] }
+};
+
+/* ---------- dates ---------- */
+var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function okDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00:00').getTime()); }
+function dnum(s) { var p = String(s).split('-'); return Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5; }
+function daysBetween(a, b) { return Math.round(dnum(b) - dnum(a)); }
+function plantDay(p, on) { return Math.max(1, daysBetween(p.start, on || todayStr()) + 1); }
+function plantWeek(p, on) { return Math.floor((plantDay(p, on) - 1) / 7) + 1; }
+function fmt(s) { var p = String(s).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return { mo: MON[d.getMonth()], monl: MONL[d.getMonth()], dd: pad(d.getDate()), d: d.getDate(), yr: d.getFullYear(), wd: WD[d.getDay()] }; }
+function shortDate(s) { var f = fmt(s); return f.mo + ' ' + f.d; }
+function stageSince(p) { return (p.stageDates && p.stageDates[p.stage]) || p.start; }
+function stageAt(p, date) {
+  var cur = null;
+  STAGES.forEach(function (s) { var d = p.stageDates && p.stageDates[s.k]; if (d && d <= date) cur = s.k; });
+  return cur || p.stage;
+}
+function applyStage(p, stage, date) {
+  var idx = SI[stage], sd = {}, old = p.stageDates || {};
+  STAGES.forEach(function (s, i) { if (i < idx && old[s.k]) sd[s.k] = old[s.k]; });
+  sd[stage] = date; p.stageDates = sd; p.stage = stage;
+}
+
+/* ---------- state + storage (IndexedDB, Blob photos; localStorage fallback) ---------- */
+var S = { plants: [], entries: [] };
+var MODE = 'idb', DB = null;
+function openDB() {
+  return new Promise(function (res, rej) {
+    var r;
+    try { if (!window.indexedDB) throw new Error('no indexedDB'); r = indexedDB.open('growDiary2', 1); } catch (e) { return rej(e); }
+    r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('plants', { keyPath: 'id' }); var es = d.createObjectStore('entries', { keyPath: 'id' }); es.createIndex('plantId', 'plantId'); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error || new Error('idb open failed')); };
+    r.onblocked = function () { rej(new Error('idb blocked')); };
+  });
+}
+function idbTx(stores, fn) {
+  return new Promise(function (res, rej) {
+    var tx = DB.transaction(stores, 'readwrite');
+    fn(tx);
+    tx.oncomplete = function () { res(); };
+    tx.onerror = function () { rej(tx.error || new Error('Storage error')); };
+    tx.onabort = function () { rej(tx.error || new Error('Storage error')); };
+  });
+}
+function idbAll(store) {
+  return new Promise(function (res, rej) {
+    var r = DB.transaction(store, 'readonly').objectStore(store).getAll();
+    r.onsuccess = function () { res(r.result || []); };
+    r.onerror = function () { rej(r.error); };
+  });
+}
+async function initStorage() {
+  try {
+    DB = await openDB();
+    await idbTx(['plants'], function (tx) { tx.objectStore('plants').put({ id: '__probe' }); });
+    await idbTx(['plants'], function (tx) { tx.objectStore('plants').delete('__probe'); });
+    MODE = 'idb';
+    S.plants = await idbAll('plants'); S.entries = await idbAll('entries');
+  } catch (e) {
+    MODE = 'ls'; DB = null;
+    var raw = LS.get(KEY_V2), j = null;
+    try { j = raw ? JSON.parse(raw) : null; } catch (_) {}
+    S.plants = (j && j.plants) || []; S.entries = (j && j.entries) || [];
+  }
+}
+function lsWrite() { localStorage.setItem(KEY_V2, JSON.stringify({ v: 2, plants: S.plants, entries: S.entries })); }
+function mergeMem(plants, entries) {
+  plants.forEach(function (p) { var i = S.plants.findIndex(function (x) { return x.id === p.id; }); if (i < 0) S.plants.push(p); else S.plants[i] = p; });
+  entries.forEach(function (e) { var i = S.entries.findIndex(function (x) { return x.id === e.id; }); if (i < 0) S.entries.push(e); else S.entries[i] = e; });
+}
+async function putMany(plants, entries) {
+  plants = plants || []; entries = entries || [];
+  if (MODE === 'idb') {
+    await idbTx(['plants', 'entries'], function (tx) {
+      plants.forEach(function (p) { tx.objectStore('plants').put(p); });
+      entries.forEach(function (e) { tx.objectStore('entries').put(e); });
+    });
+    mergeMem(plants, entries);
+  } else {
+    var sp = S.plants.slice(), se = S.entries.slice();
+    mergeMem(plants, entries);
+    try { lsWrite(); } catch (e) { S.plants = sp; S.entries = se; throw e; }
+  }
+}
+async function deleteMany(plantIds, entryIds) {
+  plantIds = plantIds || []; entryIds = entryIds || [];
+  if (MODE === 'idb') {
+    await idbTx(['plants', 'entries'], function (tx) {
+      plantIds.forEach(function (id) { tx.objectStore('plants').delete(id); });
+      entryIds.forEach(function (id) { tx.objectStore('entries').delete(id); });
+    });
+    S.plants = S.plants.filter(function (p) { return plantIds.indexOf(p.id) < 0; });
+    S.entries = S.entries.filter(function (e) { return entryIds.indexOf(e.id) < 0; });
+  } else {
+    var sp = S.plants.slice(), se = S.entries.slice();
+    S.plants = S.plants.filter(function (p) { return plantIds.indexOf(p.id) < 0; });
+    S.entries = S.entries.filter(function (e) { return entryIds.indexOf(e.id) < 0; });
+    try { lsWrite(); } catch (e) { S.plants = sp; S.entries = se; throw e; }
+  }
+}
+function isQuota(e) { return !!e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014 || /quota|full/i.test(e.message || '')); }
+function storeFail(e) {
+  if (isQuota(e)) toast('Storage is full. Delete old photos or export a backup, then try again.', true);
+  else toast('Could not save: ' + ((e && e.message) || 'storage error'), true);
+}
+
+/* ---------- photos ---------- */
+var urlCache = typeof WeakMap === 'function' ? new WeakMap() : null;
+function urlOf(x) {
+  if (!x) return '';
+  if (typeof x === 'string') return x;
+  var u = urlCache && urlCache.get(x);
+  if (!u) { u = URL.createObjectURL(x); if (urlCache) urlCache.set(x, u); }
+  return u;
+}
+function blobToDataURL(b) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.readAsDataURL(b); }); }
+function dataURLToBlob(u) {
+  var m = /^data:([^;,]+)(;base64)?,(.*)$/.exec(u || ''); if (!m) return null;
+  var bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), arr = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: m[1] });
+}
+function isImgData(s) { return typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);/.test(s); }
+function loadImage(file) {
+  return new Promise(function (res, rej) {
+    var u = URL.createObjectURL(file), i = new Image();
+    i.onload = function () { URL.revokeObjectURL(u); res(i); };
+    i.onerror = function () { URL.revokeObjectURL(u); rej(new Error('Could not read that image')); };
+    i.src = u;
+  });
+}
+async function compress(file) {
+  var img = await loadImage(file), w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  if (!w || !h) throw new Error('Could not read that image');
+  var sc = Math.min(1, 800 / w), cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+  var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  var x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, cw, ch); x.drawImage(img, 0, 0, cw, ch);
+  var blob = await new Promise(function (res) { if (c.toBlob) c.toBlob(res, 'image/jpeg', 0.6); else res(null); });
+  if (!blob) blob = dataURLToBlob(c.toDataURL('image/jpeg', 0.6));
+  return blob;
+}
+async function toStore(blob) { return MODE === 'ls' ? await blobToDataURL(blob) : blob; }
+function bytes(x) { return !x ? 0 : typeof x === 'string' ? Math.round(x.length * 0.75) : (x.size || 0); }
+function mb(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : (n / 1048576).toFixed(1) + ' MB'; }
+async function storageInfo() {
+  var o = { mode: MODE, photos: 0, usage: null, quota: null, persisted: null };
+  S.plants.forEach(function (p) { o.photos += bytes(p.cover); }); S.entries.forEach(function (e) { o.photos += bytes(e.photo); });
+  try { if (navigator.storage && navigator.storage.estimate) { var e = await navigator.storage.estimate(); o.usage = e.usage; o.quota = e.quota; } } catch (_) {}
+  if (o.usage == null && MODE === 'ls') { var s = LS.get(KEY_V2) || ''; o.usage = s.length * 2; o.quota = 5 * 1048576; }
+  try { if (navigator.storage && navigator.storage.persisted) o.persisted = await navigator.storage.persisted(); } catch (_) {}
+  return o;
+}
+function askPersist() { try { if (navigator.storage && navigator.storage.persist) return navigator.storage.persist(); } catch (_) {} return Promise.resolve(false); }
+
+/* ---------- migration from the v1 single-timeline diary ---------- */
+async function importV1(arr) {
+  var ents = (arr || []).filter(function (e) { return e && okDate(e.date); });
+  if (!ents.length) return 0;
+  var pid = 'legacy-plant', start = ents.reduce(function (m, e) { return e.date < m ? e.date : m; }, ents[0].date);
+  var plant = S.plants.filter(function (p) { return p.id === pid; })[0] || { id: pid, name: 'My Plant', strain: '', start: start, stage: 'veg', stageDates: { veg: start }, cover: null, created: Date.now() - 1 };
+  var out = [];
+  for (var i = 0; i < ents.length; i++) {
+    var e = ents[i], photo = null;
+    if (isImgData(e.photo)) photo = MODE === 'ls' ? e.photo : dataURLToBlob(e.photo);
+    out.push({ id: 'v1-' + cleanId(e.id || i), plantId: pid, date: e.date, note: String(e.note || '').slice(0, 5000), photo: photo, height: null, ph: null, feed: '', feedNote: '', created: +e.created || Date.now() + i });
+  }
+  await putMany([plant], out);
+  return out.length;
+}
+async function migrateV1() {
+  if (LS.get(KEY_MIG) === '1') return;
+  var raw = LS.get(KEY_V1); if (!raw) return;
+  var arr; try { arr = JSON.parse(raw); } catch (e) { return; }
+  if (!Array.isArray(arr) || !arr.length) return;
+  try {
+    var n = await importV1(arr);
+    if (n) { LS.set(KEY_MIG, '1'); if (MODE === 'ls') LS.del(KEY_V1); setTimeout(function () { toast('Moved your ' + n + ' old entries into “My Plant”.'); }, 600); }
+  } catch (e) { storeFail(e); }
+}
+
+/* ---------- selectors ---------- */
+function getPlant(id) { return S.plants.filter(function (p) { return p.id === id; })[0]; }
+function getEntry(id) { return S.entries.filter(function (e) { return e.id === id; })[0]; }
+function byDateDesc(a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.created || 0) - (a.created || 0); }
+function entriesOf(pid) { return S.entries.filter(function (e) { return e.plantId === pid; }).sort(byDateDesc); }
+function latest(es, key) { for (var i = 0; i < es.length; i++) { if (es[i][key] != null && es[i][key] !== '') return es[i]; } return null; }
+function thumbFor(p, es) { var e = es.filter(function (x) { return x.photo; })[0]; return (e && e.photo) || p.cover || null; }
+
+/* ---------- toast, sheet ---------- */
+var toastT;
+function toast(msg, err) { toastEl.textContent = msg; toastEl.className = 'on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.className = ''; }, err ? 5200 : 3200); }
+var sheetCb = null;
+function openSheet(html, cb) { sheetIn.innerHTML = html; sheetEl.classList.add('open'); document.body.classList.add('noscroll'); sheetCb = cb || null; var f = sheetIn.querySelector('input,button'); if (f && f.tagName !== 'INPUT') { try { f.focus({ preventScroll: true }); } catch (_) {} } }
+function closeSheet() { sheetEl.classList.remove('open'); sheetCb = null; if (!ov.classList.contains('open')) document.body.classList.remove('noscroll'); }
+function cancelSheet() { var cb = sheetCb; closeSheet(); if (cb) cb('no'); }
+function confirmSheet(title, msg, okText) {
+  return new Promise(function (res) {
+    openSheet('<h3>' + esc(title) + '</h3><p>' + esc(msg) + '</p><div class="row"><button class="btn" data-s="no">Cancel</button><button class="btn dng" data-s="ok">' + esc(okText || 'Delete') + '</button></div>',
+      function (v) { closeSheet(); res(v === 'ok'); });
+  });
+}
+sheetEl.addEventListener('click', function (ev) {
+  if (ev.target === sheetEl) return cancelSheet();
+  var b = ev.target.closest('[data-s]');
+  if (b && sheetCb) { var cb = sheetCb, v = b.getAttribute('data-s'); if (v === 'no') { cancelSheet(); } else { cb(v); } }
+});
+document.addEventListener('keydown', function (ev) {
+  if (ev.key === 'Escape') { if (sheetEl.classList.contains('open')) cancelSheet(); else if (ov.classList.contains('open')) closeOverlay(); }
+  if (ov.classList.contains('open') && ov.firstChild && ov.firstChild.classList && ov.firstChild.classList.contains('vwr')) { if (ev.key === 'ArrowLeft') stepPhoto(-1); if (ev.key === 'ArrowRight') stepPhoto(1); }
+});
+
+/* ---------- router ---------- */
+var depth = 0, routed = false, replacing = false, curBase = '', scrollMem = {}, curKey = '';
+function goReplace(h) { if (location.hash === h) { route(); return; } replacing = true; location.replace(h); }
+function goBack(fb) { if (depth > 0) history.back(); else goReplace(fb); }
+function swap(fn) {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, ran = false;
+  var run = function () { ran = true; fn(); };
+  if (document.startViewTransition && !reduce) {
+    try {
+      var vt = document.startViewTransition(run);
+      ['ready', 'finished', 'updateCallbackDone'].forEach(function (k) { if (vt[k] && vt[k].catch) vt[k].catch(function () {}); });
+      return;
+    } catch (e) { if (ran) return; }
+  }
+  fn();
+}
+function route() {
+  var st = null; try { st = history.state; } catch (_) {}
+  if (st && typeof st.d === 'number') depth = st.d;
+  else { depth = replacing ? depth : (routed ? depth + 1 : 0); try { history.replaceState({ d: depth }, ''); } catch (_) {} }
+  replacing = false; routed = true;
+  var parts = (location.hash || '#/').replace(/^#\/?/, '').split('/'), a = parts[0] || '', id = cleanId(parts[1]);
+  if (a === 'photo' || a === 'post') {
+    var en = getEntry(id);
+    if (!en) { goReplace('#/'); return; }
+    var want = 'plant:' + en.plantId;
+    if (curBase.indexOf(want) !== 0) renderBase('plant:' + en.plantId + ':diary', false);
+    if (a === 'photo') showPhoto(en); else showPost(en);
+    return;
+  }
+  closeOverlay(true);
+  var key = a === 'plant' ? 'plant:' + id + ':' + (parts[2] === 'gallery' ? 'gallery' : 'diary') : a === 'new' ? 'new' : a === 'edit' ? 'edit:' + id : a === 'log' ? 'log:' + id : 'home';
+  if (key === curKey) return;
+  scrollMem[curKey] = window.scrollY;
+  var prev = curKey; curKey = key;
+  var go = function () { renderBase(key, true); window.scrollTo(0, scrollMem[key] || 0); };
+  if (prev) swap(go); else go();
+}
+function renderBase(key, animate) {
+  curBase = key;
+  var p = key.split(':'), ok = true;
+  document.body.classList.remove('noscroll');
+  if (p[0] === 'home') viewHome();
+  else if (p[0] === 'plant') ok = viewPlant(p[1], p[2] === 'gallery' ? 'gallery' : 'diary');
+  else if (p[0] === 'new') viewPlantForm(null);
+  else if (p[0] === 'edit') ok = viewPlantForm(getPlant(p[1]) || null, true);
+  else if (p[0] === 'log') ok = viewLog(p[1]);
+  if (ok === false) { toast('That plant was not found.', true); curKey = ''; goReplace('#/'); return; }
+  app.className = animate ? 'anim' : '';
+}
+function refresh() { var y = window.scrollY; renderBase(curBase || 'home', false); window.scrollTo(0, y); }
+window.addEventListener('hashchange', route);
+
+/* ---------- views: home ---------- */
+var PATTERN = ['t', 'm', 's', 'm', 't', 's'];
+function cardHTML(p, i, n) {
+  var es = entriesOf(p.id), th = thumbFor(p, es), size = n === 1 ? 't solo' : PATTERN[i % PATTERN.length];
+  var cls = 'card ' + size + (size.charAt(0) === 't' || size === 's' ? ' notch' : '');
+  var img = th ? '<img class="thumb" src="' + esc(urlOf(th)) + '" alt="" decoding="async">' : '<div class="thumb ph">' + ico('leaf') + '</div>';
+  var s = STAGES[SI[p.stage]] || STAGES[2];
+  return '<a class="' + cls + '" data-stage="' + p.stage + '" style="--i:' + i + '" href="#/plant/' + esc(p.id) + '">' + img +
+    '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
+    '<span class="badge">' + esc(s.short) + '</span><div class="cday">Day ' + plantDay(p) + '</div></div></a>';
+}
+function viewHome() {
+  document.body.removeAttribute('data-stage');
+  var ps = S.plants.slice().sort(function (a, b) { return (a.created || 0) - (b.created || 0); }), n = ps.length;
+  var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
+  if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
+  var h = '<div class="topbar"><span class="eyebrow hatch">Grow Log</span><button class="iconbtn" data-act="tools" aria-label="Backup and storage">' + ico('leaf') + '</button></div>';
+  h += '<h1 class="title">The Garden</h1><p class="summary">' + n + ' plant' + (n === 1 ? '' : 's') + ' · ' + S.entries.length + ' entr' + (S.entries.length === 1 ? 'y' : 'ies') + (n ? ' · Day ' + maxDay : '') + '</p>';
+  if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
+  else h += '<div class="bento">' + ps.map(function (p, i) { return cardHTML(p, i, n); }).join('') + '</div>';
+  h += '<p class="storline" id="storline">&nbsp;</p>';
+  h += '<nav class="dock pill" aria-label="Main"><a class="jr" href="#/">' + ico('book') + '<span><small>Journal</small><b>All plants</b></span></a><a class="newp" href="#/new">' + ico('plus') + ' New plant</a></nav>';
+  app.innerHTML = h;
+  storageInfo().then(function (o) {
+    var el = $('#storline'); if (!el) return;
+    var pct = o.usage && o.quota ? o.usage / o.quota : 0;
+    el.textContent = 'Photos ' + mb(o.photos) + (o.usage != null ? ' · Used ' + mb(o.usage) + (o.quota ? ' of ' + mb(o.quota) : '') : '') + (o.persisted ? ' · Kept' : '') + (MODE === 'ls' ? ' · Basic storage' : '');
+    if (pct > 0.8) { el.classList.add('warn'); el.textContent += ' · Almost full: export a backup'; }
+  });
+}
+
+/* ---------- views: plant page ---------- */
+function statTile(big, unit, label) { return '<div class="stat"><b>' + big + (unit ? '<i>' + unit + '</i>' : '') + '</b><small>' + esc(label) + '</small></div>'; }
+function viewPlant(id, tab) {
+  var p = getPlant(id); if (!p) return false;
+  document.body.setAttribute('data-stage', p.stage);
+  var es = entriesOf(id), today = todayStr(), cur = STAGES[SI[p.stage]], day = plantDay(p), wk = plantWeek(p);
+  var th = thumbFor(p, es), g = GUIDE[p.stage];
+  var hero = th ? '<img class="hero-img" src="' + esc(urlOf(th)) + '" alt="">' : '<div class="hero-img ph">' + ico('leaf') + '</div>';
+  var hh = latest(es, 'height'), hp = latest(es, 'ph'), fed = es.filter(function (e) { return e.feed === 'fed'; })[0];
+  var fedBig = '—', fedUnit = '';
+  if (fed) { var dd = daysBetween(fed.date, today); if (dd <= 0) fedBig = 'Today'; else { fedBig = String(dd); fedUnit = dd === 1 ? 'day ago' : 'days ago'; } }
+  var h = '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="Back to all plants">' + ico('back') + '</a>' +
+    '<button class="iconbtn round" data-act="menu" data-id="' + esc(p.id) + '" aria-label="Plant options">' + ico('dots') + '</button></div>';
+  h += '<section class="hero">' + hero + '<div class="herotxt"><h1 class="pname">' + esc(p.name) + '</h1><p class="pmeta">' + (p.strain ? esc(p.strain) + ' · ' : '') + 'Started ' + shortDate(p.start) + '</p>' +
+    '<span class="badge line">' + esc(cur.short) + ' · Week ' + wk + '</span></div>' +
+    '<svg class="wave" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient><linearGradient id="wh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#c4f02e" stop-opacity=".0"/><stop offset=".55" style="stop-color:#c4f02e" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--vio)" stop-opacity=".85"/></linearGradient></defs>' +
+    '<path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wv)"/><path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wh)"/></svg></section>';
+  h += '<div class="stats">' +
+    statTile(day, '', 'Grow day') + statTile(wk, '', 'Week') + statTile(Math.max(0, daysBetween(stageSince(p), today)), 'd', 'In ' + cur.short) +
+    statTile(hh ? esc(hh.height) : '—', hh ? 'cm' : '', 'Height') + statTile(hp ? esc(hp.ph) : '—', '', 'Latest pH') + statTile(fedBig, fedUnit, 'Last fed') + '</div>';
+  // stage track
+  h += '<h2 class="sec">Stage</h2><div class="track" role="group" aria-label="Growth stage">';
+  STAGES.forEach(function (s, i) {
+    var ci = SI[p.stage], c = i < ci ? 'done' : i === ci ? 'cur' : '';
+    h += '<button class="step ' + c + (i === 0 ? ' first' : '') + '" data-stage="' + s.k + '" data-act="stage" data-k="' + s.k + '" aria-label="' + s.name + (i === ci ? ' (current)' : '') + '" aria-current="' + (i === ci) + '"><span class="o"></span><span class="i"></span></button>';
+  });
+  h += '</div><div class="steps-l">';
+  STAGES.forEach(function (s, i) {
+    var d = p.stageDates && p.stageDates[s.k];
+    h += '<span class="' + (i === SI[p.stage] ? 'cur' : '') + '">' + s.short + '<small>' + (d ? shortDate(d) : s.typ) + '</small></span>';
+  });
+  h += '</div><p class="tip">' + esc(g.tip) + '</p>';
+  if (p.stage !== 'harvest') h += '<button class="btn" data-act="stage" data-k="' + STAGES[SI[p.stage] + 1].k + '" data-id="adv">Advance to ' + STAGES[SI[p.stage] + 1].name + ' ' + ico('chr') + '</button>';
+  // guide
+  h += '<div class="guide"><h2 class="sec" style="margin-top:26px">Stage guide</h2>';
+  STAGES.forEach(function (s) {
+    var now = s.k === p.stage, gs = GUIDE[s.k];
+    h += '<details class="g' + (now ? ' now' : '') + '" data-stage="' + s.k + '"' + (now ? ' open' : '') + '><summary><b>' + s.name + '</b>' + (now ? '<span class="nowtag">NOW</span>' : '') + '<small>' + s.typ + '</small></summary><ul>' +
+      gs.items.map(function (it) { return '<li><b>' + esc(it[0]) + '</b>' + esc(it[1]) + '</li>'; }).join('') + '</ul></details>';
+  });
+  h += '<p class="legal">General guidance only; strains and setups vary. Oregon: adults 21+ may grow up to 4 plants per household, out of public view. Check current rules.</p></div>';
+  // tabs
+  var pics = es.filter(function (e) { return e.photo; });
+  h += '<nav class="tabs" aria-label="Diary views"><a class="tab ' + (tab === 'diary' ? 'on' : '') + '" href="#/plant/' + esc(p.id) + '" data-act="tab">Diary <i>' + es.length + '</i></a><a class="tab ' + (tab === 'gallery' ? 'on' : '') + '" href="#/plant/' + esc(p.id) + '/gallery" data-act="tab">Gallery <i>' + pics.length + '</i></a></nav>';
+  if (tab === 'gallery') {
+    if (!pics.length) h += '<p class="mute">No photos yet. Add one with a new entry.</p>';
+    else h += '<div class="gal">' + pics.map(function (e) { return '<button data-act="photo" data-id="' + esc(e.id) + '" aria-label="Open photo from ' + shortDate(e.date) + '"><img src="' + esc(urlOf(e.photo)) + '" alt="" loading="lazy" decoding="async"><span>' + shortDate(e.date) + '</span></button>'; }).join('') + '</div>';
+  } else {
+    var items = es.map(function (e) { return { t: 'e', date: e.date, e: e }; });
+    STAGES.forEach(function (s) { var d = p.stageDates && p.stageDates[s.k]; if (d) items.push({ t: 's', date: d, s: s, first: d === p.start && s.k === STAGES.filter(function (x) { return p.stageDates[x.k]; })[0].k }); });
+    items.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? 1 : -1; if (a.t !== b.t) return a.t === 's' ? -1 : 1; return a.t === 'e' ? (b.e.created || 0) - (a.e.created || 0) : 0; });
+    var k = 0;
+    if (!items.length) h += '<p class="mute">No entries yet. Tap “+ Log entry” to start the notebook.</p>';
+    items.forEach(function (it) {
+      if (it.t === 's') { h += '<div class="mark" data-stage="' + it.s.k + '"><span>' + (it.first ? 'Started as ' : '→ ') + esc(it.s.name) + ' · ' + shortDate(it.date) + '</span></div>'; return; }
+      var e = it.e, f = fmt(e.date), rot = [-2.2, 1.6, -1.1, 2.4][k++ % 4], chips = '';
+      chips += '<span class="chip acc">Day ' + plantDay(p, e.date) + '</span>';
+      if (e.height != null) chips += '<span class="chip">H ' + esc(e.height) + ' cm</span>';
+      if (e.ph != null) chips += '<span class="chip">pH ' + esc(e.ph) + '</span>';
+      if (e.feed === 'fed') chips += '<span class="chip">Fed' + (e.feedNote ? ' · ' + esc(e.feedNote) : '') + '</span>';
+      else if (e.feed === 'water') chips += '<span class="chip">Water only' + (e.feedNote ? ' · ' + esc(e.feedNote) : '') + '</span>';
+      else if (e.feedNote) chips += '<span class="chip">' + esc(e.feedNote) + '</span>';
+      h += '<article class="page" data-stage="' + esc(stageAt(p, e.date)) + '"><div class="dt"><span class="mo">' + f.mo + '</span><span class="dd">' + f.dd + '</span><span class="yr">' + f.yr + '<br>' + f.wd.slice(0, 3) + '</span></div><div class="pg">' +
+        (e.photo ? '<button class="photo" style="--rot:' + rot + 'deg" data-act="photo" data-id="' + esc(e.id) + '" aria-label="Open photo"><img src="' + esc(urlOf(e.photo)) + '" alt="Photo from ' + shortDate(e.date) + '" loading="lazy" decoding="async"><span class="dayc">DAY ' + plantDay(p, e.date) + '</span></button>' : '') +
+        (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') + '<div class="chips">' + chips + '</div>' +
+        '<div class="acts"><a class="btn" href="#/post/' + esc(e.id) + '">' + ico('share') + ' Make post</a><button class="btn dng" data-act="delentry" data-id="' + esc(e.id) + '">' + ico('trash') + ' Delete</button></div></div></article>';
+    });
+  }
+  h += '<nav class="dock" aria-label="Log"><a class="brut" href="#/log/' + esc(p.id) + '">+ Log entry</a></nav>';
+  app.innerHTML = h;
+  return true;
+}
+
+/* ---------- views: plant form ---------- */
+function viewPlantForm(p, editing) {
+  if (editing && !p) return false;
+  document.body.removeAttribute('data-stage');
+  var pend = { cover: undefined };
+  var v = p || { name: '', strain: '', start: todayStr(), stage: 'seedling' };
+  var h = '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="' + (p ? '#/plant/' + esc(p.id) : '#/') + '" aria-label="Back">' + ico('back') + '</a><span class="eyebrow">' + (p ? 'Edit plant' : 'New plant') + '</span><span style="width:46px"></span></div>';
+  h += '<h1 class="ftitle">' + (p ? 'Edit plant' : 'Add a plant') + '</h1><form class="form" id="pform" novalidate>' +
+    '<label class="f">Name<input name="name" maxlength="40" autocomplete="off" required placeholder="e.g. Blue Dream #1" value="' + esc(v.name) + '"></label>' +
+    '<label class="f">Strain<input name="strain" maxlength="60" autocomplete="off" placeholder="e.g. Sativa-dominant hybrid" value="' + esc(v.strain) + '"></label>' +
+    '<label class="f">Start date<input type="date" name="start" value="' + esc(v.start) + '"></label>' +
+    '<fieldset class="f"><legend class="sr">Stage</legend>Stage<div class="rad">' + STAGES.map(function (s) { return '<label data-stage="' + s.k + '"><input type="radio" name="stage" value="' + s.k + '"' + (v.stage === s.k ? ' checked' : '') + '><span>' + s.name + '</span></label>'; }).join('') + '</div></fieldset>' +
+    '<div class="f">Cover photo (optional)<label class="btn" for="coverIn">' + ico('cam') + ' Choose photo</label><input class="sr" id="coverIn" type="file" accept="image/*"><div class="pprev" id="cprev"><img alt="Cover preview"><button type="button" id="cclr" aria-label="Remove cover photo">' + ico('close') + '</button></div><div class="status" id="cstat"></div></div>' +
+    '<button class="btn pri big" type="submit" id="psave">' + (p ? 'Save changes' : 'Add plant') + '</button>' +
+    (p ? '<button class="btn dng big" type="button" id="pdel">' + ico('trash') + ' Delete plant</button>' : '') + '</form>';
+  app.innerHTML = h;
+  var prev = $('#cprev'), pimg = $('img', prev), stat = $('#cstat');
+  function showCover(x) { if (x) { pimg.src = urlOf(x); prev.classList.add('on'); } else { prev.classList.remove('on'); } }
+  if (p && p.cover) showCover(p.cover);
+  $('#coverIn').onchange = async function () {
+    var f = this.files && this.files[0]; if (!f) return; stat.textContent = 'Compressing photo…';
+    try { var b = await compress(f); pend.cover = await toStore(b); showCover(pend.cover); stat.textContent = 'Photo ready (' + Math.round(bytes(pend.cover) / 1024) + ' KB).'; }
+    catch (e) { stat.textContent = e.message || 'Could not read that image.'; }
+    this.value = '';
+  };
+  $('#cclr').onclick = function () { pend.cover = null; showCover(null); stat.textContent = ''; };
+  $('#pform').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var fd = new FormData(this), name = (fd.get('name') || '').trim(), start = fd.get('start'), stage = fd.get('stage') || 'seedling';
+    if (!name) { toast('Give your plant a name.', true); this.name.focus(); return; }
+    if (!okDate(start)) start = todayStr();
+    var np;
+    if (p) {
+      np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created }));
+      np.cover = p.cover;
+      var only = Object.keys(np.stageDates);
+      if (start !== p.start && only.length === 1 && np.stageDates[only[0]] === p.start) np.stageDates[only[0]] = start;
+      np.start = start;
+      if (stage !== p.stage) applyStage(np, stage, todayStr());
+    } else {
+      np = { id: rid('p'), name: '', strain: '', start: start, stage: stage, stageDates: {}, cover: null, created: Date.now() };
+      np.stageDates[stage] = start;
+    }
+    np.name = name; np.strain = (fd.get('strain') || '').trim();
+    if (pend.cover !== undefined) np.cover = pend.cover;
+    $('#psave').disabled = true;
+    try { await putMany([np], []); } catch (e) { $('#psave').disabled = false; return storeFail(e); }
+    askPersist();
+    toast(p ? 'Saved.' : 'Plant added.');
+    goReplace('#/plant/' + np.id);
+  };
+  if (p) $('#pdel').onclick = function () { deletePlant(p); };
+  return true;
+}
+async function deletePlant(p) {
+  var es = entriesOf(p.id);
+  var ok = await confirmSheet('Delete ' + p.name + '?', 'This removes the plant and its ' + es.length + ' entr' + (es.length === 1 ? 'y' : 'ies') + ' and photos from this device. It cannot be undone. Tip: export a backup first.', 'Delete plant');
+  if (!ok) return;
+  try { await deleteMany([p.id], es.map(function (e) { return e.id; })); } catch (e) { return storeFail(e); }
+  toast('Plant deleted.'); curKey = ''; goReplace('#/');
+}
+
+/* ---------- views: log entry ---------- */
+function viewLog(pid) {
+  var p = getPlant(pid); if (!p) return false;
+  document.body.setAttribute('data-stage', p.stage);
+  var pend = { photo: null };
+  var h = '<div class="topbar"><a class="iconbtn round" href="#/plant/' + esc(pid) + '" data-act="back" data-fb="#/plant/' + esc(pid) + '" aria-label="Back">' + ico('back') + '</a><span class="eyebrow">' + esc(p.name) + '</span><span style="width:46px"></span></div>';
+  h += '<h1 class="ftitle">New entry</h1><form class="form" id="eform" novalidate>' +
+    '<label class="f">Date<input type="date" name="date" value="' + todayStr() + '"></label>' +
+    '<label class="f">Note<textarea name="note" maxlength="5000" placeholder="What did you see or do today?"></textarea></label>' +
+    '<div class="f">Photo<label class="btn" for="photoIn">' + ico('cam') + ' Add photo</label><input class="sr" id="photoIn" type="file" accept="image/*"><div class="pprev" id="pprev"><img alt="Photo preview"><button type="button" id="pclr" aria-label="Remove photo">' + ico('close') + '</button></div><div class="status" id="pstat"></div></div>' +
+    '<div class="grid2"><label class="f">Height (cm)<input name="height" inputmode="decimal" autocomplete="off" placeholder="optional"></label><label class="f">pH<input name="ph" inputmode="decimal" autocomplete="off" placeholder="optional"></label></div>' +
+    '<fieldset class="f"><legend class="sr">Feeding</legend>Feeding<div class="rad"><label><input type="radio" name="feed" value="" checked><span>None</span></label><label><input type="radio" name="feed" value="fed"><span>Fed</span></label><label><input type="radio" name="feed" value="water"><span>Water only</span></label></div></fieldset>' +
+    '<label class="f">Amount or notes<input name="feedNote" maxlength="60" autocomplete="off" placeholder="e.g. 1.2 L, half strength"></label>' +
+    '<button class="btn pri big" type="submit" id="esave">Save entry</button></form>';
+  app.innerHTML = h;
+  var prev = $('#pprev'), pimg = $('img', prev), stat = $('#pstat');
+  $('#photoIn').onchange = async function () {
+    var f = this.files && this.files[0]; if (!f) return; stat.textContent = 'Compressing photo…'; $('#esave').disabled = true;
+    try { var b = await compress(f); pend.photo = await toStore(b); pimg.src = urlOf(pend.photo); prev.classList.add('on'); stat.textContent = 'Photo ready (' + Math.round(bytes(pend.photo) / 1024) + ' KB).'; }
+    catch (e) { stat.textContent = e.message || 'Could not read that image.'; }
+    $('#esave').disabled = false; this.value = '';
+  };
+  $('#pclr').onclick = function () { pend.photo = null; prev.classList.remove('on'); stat.textContent = ''; };
+  $('#eform').onsubmit = async function (ev) {
+    ev.preventDefault();
+    var fd = new FormData(this), note = (fd.get('note') || '').trim(), date = fd.get('date');
+    var hv = parseFloat(String(fd.get('height') || '').replace(',', '.')), pv = parseFloat(String(fd.get('ph') || '').replace(',', '.'));
+    var height = isFinite(hv) && hv > 0 && hv < 1000 ? Math.round(hv * 10) / 10 : null, ph = isFinite(pv) && pv >= 0 && pv <= 14 ? Math.round(pv * 10) / 10 : null;
+    if (String(fd.get('ph') || '').trim() && ph == null) { toast('pH should be between 0 and 14.', true); return; }
+    var feed = fd.get('feed') || '', feedNote = (fd.get('feedNote') || '').trim();
+    if (!note && !pend.photo && height == null && ph == null && !feed && !feedNote) { toast('Add a note, photo or reading first.', true); return; }
+    var e = { id: rid('e'), plantId: pid, date: okDate(date) ? date : todayStr(), note: note, photo: pend.photo, height: height, ph: ph, feed: feed, feedNote: feedNote, created: Date.now() };
+    $('#esave').disabled = true;
+    try { await putMany([], [e]); } catch (err) { $('#esave').disabled = false; return storeFail(err); }
+    askPersist(); toast('Saved to the notebook.');
+    curKey = ''; goReplace('#/plant/' + pid);
+  };
+  return true;
+}
+
+/* ---------- overlays: photo viewer ---------- */
+var viewerList = [];
+function closeOverlay(silent) { if (ov.classList.contains('open')) { ov.classList.remove('open'); ov.innerHTML = ''; } if (!sheetEl.classList.contains('open')) document.body.classList.remove('noscroll'); }
+function showPhoto(en) {
+  var p = getPlant(en.plantId);
+  viewerList = entriesOf(en.plantId).filter(function (e) { return e.photo; });
+  var i = viewerList.findIndex(function (e) { return e.id === en.id; });
+  if (i < 0) { goReplace('#/plant/' + en.plantId); return; }
+  document.body.setAttribute('data-stage', p ? p.stage : 'veg');
+  var f = fmt(en.date);
+  ov.innerHTML = '<div class="vwr"><button class="vx" data-act="vclose" aria-label="Close">' + ico('close') + '</button>' +
+    (i > 0 ? '<button class="vn prev" data-act="vstep" data-d="-1" aria-label="Newer photo">' + ico('chl') + '</button>' : '') +
+    (i < viewerList.length - 1 ? '<button class="vn next" data-act="vstep" data-d="1" aria-label="Older photo">' + ico('chr') + '</button>' : '') +
+    '<img src="' + esc(urlOf(en.photo)) + '" alt="Photo from ' + f.mo + ' ' + f.d + '"><div class="cap"><small>' + esc(p ? p.name : '') + ' · ' + f.mo + ' ' + f.d + ', ' + f.yr + (p ? ' · Day ' + plantDay(p, en.date) : '') + '</small>' + esc((en.note || '').slice(0, 140)) + '</div></div>';
+  ov.classList.add('open'); document.body.classList.add('noscroll'); ov.scrollTop = 0;
+  var v = $('.vwr', ov), x0 = null;
+  v.addEventListener('touchstart', function (t) { x0 = t.touches[0].clientX; }, { passive: true });
+  v.addEventListener('touchend', function (t) { if (x0 == null) return; var dx = t.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 60) stepPhoto(dx < 0 ? 1 : -1); }, { passive: true });
+}
+function stepPhoto(d) {
+  var cur = location.hash.split('/')[1], i = viewerList.findIndex(function (e) { return e.id === cur; }), n = viewerList[i + d];
+  if (n) goReplace('#/photo/' + n.id);
+}
+
+/* ---------- Make post (canvas card) ---------- */
+var postUrl = null, postSize = 1350;
+function loadImg(src) { return new Promise(function (res, rej) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { rej(new Error('image')); }; i.src = src; }); }
+function rrect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function spaced(c, t, x, y, sp, align) {
+  var w = 0, i; for (i = 0; i < t.length; i++) w += c.measureText(t[i]).width + sp; w -= sp;
+  var cx = align === 'right' ? x - w : x; c.textAlign = 'left';
+  for (i = 0; i < t.length; i++) { c.fillText(t[i], cx, y); cx += c.measureText(t[i]).width + sp; }
+}
+function wrapText(c, text, maxW, maxLines) {
+  var out = [], paras = String(text).split(/\n/);
+  for (var pi = 0; pi < paras.length; pi++) {
+    var words = paras[pi].split(/\s+/).filter(Boolean), line = '';
+    if (!words.length) { out.push(''); continue; }
+    for (var wi = 0; wi < words.length; wi++) {
+      var w = words[wi];
+      while (c.measureText(w).width > maxW) { var k = w.length; while (k > 1 && c.measureText(w.slice(0, k)).width > maxW) k--; if (line) { out.push(line); line = ''; } out.push(w.slice(0, k)); w = w.slice(k); }
+      var t = line ? line + ' ' + w : w;
+      if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+    }
+    if (line) out.push(line);
+  }
+  if (out.length > maxLines) { out = out.slice(0, maxLines); var l = out[maxLines - 1]; while (l.length && c.measureText(l + '…').width > maxW) l = l.slice(0, -1); out[maxLines - 1] = l.replace(/\s+$/, '') + '…'; }
+  return out;
+}
+async function drawCard(en, p, size, label) {
+  var W = 1080, H = size, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+  var col = STAGE_COL[stageAt(p, en.date)] || STAGE_COL.veg, P = 64;
+  x.fillStyle = '#070b08'; x.fillRect(0, 0, W, H);
+  var g = x.createRadialGradient(W * 0.9, H * 0.05, 0, W * 0.9, H * 0.05, W * 0.85); g.addColorStop(0, 'rgba(' + col.rgb + ',.30)'); g.addColorStop(1, 'rgba(' + col.rgb + ',0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  g = x.createRadialGradient(W * 0.05, H * 0.98, 0, W * 0.05, H * 0.98, W * 0.8); g.addColorStop(0, 'rgba(140,92,255,.30)'); g.addColorStop(1, 'rgba(140,92,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  // header
+  var f = fmt(en.date);
+  x.textBaseline = 'alphabetic'; x.fillStyle = '#f1f5ea'; x.font = 'italic 400 118px ' + SERIF; x.textAlign = 'left'; x.fillText(f.mo + ' ' + f.dd, P, P + 100);
+  x.fillStyle = col.ac; x.font = '700 26px ' + MONO; spaced(x, ('DAY ' + plantDay(p, en.date) + ' · WEEK ' + plantWeek(p, en.date)), W - P, P + 52, 4, 'right');
+  x.fillStyle = 'rgba(241,245,234,.6)'; x.font = '600 24px ' + MONO; spaced(x, (f.wd + ' ' + f.yr).toUpperCase(), W - P, P + 92, 3, 'right');
+  var top = P + 140, footY = H - P - 4, bottom = footY - 74;
+  // chips line
+  var chips = []; if (en.height != null) chips.push('H ' + en.height + ' CM'); if (en.ph != null) chips.push('PH ' + en.ph); if (en.feed === 'fed') chips.push('FED' + (en.feedNote ? ' · ' + en.feedNote.toUpperCase() : '')); else if (en.feed === 'water') chips.push('WATER ONLY');
+  var noteSize = en.photo ? 40 : 58, maxLines = en.photo ? (H > 1200 ? 4 : 2) : (H > 1200 ? 11 : 6), lines = [];
+  var noteH = 0;
+  if (en.note) { x.font = 'italic 400 ' + noteSize + 'px ' + SERIF; lines = wrapText(x, en.note, W - P * 2, maxLines); noteH = lines.length * (noteSize * 1.3) + 22; }
+  var chipH = chips.length ? 64 : 0;
+  var pTop = top, pBot = bottom - noteH - chipH - (noteH || chipH ? 10 : 0);
+  if (en.photo) {
+    var img = await loadImg(urlOf(en.photo)), bw = W - P * 2, bh = Math.max(180, pBot - pTop);
+    x.save(); rrect(x, P, pTop, bw, bh, 34); x.clip();
+    var s = Math.max(bw / img.width, bh / img.height), dw = img.width * s, dh = img.height * s; x.drawImage(img, P + (bw - dw) / 2, pTop + (bh - dh) / 2, dw, dh);
+    var gg = x.createLinearGradient(0, pTop + bh * 0.6, 0, pTop + bh); gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(1, 'rgba(0,0,0,.35)'); x.fillStyle = gg; x.fillRect(P, pTop, bw, bh); x.restore();
+    x.lineWidth = 2; x.strokeStyle = 'rgba(' + col.rgb + ',.55)'; rrect(x, P + 1, pTop + 1, bw - 2, bh - 2, 33); x.stroke();
+    var yy = pTop + bh + 10;
+  } else { yy = pTop + 10; }
+  var ty = yy + noteSize * 1.05; x.fillStyle = '#eef3e6'; x.font = 'italic 400 ' + noteSize + 'px ' + SERIF; x.textAlign = 'left';
+  lines.forEach(function (l, i) { x.fillText(l, P, ty + i * noteSize * 1.3); });
+  if (chips.length) {
+    var cx = P, cy = bottom - chipH + 8; x.font = '700 24px ' + MONO;
+    chips.forEach(function (t) { var tw = x.measureText(t).width + 36; if (cx + tw > W - P) return; x.fillStyle = 'rgba(' + col.rgb + ',.16)'; rrect(x, cx, cy, tw, 46, 23); x.fill(); x.strokeStyle = 'rgba(' + col.rgb + ',.6)'; x.lineWidth = 2; rrect(x, cx, cy, tw, 46, 23); x.stroke(); x.fillStyle = col.ac; x.textAlign = 'left'; x.fillText(t, cx + 18, cy + 31); cx += tw + 12; });
+  }
+  // footer
+  x.fillStyle = 'rgba(241,245,234,.18)'; x.fillRect(P, footY - 54, W - P * 2, 2);
+  x.fillStyle = '#f1f5ea'; x.font = '700 30px ' + COND; x.textAlign = 'left';
+  var nm = (p.name + (p.strain ? ' · ' + p.strain : '')).toUpperCase(), maxN = W - P * 2 - (label ? 300 : 0);
+  while (x.measureText(nm).width > maxN && nm.length > 4) nm = nm.slice(0, -2);
+  x.fillText(nm, P, footY);
+  if (label) { x.fillStyle = col.ac; x.font = '700 24px ' + MONO; var lb = label.toUpperCase(); while (x.measureText(lb).width + lb.length * 3 > 290 && lb.length > 3) lb = lb.slice(0, -1); spaced(x, lb, W - P, footY, 3, 'right'); }
+  // grain
+  var n = document.createElement('canvas'); n.width = n.height = 256; var nx = n.getContext('2d'), d = nx.createImageData(256, 256);
+  for (var i = 0; i < d.data.length; i += 4) { var v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 26; }
+  nx.putImageData(d, 0, 0); x.fillStyle = x.createPattern(n, 'repeat'); x.fillRect(0, 0, W, H);
+  return c;
+}
+function toBlobP(c) { return new Promise(function (res) { if (c.toBlob) c.toBlob(res, 'image/jpeg', 0.92); else res(dataURLToBlob(c.toDataURL('image/jpeg', 0.92))); }); }
+function showPost(en) {
+  var p = getPlant(en.plantId); if (!p) { goReplace('#/'); return; }
+  document.body.setAttribute('data-stage', p.stage);
+  var label = LS.get(KEY_LABEL); if (label == null) label = 'Grow Log';
+  var f = fmt(en.date);
+  ov.innerHTML = '<div class="postwrap"><div class="topbar"><button class="iconbtn round" data-act="vclose" aria-label="Back">' + ico('back') + '</button><span class="eyebrow">Make post</span><span style="width:46px"></span></div>' +
+    '<h2>' + f.mo + ' ' + f.d + ' card</h2><div class="seg" role="group" aria-label="Card size"><button data-act="psize" data-n="1350" class="on">4:5 · 1080×1350</button><button data-act="psize" data-n="1080">1:1 · 1080×1080</button></div>' +
+    '<label class="f">Footer label (remembered)<input id="plabel" maxlength="32" autocomplete="off" value="' + esc(label) + '"></label>' +
+    '<img id="postImg" alt="Your post card. Long-press to save it."><p class="hint" id="phint">Building your card…</p>' +
+    '<div class="row2"><button class="btn pri big" id="pshare" disabled>' + ico('share') + ' Share</button><a class="btn big" id="pdl" download="grow-diary.jpg" href="#" aria-disabled="true">' + ico('down') + ' Download</a></div></div>';
+  ov.classList.add('open'); document.body.classList.add('noscroll'); ov.scrollTop = 0; postSize = 1350;
+  var tm, busy = 0, blobRef = null;
+  async function build() {
+    var my = ++busy, hint = $('#phint'); hint.textContent = 'Building your card…'; $('#pshare').disabled = true;
+    try {
+      var c = await drawCard(en, p, postSize, ($('#plabel') || {}).value || ''), b = await toBlobP(c);
+      if (my !== busy || !$('#postImg')) return;
+      if (postUrl) URL.revokeObjectURL(postUrl);
+      postUrl = URL.createObjectURL(b); blobRef = b;
+      $('#postImg').src = postUrl; var a = $('#pdl'); a.href = postUrl; a.download = (p.name.replace(/[^\w]+/g, '-') || 'plant') + '-' + en.date + '-' + postSize + '.jpg'; a.removeAttribute('aria-disabled');
+      $('#pshare').disabled = false; hint.textContent = 'Share it, tap Download, or long-press the image to save.';
+    } catch (e) { if (my === busy && $('#phint')) $('#phint').textContent = 'Could not build the card: ' + (e.message || e); }
+  }
+  ov._post = { build: build, size: function (n) { postSize = n; }, share: async function () {
+    if (!blobRef) return;
+    var file = new File([blobRef], $('#pdl').download, { type: 'image/jpeg' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: p.name + ' · Day ' + plantDay(p, en.date) });
+      else if (navigator.share) { toast('This browser cannot share images. Use Download or long-press the image.'); }
+      else toast('Sharing is not available here. Use Download or long-press the image.');
+    } catch (e) { if (e && e.name !== 'AbortError') toast('Could not open share. Use Download.', true); }
+  } };
+  $('#plabel').addEventListener('input', function () { LS.set(KEY_LABEL, this.value); clearTimeout(tm); tm = setTimeout(build, 350); });
+  $('#pdl').addEventListener('click', function (e) { if (this.getAttribute('aria-disabled')) e.preventDefault(); });
+  build();
+}
+
+/* ---------- sheets: stage, menu, tools ---------- */
+function stageSheet(p, k) {
+  var s = STAGES[SI[k]], isCur = k === p.stage, d = isCur ? stageSince(p) : todayStr();
+  var back = SI[k] < SI[p.stage];
+  openSheet('<h3>' + (isCur ? 'Edit ' + s.name + ' start' : 'Move to ' + s.name) + '</h3><p>' + (isCur ? 'Change the date this stage began.' : back ? 'Going back clears the dates of later stages.' : 'Records the date this stage began. Backdate it if you forgot.') + '</p>' +
+    '<label class="f">Date<input type="date" id="sdate" value="' + esc(d) + '" min="' + esc(p.start) + '"></label><div class="row" style="margin-top:14px"><button class="btn" data-s="no">Cancel</button><button class="btn pri" data-s="ok">Save</button></div>',
+    async function (v) {
+      if (v !== 'ok') return;
+      var date = $('#sdate').value; if (!okDate(date)) date = todayStr(); if (date < p.start) date = p.start;
+      var np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created })); np.cover = p.cover;
+      if (isCur) np.stageDates[k] = date; else applyStage(np, k, date);
+      try { await putMany([np], []); closeSheet(); toast('Stage: ' + s.name); refresh(); } catch (e) { storeFail(e); }
+    });
+}
+function menuSheet(p) {
+  openSheet('<h3>' + esc(p.name) + '</h3><div class="stack"><a class="btn" href="#/edit/' + esc(p.id) + '" data-s="no" data-nav="1">' + ico('edit') + ' Edit plant</a><button class="btn dng" data-s="del">' + ico('trash') + ' Delete plant</button><button class="btn" data-s="no">Close</button></div>',
+    function (v) { if (v === 'del') { closeSheet(); deletePlant(p); } });
+}
+async function toolsSheet() {
+  openSheet('<h3>Backup &amp; storage</h3><p class="kv" id="kv">Checking storage…</p><div class="stack"><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
+    if (v === 'export') { try { await exportAll(); } catch (e) { toast('Export failed: ' + (e.message || e), true); } }
+    else if (v === 'import') { $('#impIn').click(); }
+    else if (v === 'persist') { var ok = await askPersist(); toast(ok ? 'Your browser will try to keep this data.' : 'The browser did not grant persistent storage. Export backups to be safe.'); toolsInfo(); }
+  });
+  $('#impIn').onchange = async function () { var f = this.files && this.files[0]; if (!f) return; try { var n = await importAll(f); closeSheet(); toast('Imported ' + n.plants + ' plants and ' + n.entries + ' entries.'); curKey = ''; route(); } catch (e) { toast('Import failed: ' + (e.message || e), true); } };
+  toolsInfo();
+}
+async function toolsInfo() {
+  var o = await storageInfo(), el = $('#kv'); if (!el) return;
+  el.innerHTML = 'Storage: <b>' + (o.mode === 'idb' ? 'IndexedDB' : 'Basic (localStorage)') + '</b><br>Photos: <b>' + mb(o.photos) + '</b><br>Browser usage: <b>' + (o.usage != null ? mb(o.usage) + (o.quota ? ' of ' + mb(o.quota) : '') : 'unknown') + '</b><br>Kept by browser: <b>' + (o.persisted == null ? 'n/a' : o.persisted ? 'yes' : 'not guaranteed') + '</b>';
+}
+async function exportAll() {
+  var plants = [], entries = [], i;
+  for (i = 0; i < S.plants.length; i++) { var p = S.plants[i], q = {}; for (var k in p) q[k] = p[k]; q.cover = p.cover ? (typeof p.cover === 'string' ? p.cover : await blobToDataURL(p.cover)) : null; plants.push(q); }
+  for (i = 0; i < S.entries.length; i++) { var e = S.entries[i], r = {}; for (var k2 in e) r[k2] = e[k2]; r.photo = e.photo ? (typeof e.photo === 'string' ? e.photo : await blobToDataURL(e.photo)) : null; entries.push(r); }
+  var json = JSON.stringify({ app: 'grow-diary', version: 2, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), plants: plants, entries: entries });
+  var b = new Blob([json], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
+  a.href = u; a.download = 'grow-diary-backup-' + todayStr() + '.json'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 20000); toast('Backup exported (' + mb(json.length) + ').');
+}
+async function importAll(file) {
+  var j; try { j = JSON.parse(await file.text()); } catch (e) { throw new Error('That file is not valid JSON.'); }
+  if (Array.isArray(j)) { var n1 = await importV1(j); if (!n1) throw new Error('No entries found in that file.'); return { plants: 1, entries: n1 }; }
+  if (!j || !Array.isArray(j.plants) || !Array.isArray(j.entries)) throw new Error('That does not look like a Grow Diary backup.');
+  var ps = [], es = [];
+  j.plants.forEach(function (p) {
+    if (!p || !p.id || !p.name) return; var st = SI[p.stage] != null ? p.stage : 'veg', start = okDate(p.start) ? p.start : todayStr(), sd = {};
+    if (p.stageDates && typeof p.stageDates === 'object') STAGES.forEach(function (s) { if (okDate(p.stageDates[s.k])) sd[s.k] = p.stageDates[s.k]; });
+    if (!sd[st]) sd[st] = start;
+    var cv = null; if (isImgData(p.cover)) cv = MODE === 'ls' ? p.cover : dataURLToBlob(p.cover);
+    ps.push({ id: cleanId(p.id), name: String(p.name).slice(0, 40), strain: String(p.strain || '').slice(0, 60), start: start, stage: st, stageDates: sd, cover: cv, created: +p.created || Date.now() });
+  });
+  var ids = {}; ps.forEach(function (p) { ids[p.id] = 1; });
+  j.entries.forEach(function (e) {
+    if (!e || !e.id || !ids[cleanId(e.plantId)] || !okDate(e.date)) return;
+    var ph = null; if (isImgData(e.photo)) ph = MODE === 'ls' ? e.photo : dataURLToBlob(e.photo);
+    var hv = e.height == null ? null : parseFloat(e.height), pv = e.ph == null ? null : parseFloat(e.ph);
+    es.push({ id: cleanId(e.id), plantId: cleanId(e.plantId), date: e.date, note: String(e.note || '').slice(0, 5000), photo: ph, height: isFinite(hv) ? hv : null, ph: isFinite(pv) ? pv : null, feed: e.feed === 'fed' || e.feed === 'water' ? e.feed : '', feedNote: String(e.feedNote || '').slice(0, 60), created: +e.created || Date.now() });
+  });
+  if (!ps.length) throw new Error('No plants found in that file.');
+  await putMany(ps, es);
+  if (j.label != null && LS.get(KEY_LABEL) == null) LS.set(KEY_LABEL, String(j.label).slice(0, 32));
+  return { plants: ps.length, entries: es.length };
+}
+
+/* ---------- global click handling ---------- */
+document.addEventListener('click', function (ev) {
+  var navLink = ev.target.closest('[data-nav]');
+  if (navLink && sheetEl.contains(navLink)) { closeSheet(); return; }
+  var el = ev.target.closest('[data-act]'); if (!el || sheetEl.contains(el) && !el.closest('#ov')) return;
+  var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+  if (act === 'back') { ev.preventDefault(); goBack(el.getAttribute('data-fb') || '#/'); }
+  else if (act === 'tab') { ev.preventDefault(); goReplace(el.getAttribute('href')); }
+  else if (act === 'tools') toolsSheet();
+  else if (act === 'menu') { var p = getPlant(id); if (p) menuSheet(p); }
+  else if (act === 'stage') { var m = /^#\/plant\/([^\/]+)/.exec(location.hash), pl = getPlant(m && m[1]); if (pl) stageSheet(pl, el.getAttribute('data-k')); }
+  else if (act === 'photo') { location.hash = '#/photo/' + id; }
+  else if (act === 'vclose') { var hm = location.hash.split('/'), en = getEntry(cleanId(hm[1])); goBack(en ? '#/plant/' + en.plantId : '#/'); }
+  else if (act === 'vstep') stepPhoto(+el.getAttribute('data-d'));
+  else if (act === 'delentry') {
+    var e = getEntry(id); if (!e) return;
+    confirmSheet('Delete this entry?', 'The ' + shortDate(e.date) + ' entry' + (e.photo ? ' and its photo' : '') + ' will be removed from this device.', 'Delete entry').then(async function (ok) {
+      if (!ok) return; try { await deleteMany([], [id]); toast('Entry deleted.'); refresh(); } catch (er) { storeFail(er); }
+    });
+  }
+  else if (act === 'psize') { var n = +el.getAttribute('data-n'); ov._post.size(n); [].forEach.call(ov.querySelectorAll('.seg button'), function (b) { b.classList.toggle('on', b === el); }); ov._post.build(); }
+});
+ov.addEventListener('click', function (ev) { var b = ev.target.closest('#pshare'); if (b && ov._post) ov._post.share(); });
+
+/* ---------- boot ---------- */
+async function boot() {
+  try { await initStorage(); } catch (e) { MODE = 'ls'; }
+  await migrateV1();
+  askPersist();
+  route();
+  if (MODE === 'ls') setTimeout(function () { toast('Using basic storage: photos are limited to about 5 MB. Export backups.'); }, 900);
+}
+app.innerHTML = '<p class="summary" style="padding-top:40vh;text-align:center">Loading…</p>';
+boot();
+})();
+</script>
+</body>
+</html>
