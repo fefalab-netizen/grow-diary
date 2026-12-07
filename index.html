@@ -288,7 +288,7 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 
 /* ---------- tiny helpers ---------- */
 var $ = function (s, r) { return (r || document).querySelector(s); };
-var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c]; }); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '\u0026amp;', '<': '\u0026lt;', '>': '\u0026gt;', '"': '\u0026quot;', "'": '\u0026#39;' }[c]; }); };
 var LS = {
   get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
@@ -1022,7 +1022,7 @@ function menuSheet(p) {
     function (v) { if (v === 'del') { closeSheet(); deletePlant(p); } });
 }
 async function toolsSheet() {
-  openSheet('<h3>Backup & storage</h3><p class="kv" id="kv">Checking storage…</p><div class="stack"><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
+  openSheet('<h3>Backup \u0026amp; storage</h3><p class="kv" id="kv">Checking storage…</p><div class="stack"><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
     if (v === 'export') { try { await exportAll(); } catch (e) { toast('Export failed: ' + (e.message || e), true); } }
     else if (v === 'import') { $('#impIn').click(); }
     else if (v === 'persist') { var ok = await askPersist(); toast(ok ? 'Your browser will try to keep this data.' : 'The browser did not grant persistent storage. Export backups to be safe.'); toolsInfo(); }
