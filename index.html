@@ -93,8 +93,9 @@ h1,h2,h3,p{margin:0}
 .cname{font:700 clamp(21px,6.6vw,28px)/.95 var(--cond);text-transform:uppercase;letter-spacing:.015em;overflow-wrap:anywhere}
 .card.s .cname{font-size:clamp(18px,5.4vw,22px)}
 .cstrain{font:500 11px/1.2 var(--mono);color:var(--dim);overflow-wrap:anywhere}
-.cday{font:700 clamp(24px,7.4vw,32px)/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
-.card.s .cday{font-size:clamp(20px,6vw,24px)}
+.cday{font:700 clamp(20px,6.4vw,32px)/1 var(--cond);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
+.card.s .cday{font-size:clamp(16px,5.2vw,22px)}
+.form .hint{display:block;font:500 12px/1.45 var(--mono);color:var(--dim);margin-top:6px;text-transform:none;letter-spacing:.02em}
 .empty{padding:30px 20px;text-align:center;border:1px dashed var(--line);border-radius:18px;background:var(--glass)}
 .empty .ico{width:54px;height:54px;color:var(--ac);stroke-width:1.2;margin-bottom:8px}
 .empty h2{font:italic 400 30px var(--serif);margin-bottom:6px}
@@ -287,7 +288,7 @@ input::placeholder,textarea::placeholder{color:var(--faint)}
 
 /* ---------- tiny helpers ---------- */
 var $ = function (s, r) { return (r || document).querySelector(s); };
-var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&', '<': '<', '>': '>', '"': '"', "'": '&#39;' }[c]; }); };
 var LS = {
   get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
@@ -362,8 +363,27 @@ function todayStr() { var d = new Date(); return d.getFullYear() + '-' + pad(d.g
 function okDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00:00').getTime()); }
 function dnum(s) { var p = String(s).split('-'); return Date.UTC(+p[0], (+p[1] || 1) - 1, +p[2] || 1) / 864e5; }
 function daysBetween(a, b) { return Math.round(dnum(b) - dnum(a)); }
-function plantDay(p, on) { return Math.max(1, daysBetween(p.start, on || todayStr()) + 1); }
-function plantWeek(p, on) { return Math.floor((plantDay(p, on) - 1) / 7) + 1; }
+function sproutDate(p) {
+  if (p && p.stageDates && okDate(p.stageDates.seedling)) return p.stageDates.seedling;
+  if (p && (SI[p.stage] || 0) >= SI.seedling) return p.start;
+  return null;
+}
+function plantDay(p, on) {
+  var sprout = sproutDate(p);
+  if (!sprout) return 0;
+  return daysBetween(sprout, on || todayStr()) + 1;
+}
+function plantWeek(p, on) {
+  var d = plantDay(p, on);
+  return d < 1 ? 0 : Math.floor((d - 1) / 7) + 1;
+}
+function dayChip(p, on) { var d = plantDay(p, on); return d < 1 ? 'Pre-sprout' : 'Day ' + d; }
+function dayBadge(p, on) { var d = plantDay(p, on); return d < 1 ? 'GERM' : 'DAY ' + d; }
+function dayShare(p, on) { var d = plantDay(p, on); return d < 1 ? 'Pre-sprout' : 'Day ' + d; }
+function postDayLine(p, on) {
+  var d = plantDay(p, on), w = plantWeek(p, on);
+  return d < 1 ? 'PRE-SPROUT' : ('DAY ' + d + ' · WEEK ' + w);
+}
 function fmt(s) { var p = String(s).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return { mo: MON[d.getMonth()], monl: MONL[d.getMonth()], dd: pad(d.getDate()), d: d.getDate(), yr: d.getFullYear(), wd: WD[d.getDay()] }; }
 function shortDate(s) { var f = fmt(s); return f.mo + ' ' + f.d; }
 function stageSince(p) { return (p.stageDates && p.stageDates[p.stage]) || p.start; }
@@ -629,15 +649,16 @@ function cardHTML(p, i, n) {
   var s = STAGES[SI[p.stage]] || STAGES[2];
   return '<a class="' + cls + '" data-stage="' + p.stage + '" style="--i:' + i + '" href="#/plant/' + esc(p.id) + '">' + img +
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
-    '<span class="badge">' + esc(s.short) + '</span><div class="cday">Day ' + plantDay(p) + '</div></div></a>';
+    '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div></div></a>';
 }
 function viewHome() {
   document.body.removeAttribute('data-stage');
   var ps = S.plants.slice().sort(function (a, b) { return (a.created || 0) - (b.created || 0); }), n = ps.length;
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
+  var sumDay = !n ? '' : (maxDay > 0 ? ' · Day ' + maxDay : ' · Germinating');
   var h = '<div class="topbar"><span class="eyebrow hatch">Grow Log</span><button class="iconbtn" data-act="tools" aria-label="Backup and storage">' + ico('leaf') + '</button></div>';
-  h += '<h1 class="title">The Garden</h1><p class="summary">' + n + ' plant' + (n === 1 ? '' : 's') + ' · ' + S.entries.length + ' entr' + (S.entries.length === 1 ? 'y' : 'ies') + (n ? ' · Day ' + maxDay : '') + '</p>';
+  h += '<h1 class="title">The Garden</h1><p class="summary">' + n + ' plant' + (n === 1 ? '' : 's') + ' · ' + S.entries.length + ' entr' + (S.entries.length === 1 ? 'y' : 'ies') + sumDay + '</p>';
   if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
   else h += '<div class="bento">' + ps.map(function (p, i) { return cardHTML(p, i, n); }).join('') + '</div>';
   h += '<p class="storline" id="storline">&nbsp;</p>';
@@ -665,11 +686,11 @@ function viewPlant(id, tab) {
   var h = '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="Back to all plants">' + ico('back') + '</a>' +
     '<button class="iconbtn round" data-act="menu" data-id="' + esc(p.id) + '" aria-label="Plant options">' + ico('dots') + '</button></div>';
   h += '<section class="hero">' + hero + '<div class="herotxt"><h1 class="pname">' + esc(p.name) + '</h1><p class="pmeta">' + (p.strain ? esc(p.strain) + ' · ' : '') + 'Started ' + shortDate(p.start) + '</p>' +
-    '<span class="badge line">' + esc(cur.short) + ' · Week ' + wk + '</span></div>' +
+    '<span class="badge line">' + esc(cur.short) + (wk ? ' · Week ' + wk : '') + '</span></div>' +
     '<svg class="wave" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient><linearGradient id="wh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#c4f02e" stop-opacity=".0"/><stop offset=".55" style="stop-color:#c4f02e" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--vio)" stop-opacity=".85"/></linearGradient></defs>' +
     '<path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wv)"/><path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wh)"/></svg></section>';
   h += '<div class="stats">' +
-    statTile(day, '', 'Grow day') + statTile(wk, '', 'Week') + statTile(Math.max(0, daysBetween(stageSince(p), today)), 'd', 'In ' + cur.short) +
+    statTile(day > 0 ? day : '—', '', 'Grow day') + statTile(wk > 0 ? wk : '—', '', 'Week') + statTile(Math.max(0, daysBetween(stageSince(p), today)), 'd', 'In ' + cur.short) +
     statTile(hh ? esc(hh.height) : '—', hh ? 'cm' : '', 'Height') + statTile(hp ? esc(hp.ph) : '—', '', 'Latest pH') + statTile(fedBig, fedUnit, 'Last fed') + '</div>';
   // stage track
   h += '<h2 class="sec">Stage</h2><div class="track" role="group" aria-label="Growth stage">';
@@ -707,14 +728,14 @@ function viewPlant(id, tab) {
     items.forEach(function (it) {
       if (it.t === 's') { h += '<div class="mark" data-stage="' + it.s.k + '"><span>' + (it.first ? 'Started as ' : '→ ') + esc(it.s.name) + ' · ' + shortDate(it.date) + '</span></div>'; return; }
       var e = it.e, f = fmt(e.date), rot = [-2.2, 1.6, -1.1, 2.4][k++ % 4], chips = '';
-      chips += '<span class="chip acc">Day ' + plantDay(p, e.date) + '</span>';
+      chips += '<span class="chip acc">' + dayChip(p, e.date) + '</span>';
       if (e.height != null) chips += '<span class="chip">H ' + esc(e.height) + ' cm</span>';
       if (e.ph != null) chips += '<span class="chip">pH ' + esc(e.ph) + '</span>';
       if (e.feed === 'fed') chips += '<span class="chip">Fed' + (e.feedNote ? ' · ' + esc(e.feedNote) : '') + '</span>';
       else if (e.feed === 'water') chips += '<span class="chip">Water only' + (e.feedNote ? ' · ' + esc(e.feedNote) : '') + '</span>';
       else if (e.feedNote) chips += '<span class="chip">' + esc(e.feedNote) + '</span>';
       h += '<article class="page" data-stage="' + esc(stageAt(p, e.date)) + '"><div class="dt"><span class="mo">' + f.mo + '</span><span class="dd">' + f.dd + '</span><span class="yr">' + f.yr + '<br>' + f.wd.slice(0, 3) + '</span></div><div class="pg">' +
-        (e.photo ? '<button class="photo" style="--rot:' + rot + 'deg" data-act="photo" data-id="' + esc(e.id) + '" aria-label="Open photo"><img src="' + esc(urlOf(e.photo)) + '" alt="Photo from ' + shortDate(e.date) + '" loading="lazy" decoding="async"><span class="dayc">DAY ' + plantDay(p, e.date) + '</span></button>' : '') +
+        (e.photo ? '<button class="photo" style="--rot:' + rot + 'deg" data-act="photo" data-id="' + esc(e.id) + '" aria-label="Open photo"><img src="' + esc(urlOf(e.photo)) + '" alt="Photo from ' + shortDate(e.date) + '" loading="lazy" decoding="async"><span class="dayc">' + dayBadge(p, e.date) + '</span></button>' : '') +
         (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') + '<div class="chips">' + chips + '</div>' +
         '<div class="acts"><a class="btn" href="#/post/' + esc(e.id) + '">' + ico('share') + ' Make post</a><button class="btn dng" data-act="delentry" data-id="' + esc(e.id) + '">' + ico('trash') + ' Delete</button></div></div></article>';
     });
@@ -730,11 +751,15 @@ function viewPlantForm(p, editing) {
   document.body.removeAttribute('data-stage');
   var pend = { cover: undefined };
   var v = p || { name: '', strain: '', start: todayStr(), stage: 'seedling' };
+  var sproutVal = '';
+  if (p && p.stageDates && okDate(p.stageDates.seedling)) sproutVal = p.stageDates.seedling;
+  else if (p && (SI[p.stage] || 0) >= SI.seedling) sproutVal = p.start;
   var h = '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="' + (p ? '#/plant/' + esc(p.id) : '#/') + '" aria-label="Back">' + ico('back') + '</a><span class="eyebrow">' + (p ? 'Edit plant' : 'New plant') + '</span><span style="width:46px"></span></div>';
   h += '<h1 class="ftitle">' + (p ? 'Edit plant' : 'Add a plant') + '</h1><form class="form" id="pform" novalidate>' +
     '<label class="f">Name<input name="name" maxlength="40" autocomplete="off" required placeholder="e.g. Blue Dream #1" value="' + esc(v.name) + '"></label>' +
     '<label class="f">Strain<input name="strain" maxlength="60" autocomplete="off" placeholder="e.g. Sativa-dominant hybrid" value="' + esc(v.strain) + '"></label>' +
-    '<label class="f">Start date<input type="date" name="start" value="' + esc(v.start) + '"></label>' +
+    '<label class="f">Start date<input type="date" name="start" id="startIn" value="' + esc(v.start) + '"></label>' +
+    '<label class="f">Sprouted on<input type="date" name="sprouted" id="sproutIn" value="' + esc(sproutVal) + '"><span class="hint">Day 1 starts when the seedling pops up. Leave this blank while it is still germinating.</span></label>' +
     '<fieldset class="f"><legend class="sr">Stage</legend>Stage<div class="rad">' + STAGES.map(function (s) { return '<label data-stage="' + s.k + '"><input type="radio" name="stage" value="' + s.k + '"' + (v.stage === s.k ? ' checked' : '') + '><span>' + s.name + '</span></label>'; }).join('') + '</div></fieldset>' +
     '<div class="f">Cover photo (optional)<label class="btn" for="coverIn">' + ico('cam') + ' Choose photo</label><input class="sr" id="coverIn" type="file" accept="image/*"><div class="pprev" id="cprev"><img alt="Cover preview"><button type="button" id="cclr" aria-label="Remove cover photo">' + ico('close') + '</button></div><div class="status" id="cstat"></div></div>' +
     '<button class="btn pri big" type="submit" id="psave">' + (p ? 'Save changes' : 'Add plant') + '</button>' +
@@ -743,6 +768,17 @@ function viewPlantForm(p, editing) {
   var prev = $('#cprev'), pimg = $('img', prev), stat = $('#cstat');
   function showCover(x) { if (x) { pimg.src = urlOf(x); prev.classList.add('on'); } else { prev.classList.remove('on'); } }
   if (p && p.cover) showCover(p.cover);
+  if (!p) {
+    var sproutIn = $('#sproutIn'), startIn = $('#startIn');
+    function stageKey() { var r = $('#pform input[name=stage]:checked'); return r ? r.value : 'seedling'; }
+    function syncSprout() {
+      if ((SI[stageKey()] || 0) >= SI.seedling) { if (!sproutIn.value) sproutIn.value = startIn.value; }
+      else if (sproutIn.value === startIn.value) sproutIn.value = '';
+    }
+    startIn.addEventListener('change', function () { if ((SI[stageKey()] || 0) >= SI.seedling) sproutIn.value = startIn.value; });
+    [].forEach.call(document.querySelectorAll('#pform input[name=stage]'), function (r) { r.addEventListener('change', syncSprout); });
+    syncSprout();
+  }
   $('#coverIn').onchange = async function () {
     var f = this.files && this.files[0]; if (!f) return; stat.textContent = 'Compressing photo…';
     try { var b = await compress(f); pend.cover = await toStore(b); showCover(pend.cover); stat.textContent = 'Photo ready (' + Math.round(bytes(pend.cover) / 1024) + ' KB).'; }
@@ -752,9 +788,10 @@ function viewPlantForm(p, editing) {
   $('#cclr').onclick = function () { pend.cover = null; showCover(null); stat.textContent = ''; };
   $('#pform').onsubmit = async function (ev) {
     ev.preventDefault();
-    var fd = new FormData(this), name = (fd.get('name') || '').trim(), start = fd.get('start'), stage = fd.get('stage') || 'seedling';
+    var fd = new FormData(this), name = (fd.get('name') || '').trim(), start = fd.get('start'), stage = fd.get('stage') || 'seedling', sprouted = (fd.get('sprouted') || '').trim();
     if (!name) { toast('Give your plant a name.', true); this.name.focus(); return; }
     if (!okDate(start)) start = todayStr();
+    if (sprouted && !okDate(sprouted)) sprouted = '';
     var np;
     if (p) {
       np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created }));
@@ -766,6 +803,13 @@ function viewPlantForm(p, editing) {
     } else {
       np = { id: rid('p'), name: '', strain: '', start: start, stage: stage, stageDates: {}, cover: null, created: Date.now() };
       np.stageDates[stage] = start;
+    }
+    if (sprouted) {
+      np.stageDates = np.stageDates || {};
+      np.stageDates.seedling = sprouted;
+      if ((SI[np.stage] || 0) < SI.seedling) np.stage = 'seedling';
+    } else if (np.stageDates) {
+      delete np.stageDates.seedling;
     }
     np.name = name; np.strain = (fd.get('strain') || '').trim();
     if (pend.cover !== undefined) np.cover = pend.cover;
@@ -839,7 +883,7 @@ function showPhoto(en) {
   ov.innerHTML = '<div class="vwr"><button class="vx" data-act="vclose" aria-label="Close">' + ico('close') + '</button>' +
     (i > 0 ? '<button class="vn prev" data-act="vstep" data-d="-1" aria-label="Newer photo">' + ico('chl') + '</button>' : '') +
     (i < viewerList.length - 1 ? '<button class="vn next" data-act="vstep" data-d="1" aria-label="Older photo">' + ico('chr') + '</button>' : '') +
-    '<img src="' + esc(urlOf(en.photo)) + '" alt="Photo from ' + f.mo + ' ' + f.d + '"><div class="cap"><small>' + esc(p ? p.name : '') + ' · ' + f.mo + ' ' + f.d + ', ' + f.yr + (p ? ' · Day ' + plantDay(p, en.date) : '') + '</small>' + esc((en.note || '').slice(0, 140)) + '</div></div>';
+    '<img src="' + esc(urlOf(en.photo)) + '" alt="Photo from ' + f.mo + ' ' + f.d + '"><div class="cap"><small>' + esc(p ? p.name : '') + ' · ' + f.mo + ' ' + f.d + ', ' + f.yr + (p ? ' · ' + dayShare(p, en.date) : '') + '</small>' + esc((en.note || '').slice(0, 140)) + '</div></div>';
   ov.classList.add('open'); document.body.classList.add('noscroll'); ov.scrollTop = 0;
   var v = $('.vwr', ov), x0 = null;
   v.addEventListener('touchstart', function (t) { x0 = t.touches[0].clientX; }, { passive: true });
@@ -884,7 +928,7 @@ async function drawCard(en, p, size, label) {
   // header
   var f = fmt(en.date);
   x.textBaseline = 'alphabetic'; x.fillStyle = '#f1f5ea'; x.font = 'italic 400 118px ' + SERIF; x.textAlign = 'left'; x.fillText(f.mo + ' ' + f.dd, P, P + 100);
-  x.fillStyle = col.ac; x.font = '700 26px ' + MONO; spaced(x, ('DAY ' + plantDay(p, en.date) + ' · WEEK ' + plantWeek(p, en.date)), W - P, P + 52, 4, 'right');
+  x.fillStyle = col.ac; x.font = '700 26px ' + MONO; spaced(x, postDayLine(p, en.date), W - P, P + 52, 4, 'right');
   x.fillStyle = 'rgba(241,245,234,.6)'; x.font = '600 24px ' + MONO; spaced(x, (f.wd + ' ' + f.yr).toUpperCase(), W - P, P + 92, 3, 'right');
   var top = P + 140, footY = H - P - 4, bottom = footY - 74;
   // chips line
@@ -949,7 +993,7 @@ function showPost(en) {
     if (!blobRef) return;
     var file = new File([blobRef], $('#pdl').download, { type: 'image/jpeg' });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: p.name + ' · Day ' + plantDay(p, en.date) });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: p.name + ' · ' + dayShare(p, en.date) });
       else if (navigator.share) { toast('This browser cannot share images. Use Download or long-press the image.'); }
       else toast('Sharing is not available here. Use Download or long-press the image.');
     } catch (e) { if (e && e.name !== 'AbortError') toast('Could not open share. Use Download.', true); }
@@ -978,7 +1022,7 @@ function menuSheet(p) {
     function (v) { if (v === 'del') { closeSheet(); deletePlant(p); } });
 }
 async function toolsSheet() {
-  openSheet('<h3>Backup &amp; storage</h3><p class="kv" id="kv">Checking storage…</p><div class="stack"><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
+  openSheet('<h3>Backup & storage</h3><p class="kv" id="kv">Checking storage…</p><div class="stack"><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
     if (v === 'export') { try { await exportAll(); } catch (e) { toast('Export failed: ' + (e.message || e), true); } }
     else if (v === 'import') { $('#impIn').click(); }
     else if (v === 'persist') { var ok = await askPersist(); toast(ok ? 'Your browser will try to keep this data.' : 'The browser did not grant persistent storage. Export backups to be safe.'); toolsInfo(); }
