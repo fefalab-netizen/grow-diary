@@ -388,6 +388,93 @@ select{width:100%;min-height:50px;font:17px var(--sans);color:var(--ink);backgro
 .pdls{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .pdls .btn{flex:1 1 120px;min-height:44px;font-size:14px}
 [hidden]{display:none!important}
+/* ---------- harvest + jars, archive, quick photo, issues, reference ---------- */
+.hv,.issues,.archb{margin:22px 0 6px;padding:16px 14px 14px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(165deg,rgba(var(--acrgb),.10),rgba(6,10,8,.25));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%)}
+.hv .sec,.issues .sec{margin-top:0}
+.hv>.btn,.issues>.btn,.archb .btn{width:100%;margin-top:10px}
+.seg.unit{display:inline-flex;margin:0 0 12px}
+.hvstats{margin:0 0 12px}
+.hvline{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+.spans{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.spans .chip{border-color:var(--ac);color:var(--ac)}
+.hvnote{margin:4px 0 10px}
+.hvacts{display:flex;gap:10px;flex-wrap:wrap}.hvacts .btn{flex:1 1 140px}
+.sub{font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:18px 0 10px}
+.jar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:rgba(6,10,8,.3)}
+.jar.due{border-color:#ffb23e;box-shadow:0 0 0 1px rgba(255,178,62,.45),0 0 18px rgba(255,178,62,.25)}
+.jt{display:flex;flex-direction:column;gap:3px;min-width:0}.jt b{font:700 16px var(--sans)}.jt small{font:500 11px/1.4 var(--mono);color:var(--dim)}
+.jnext{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ac);display:inline-flex;align-items:center;gap:6px}
+.jar.due .jnext{color:#ffb23e}
+.duedot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffb23e;box-shadow:0 0 10px #ffb23e;animation:duep 1.4s ease-in-out infinite}
+[data-rm] .duedot{animation:none}
+@keyframes duep{50%{transform:scale(.6);opacity:.6}}
+.ja{display:flex;gap:6px;flex:none}
+.btn.sq{width:48px;padding:0;justify-content:center}
+.btn.sm{min-height:38px;padding:0 12px;font-size:13px}
+.nblock{margin-top:12px}.nblock .btn{width:100%}
+.warnbox{border:1px solid rgba(255,178,62,.6);background:rgba(255,178,62,.09);color:#ffd9a0;border-radius:12px;padding:12px;margin:10px 0;font:600 14px/1.45 var(--sans)}
+.archimg{display:block;width:100%;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;margin:10px 0}.archimg img{display:block;width:100%;height:auto}
+.qlinks{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.qlinks a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(16,24,20,.42);color:var(--ink);text-decoration:none;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.qlinks a i{font-style:normal;color:var(--ac)}
+.qlinks a.hot{border-color:#ffb23e;color:#ffb23e}
+.duebar{display:flex;gap:12px;align-items:center;margin:10px 0;padding:12px 14px;border-radius:14px;border:1px solid #ffb23e;background:rgba(255,178,62,.12);color:#ffd9a0;text-decoration:none;font:700 14px var(--sans)}
+.duebar small{display:block;font:500 11px/1.4 var(--mono);color:var(--dim);margin-top:2px}
+.ibadge{display:inline-flex;align-items:center;gap:4px;font:700 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:5px;background:rgba(255,90,90,.85);color:#fff}
+.ibadge.jarb{background:#ffb23e;color:#1b0f00}
+.qcam{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:21;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--on);
+  background:radial-gradient(circle at 35% 30%,#fff8,transparent 42%),conic-gradient(from 210deg,#c4f02e,#a77bff,#ff30c8,#00e6ff,#c4f02e);box-shadow:0 8px 26px rgba(167,123,255,.45),inset 0 -6px 14px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.35);animation:qblob 6s ease-in-out infinite}
+.qcam .ico{width:28px;height:28px;color:#0b1204;stroke-width:2}
+[data-rm] .qcam,[data-fx=off] .qcam{animation:none}
+@keyframes qblob{0%,100%{border-radius:50%}33%{border-radius:56% 44% 52% 48%/48% 56% 44% 52%}66%{border-radius:46% 54% 44% 56%/55% 45% 55% 45%}}
+.qprev{display:block;width:100%;max-height:30vh;object-fit:cover;border-radius:14px;margin:6px 0 10px}
+.qpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}
+.qpick button{display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:5px;border-radius:12px;border:2px solid var(--line);background:rgba(16,24,20,.5);color:var(--ink);font:600 12px var(--sans);text-align:left;min-height:44px}
+.qpick button.on{border-color:var(--ac);box-shadow:0 0 0 2px rgba(var(--acrgb),.35)}
+.qpick img,.qpick .qph{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.12)}
+.qpick b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qpick .inbox{border-style:dashed}
+.ibx{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:rgba(6,10,8,.32)}
+.ibx>img,.ibx>.qph{width:96px;height:96px;object-fit:cover;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center}
+.ibx>div{flex:1;min-width:0}.ibx .row{margin-top:8px}
+.chip.iss{border-color:rgba(255,120,120,.7);color:#ffb3b3;text-decoration:none}
+.chip.iss.sev2{border-color:#ff9a3c;color:#ffc58a}.chip.iss.sev3{border-color:#ff4d4d;color:#fff;background:rgba(255,60,60,.25)}
+.chip.iss.res{opacity:.55;text-decoration:line-through}
+.chip.iss button{border:0;background:none;color:inherit;font:inherit;padding:0 0 0 4px;cursor:pointer}
+.issrow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);margin-bottom:8px;background:rgba(6,10,8,.3)}
+.issrow.sev3{border-color:#ff4d4d}.issrow.sev2{border-color:#ff9a3c}
+.issrow .it{flex:1;min-width:0;display:flex;flex-direction:column}.issrow .it small{font:500 11px var(--mono);color:var(--dim)}
+.issrow .ia{display:flex;gap:6px;flex:none}
+details.itl{margin-top:10px}details.itl summary{cursor:pointer;font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding:8px 0}
+details.itl ol{list-style:none;margin:0;padding:0 0 0 10px;border-left:2px solid var(--line)}
+details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}details.itl li .d{font:700 11px var(--mono);color:var(--dim)}
+.lnk{border:0;background:none;color:var(--ac);font:700 12px var(--mono);text-decoration:underline;cursor:pointer;padding:0}
+.issf select,.issf input{margin-top:6px}.issf .seg{margin:8px 0}.issf .chips{margin-top:8px}
+.cmpt{width:100%;border-collapse:collapse;font:500 13px var(--sans);margin:4px 0 14px}
+.cmpt th{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.cmpt td{padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06)}.cmpt td small{display:block;font:500 10px var(--mono);color:var(--dim)}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:1fr 3fr auto;grid-template-rows:auto auto;gap:3px 8px;align-items:center}
+.bar .bl{grid-row:span 2;font:600 12px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:10px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}.bt i{display:block;height:100%;border-radius:5px}
+.by{background:#ffb23e}.bd{background:#a77bff}.bv{font:700 11px var(--mono);color:var(--dim)}
+.legend{font:600 11px var(--mono);color:var(--dim)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-1px}
+.arun{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;margin:12px 0;background:linear-gradient(165deg,rgba(16,24,20,.42),rgba(6,10,8,.22));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.arimg{width:104px;flex:none;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(var(--acrgb),.1);color:var(--ac);aspect-ratio:4/5}.arimg img{width:100%;height:100%;object-fit:cover}
+.arb{flex:1;min-width:0}.arb h3{font:italic 400 24px/1.1 var(--serif);margin:0 0 4px}.arb .row{margin-top:8px}.spansl{font:600 11px var(--mono);color:var(--dim);margin:4px 0}
+.refhd{display:flex;gap:16px;align-items:center;margin:4px 0 10px}.refhd .ftitle{margin:6px 0 2px}
+.refsec p{font:400 16px/1.55 var(--sans);margin:0 0 6px}.refsec .sec{margin:18px 0 8px}
+.tiers{margin:0;padding-left:20px}.tiers li{margin:0 0 10px;font:400 15px/1.5 var(--sans)}.tiers li b{display:block;font:700 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ac)}
+.srcs ul{margin:0;padding-left:18px}.srcs li{margin:0 0 6px;font:500 14px/1.45 var(--sans)}.srcs a{color:var(--ac)}
+.refcats{margin:6px 0 12px;flex-wrap:wrap}
+.reflist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.reflist a{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border:1px solid var(--line);border-radius:14px;background:rgba(16,24,20,.42);color:var(--ink);text-decoration:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.reflist b{display:block;font:600 16px var(--sans)}.reflist small{display:block;font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.spr{flex:none;padding:6px;border:0;border-radius:12px;background:radial-gradient(circle at 50% 40%,#fbfff2,#dfe9cf);box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);cursor:zoom-in;line-height:0}
+.spr canvas{display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+.spr.sm canvas{width:32px;height:32px}.spr.md canvas{width:48px;height:48px}.spr.lg canvas{width:96px;height:96px}
+.spr.big{cursor:zoom-out}.spr.big canvas{width:192px;height:192px}
+.reflist .spr{pointer-events:none}
 </style>
 </head>
 <body>
@@ -665,7 +752,7 @@ function bytes(x) { return !x ? 0 : typeof x === 'string' ? Math.round(x.length 
 function mb(n) { return n >= 1073741824 ? (n / 1073741824).toFixed(1) + ' GB' : (n / 1048576).toFixed(1) + ' MB'; }
 async function storageInfo() {
   var o = { mode: MODE, photos: 0, usage: null, quota: null, persisted: null };
-  S.plants.forEach(function (p) { o.photos += bytes(p.cover); }); S.entries.forEach(function (e) { o.photos += bytes(e.photo); });
+  S.plants.forEach(function (p) { o.photos += bytes(p.cover) + bytes(p.archive && p.archive.img); }); S.entries.forEach(function (e) { o.photos += bytes(e.photo); });
   try { if (navigator.storage && navigator.storage.estimate) { var e = await navigator.storage.estimate(); o.usage = e.usage; o.quota = e.quota; } } catch (_) {}
   if (o.usage == null && MODE === 'ls') { var s = LS.get(KEY_V2) || ''; o.usage = s.length * 2; o.quota = 5 * 1048576; }
   try { if (navigator.storage && navigator.storage.persisted) o.persisted = await navigator.storage.persisted(); } catch (_) {}
@@ -713,7 +800,7 @@ function gardenName() { var g = (LS.get(KEY_GARDEN) || '').trim(); return g || G
 function sortedRooms() { return S.rooms.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.created || 0) - (b.created || 0); }); }
 function getRoom(id) { return S.rooms.filter(function (r) { return r.id === id; })[0]; }
 function roomOf(p) { return getRoom(p && p.room) || sortedRooms()[0]; }
-function plantsIn(id) { return S.plants.filter(function (p) { var r = roomOf(p); return r && r.id === id; }); }
+function plantsIn(id) { return S.plants.filter(function (p) { if (p.archived) return false; var r = roomOf(p); return r && r.id === id; }); }
 function selRoom() { var v = LS.get(KEY_ROOM); return v && v !== 'all' && getRoom(v) ? v : 'all'; }
 function defaultRoomId() { var v = selRoom(); return v !== 'all' ? v : (sortedRooms()[0] || {}).id; }
 function clonePlant(p) { var q = {}; for (var k in p) q[k] = p[k]; return q; }
@@ -900,12 +987,14 @@ function route() {
   if (a === 'posts') {
     var pl = getPlant(id);
     if (!pl) { goReplace('#/'); return; }
-    if (SEL.pid !== pl.id || SEL.ids.length < 2) { goReplace('#/plant/' + pl.id); return; }
+    var resM = parts[2] === 'results' && hasHarvest(pl);
+    if (resM && (SEL.pid !== pl.id || SEL.ids.length < 2)) { SEL.pid = pl.id; SEL.ids = entriesOf(pl.id).map(function (e) { return e.id; }); }
+    if (!resM && (SEL.pid !== pl.id || SEL.ids.length < 2)) { goReplace('#/plant/' + pl.id); return; }
     if (curBase.indexOf('plant:' + pl.id) !== 0) renderBase('plant:' + pl.id + ':diary', false);
-    showMultiPost(pl); return;
+    showMultiPost(pl, resM ? 'results' : ''); return;
   }
   closeOverlay(true);
-  var key = a === 'plant' ? 'plant:' + id + ':' + (parts[2] === 'gallery' ? 'gallery' : 'diary') : a === 'new' ? 'new' : a === 'edit' ? 'edit:' + id : a === 'log' ? 'log:' + id : 'home';
+  var key = a === 'plant' ? 'plant:' + id + ':' + (parts[2] === 'gallery' ? 'gallery' : 'diary') : a === 'new' ? 'new' : a === 'edit' ? 'edit:' + id : a === 'log' ? 'log:' + id : a === 'archive' ? 'archive' : a === 'inbox' ? 'inbox' : a === 'ref' ? 'ref:' + id : 'home';
   if (key === curKey) return;
   scrollMem[curKey] = window.scrollY;
   var prev = curKey; curKey = key;
@@ -922,6 +1011,9 @@ function renderBase(key, animate) {
   else if (p[0] === 'new') viewPlantForm(null);
   else if (p[0] === 'edit') ok = viewPlantForm(getPlant(p[1]) || null, true);
   else if (p[0] === 'log') ok = viewLog(p[1]);
+  else if (p[0] === 'archive') viewArchive();
+  else if (p[0] === 'inbox') viewInbox();
+  else if (p[0] === 'ref') ok = viewRef(p[1]);
   if (ok === false) { toast('That plant was not found.', true); curKey = ''; goReplace('#/'); return; }
   app.className = animate ? 'anim' : '';
 }
@@ -937,11 +1029,11 @@ function cardHTML(p, i, n) {
   var s = STAGES[SI[p.stage]] || STAGES[2];
   return '<a class="' + cls + '" data-stage="' + p.stage + '" style="--i:' + i + '" href="#/plant/' + esc(p.id) + '">' + img +
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
-    '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div></div></a>';
+    '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div>' + cardExtras(p) + '</div></a>';
 }
 function viewHome() {
   document.body.removeAttribute('data-stage');
-  var sel = selRoom(), rooms = sortedRooms(), all = S.plants.slice().sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
+  var sel = selRoom(), rooms = sortedRooms(), all = S.plants.filter(function (q) { return !q.archived; }).sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
   var ps = sel === 'all' ? all : all.filter(function (p) { var r = roomOf(p); return r && r.id === sel; }), n = ps.length;
   var ids = {}; ps.forEach(function (p) { ids[p.id] = 1; });
   var ne = S.entries.filter(function (e) { return ids[e.plantId]; }).length, cr = sel === 'all' ? null : getRoom(sel);
@@ -958,6 +1050,7 @@ function viewHome() {
   });
   if (sel === 'all') h += '<button class="rchip more" data-act="roommanage" aria-label="Manage rooms">' + ico('dots') + '</button>';
   h += '<button class="rchip add" data-act="roomadd">+ Room</button></nav>';
+  h += homeExtras();
   if (!all.length) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
   else if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Nothing in “' + esc(cr.name) + '” yet</h2><p>Add a plant here, or move one in from its plant page.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
   else if (sel === 'all' && rooms.length > 1) {
@@ -969,7 +1062,7 @@ function viewHome() {
   else h += '<div class="bento">' + ps.map(function (p, i) { return cardHTML(p, i, n); }).join('') + '</div>';
   h += '<p class="storline" id="storline">\u00a0</p>';
   h += '<nav class="dock pill" aria-label="Main"><a class="jr" href="#/">' + ico('book') + '<span><small>Journal</small><b>All plants</b></span></a><a class="newp" href="#/new">' + ico('plus') + ' New plant</a></nav>';
-  app.innerHTML = h;
+  app.innerHTML = h + qcamHTML(); qcamWire();
   storageInfo().then(function (o) {
     var el = $('#storline'); if (!el) return;
     var pct = o.usage && o.quota ? o.usage / o.quota : 0;
@@ -996,6 +1089,7 @@ function viewPlant(id, tab) {
     '<div class="herochips"><span class="badge line">' + esc(cur.short) + (wk ? ' · Week ' + wk : '') + '</span><button class="rchip inplant" data-act="plantroom" data-id="' + esc(p.id) + '" aria-label="Move to another room"><span>' + esc((roomOf(p) || { name: '' }).name) + '</span><span aria-hidden="true">\u25be</span></button></div></div>' +
     '<svg class="wave" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient><linearGradient id="wh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#c4f02e" stop-opacity=".0"/><stop offset=".55" style="stop-color:#c4f02e" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--vio)" stop-opacity=".85"/></linearGradient></defs>' +
     '<path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wv)"/><path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wh)"/></svg></section>';
+  h += archBanner(p);
   h += '<div class="stats">' +
     statTile(day > 0 ? day : '—', '', 'Grow day') + statTile(wk > 0 ? wk : '—', '', 'Week') + statTile(Math.max(0, daysBetween(stageSince(p), today)), 'd', 'In ' + cur.short) +
     statTile(hh ? esc(hh.height) : '—', hh ? 'cm' : '', 'Height') + statTile(hp ? esc(hp.ph) : '—', '', 'Latest pH') + statTile(fedBig, fedUnit, 'Last fed') + '</div>';
@@ -1013,6 +1107,7 @@ function viewPlant(id, tab) {
   h += '</div><p class="tip">' + esc(g.tip) + '</p>';
   if (p.stage !== 'harvest') h += '<button class="btn" data-act="stage" data-k="' + STAGES[SI[p.stage] + 1].k + '" data-id="adv">Advance to ' + STAGES[SI[p.stage] + 1].name + ' ' + ico('chr') + '</button>';
   h += '<button class="btn cpbtn" data-act="copy" data-id="' + esc(p.id) + '">' + ico('plus') + ' Copy plant</button>';
+  h += hvSection(p) + issSection(p);
   // guide
   h += '<div class="guide"><h2 class="sec" style="margin-top:26px">Stage guide</h2>';
   STAGES.forEach(function (s) {
@@ -1043,6 +1138,7 @@ function viewPlant(id, tab) {
       if (e.feed === 'fed') chips += '<span class="chip">Fed' + (e.feedNote ? ' · ' + esc(e.feedNote) : '') + '</span>';
       else if (e.feed === 'water') chips += '<span class="chip">Water only' + (e.feedNote ? ' · ' + esc(e.feedNote) : '') + '</span>';
       else if (e.feedNote) chips += '<span class="chip">' + esc(e.feedNote) + '</span>';
+      chips += issChips(e);
       h += '<article class="page' + (SEL.on ? ' selm' : '') + '" data-eid="' + esc(e.id) + '" data-stage="' + esc(stageAt(p, e.date)) + '">' + (SEL.on ? selCk(e) : '') + '<div class="dt"><span class="mo">' + f.mo + '</span><span class="dd">' + f.dd + '</span><span class="yr">' + f.yr + '<br>' + f.wd.slice(0, 3) + '</span></div><div class="pg">' +
         (e.photo ? '<button class="photo" style="--rot:' + rot + 'deg" data-act="photo" data-id="' + esc(e.id) + '" aria-label="Open photo"><img src="' + esc(urlOf(e.photo)) + '" alt="Photo from ' + shortDate(e.date) + '" loading="lazy" decoding="async"><span class="dayc">' + dayBadge(p, e.date) + '</span></button>' : '') +
         (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') + '<div class="chips">' + chips + '</div>' +
@@ -1108,7 +1204,7 @@ function viewPlantForm(p, editing) {
     var np;
     if (p) {
       np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created, room: p.room }));
-      np.cover = p.cover;
+      np.cover = p.cover; keepExtra(np, p);
       var only = Object.keys(np.stageDates);
       if (start !== p.start && only.length === 1 && np.stageDates[only[0]] === p.start) np.stageDates[only[0]] = start;
       np.start = start;
@@ -1230,9 +1326,10 @@ function viewLog(pid) {
     '<div class="grid2"><label class="f">Height (cm)<input name="height" inputmode="decimal" autocomplete="off" placeholder="optional"></label><label class="f">pH<input name="ph" inputmode="decimal" autocomplete="off" placeholder="optional"></label></div>' +
     '<fieldset class="f"><legend class="sr">Feeding</legend>Feeding<div class="rad"><label><input type="radio" name="feed" value="" checked><span>None</span></label><label><input type="radio" name="feed" value="fed"><span>Fed</span></label><label><input type="radio" name="feed" value="water"><span>Water only</span></label></div></fieldset>' +
     '<label class="f">Amount or notes<input name="feedNote" maxlength="60" autocomplete="off" placeholder="e.g. 1.2 L, half strength"></label>' +
-    '<button class="btn pri big" type="submit" id="esave">Save entry</button></form>';
+    issFieldset() + '<button class="btn pri big" type="submit" id="esave">Save entry</button></form>';
   app.innerHTML = h;
   var prev = $('#pprev'), pimg = $('img', prev), stat = $('#pstat');
+  issWire(pend);
   $('#photoIn').onchange = async function () {
     var f = this.files && this.files[0]; if (!f) return; stat.textContent = 'Compressing photo…'; $('#esave').disabled = true;
     try { var b = await compress(f); pend.photo = await toStore(b); pimg.src = urlOf(pend.photo); prev.classList.add('on'); stat.textContent = 'Photo ready (' + Math.round(bytes(pend.photo) / 1024) + ' KB).'; }
@@ -1247,8 +1344,9 @@ function viewLog(pid) {
     var height = isFinite(hv) && hv > 0 && hv < 1000 ? Math.round(hv * 10) / 10 : null, ph = isFinite(pv) && pv >= 0 && pv <= 14 ? Math.round(pv * 10) / 10 : null;
     if (String(fd.get('ph') || '').trim() && ph == null) { toast('pH should be between 0 and 14.', true); return; }
     var feed = fd.get('feed') || '', feedNote = (fd.get('feedNote') || '').trim();
-    if (!note && !pend.photo && height == null && ph == null && !feed && !feedNote) { toast('Add a note, photo or reading first.', true); return; }
+    if (!note && !pend.photo && !pend.issues.length && height == null && ph == null && !feed && !feedNote) { toast('Add a note, photo or reading first.', true); return; }
     var e = { id: rid('e'), plantId: pid, date: okDate(date) ? date : todayStr(), note: note, photo: pend.photo, height: height, ph: ph, feed: feed, feedNote: feedNote, created: Date.now() };
+    if (pend.issues.length) e.issues = pend.issues.slice();
     $('#esave').disabled = true;
     try { await putMany([], [e]); } catch (err) { $('#esave').disabled = false; return storeFail(err); }
     askPersist(); toast('Saved to the notebook.');
@@ -1744,23 +1842,27 @@ document.addEventListener('pointermove', function (ev) { if (lp2.t && (Math.abs(
 document.addEventListener('contextmenu', function (ev) { if (lp2.fired || (ev.target.closest && ev.target.closest('[data-eid]') && lp2.t)) ev.preventDefault(); });
 
 /* ---------- multi-entry post screen ---------- */
-var MPLAY = [['grid', 'grid', 9], ['timeline', 'timeline', 5], ['square', 'square', 9], ['carousel', 'carousel', 18], ['single', 'single', 1]];
+var MPLAY = [['grid', 'grid', 9], ['timeline', 'timeline', 5], ['square', 'square', 9], ['carousel', 'carousel', 18], ['single', 'single', 1], ['results', 'results', 0]];
+var resImg = {};
 function mpSlug(s) { return (String(s).replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '')) || 'plant'; }
 async function mpRender(L, c, st, firstOnly) {
   if (L === 'grid') return mpGrid(c);
   if (L === 'timeline') return mpTimeline(c);
   if (L === 'square') return mpSquare(c);
   if (L === 'carousel') return mpCarousel(c, firstOnly);
+  if (L === 'results') { var cs = resCoverSrc(c.p), ci = null; if (cs) { var cu = urlOf(cs); ci = resImg[cu]; if (ci === undefined) { try { ci = await loadImg(cu); } catch (_) { ci = null; } resImg = {}; resImg[cu] = ci; } } return mpResults(c, ci); }
   var en = getEntry(st.single), cv = await drawCard(en, c.p, st.size, c.label);
   return { cvs: [cv], used: [mpInfo(c.p, en, null)] };
 }
-function showMultiPost(p) {
+function showMultiPost(p, mode) {
   var entries = chrono(SEL.ids.map(getEntry).filter(function (e) { return e && e.plantId === p.id; }));
-  if (entries.length < 2) { goReplace('#/plant/' + p.id); return; }
+  var resMode = mode === 'results' && hasHarvest(p);
+  if (entries.length < 2 && !resMode) { goReplace('#/plant/' + p.id); return; }
   document.body.setAttribute('data-stage', p.stage);
   var label = LS.get(KEY_LABEL); if (label == null) label = 'Grow Log';
-  var st = { layout: 'grid', rev: false, single: entries[entries.length - 1].id, size: 1350 }, imgs = {}, busy = 0, tm, thumbKey = '', urls = [], blobs = [], names = [];
-  var lay = MPLAY.map(function (l) { return '<button type="button" data-act="mp" data-a="layout" data-v="' + l[0] + '" class="' + (l[0] === st.layout ? 'on' : '') + '" aria-pressed="' + (l[0] === st.layout) + '"><canvas width="108" height="135" aria-hidden="true"></canvas><span>' + esc(TX[l[1]]) + '</span></button>'; }).join('');
+  var st = { layout: resMode ? 'results' : 'grid', rev: false, single: entries.length ? entries[entries.length - 1].id : '', size: 1350 }, imgs = {}, busy = 0, tm, thumbKey = '', urls = [], blobs = [], names = [];
+  var LAYS = MPLAY.filter(function (l) { return l[0] === 'results' ? hasHarvest(p) : l[0] === 'single' ? entries.length >= 1 : entries.length >= 2; });
+  var lay = LAYS.map(function (l) { return '<button type="button" data-act="mp" data-a="layout" data-v="' + l[0] + '" class="' + (l[0] === st.layout ? 'on' : '') + '" aria-pressed="' + (l[0] === st.layout) + '"><canvas width="108" height="135" aria-hidden="true"></canvas><span>' + esc(TX[l[1]]) + '</span></button>'; }).join('');
   var chips = entries.slice().reverse().map(function (e) { return '<button type="button" data-act="mp" data-a="single" data-v="' + esc(e.id) + '" class="chip' + (e.id === st.single ? ' on' : '') + '">' + esc(shortDate(e.date)) + '</button>'; }).join('');
   ov.innerHTML = '<div class="postwrap mp"><div class="topbar"><button class="iconbtn round" data-act="vclose" aria-label="' + esc(TX.back) + '">' + ico('back') + '</button><span class="eyebrow">' + esc(TX.makePost) + '</span><span style="width:46px"></span></div>' +
     '<h2>' + esc(TX.postTitle(entries.length)) + '</h2><div class="lay" role="group" aria-label="' + esc(TX.layoutAria) + '">' + lay + '</div>' +
@@ -1772,7 +1874,7 @@ function showMultiPost(p) {
   ov.classList.add('open'); document.body.classList.add('noscroll'); ov.scrollTop = 0;
   function setUi() {
     [].forEach.call(ov.querySelectorAll('.lay button'), function (b) { var on = b.getAttribute('data-v') === st.layout; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    $('#pord').hidden = st.layout === 'single'; $('#psingle').hidden = st.layout !== 'single';
+    $('#pord').hidden = st.layout === 'single' || st.layout === 'results'; $('#psingle').hidden = st.layout !== 'single';
     [].forEach.call(ov.querySelectorAll('#pord button'), function (b) { b.classList.toggle('on', (b.getAttribute('data-v') === '1') === st.rev); });
     [].forEach.call(ov.querySelectorAll('#psingle .chip'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === st.single); });
     [].forEach.call(ov.querySelectorAll('#psingle .seg button'), function (b) { b.classList.toggle('on', +b.getAttribute('data-v') === st.size); });
@@ -1789,18 +1891,18 @@ function showMultiPost(p) {
       var tk = list.map(function (e) { return e.id; }).join() + '|' + st.single + '|' + st.size;
       if (tk !== thumbKey) {
         thumbKey = tk; var tcs = [].slice.call(ov.querySelectorAll('.lay canvas'));
-        for (var i = 0; i < MPLAY.length; i++) { var r0 = await mpRender(MPLAY[i][0], c, st, true); if (my !== busy || !tcs[i].isConnected) { free(r0.cvs); return; } thumb(tcs[i], r0.cvs[0]); free(r0.cvs); }
+        for (var i = 0; i < LAYS.length; i++) { var r0 = await mpRender(LAYS[i][0], c, st, true); if (my !== busy || !tcs[i].isConnected) { free(r0.cvs); return; } thumb(tcs[i], r0.cvs[0]); free(r0.cvs); }
       }
       var res = await mpRender(st.layout, c, st, false); if (my !== busy || !$('#pslides')) { free(res.cvs); return; }
       var bl = []; for (var k = 0; k < res.cvs.length; k++) { bl.push(await toBlobP(res.cvs[k])); if (my !== busy) { free(res.cvs); return; } } free(res.cvs);
       urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = []; blobs = bl; names = [];
       var box = $('#pslides'); box.innerHTML = ''; box.className = 'pslides' + (bl.length > 1 ? ' multi' : '');
-      var base = mpSlug(p.name) + '-' + st.layout + '-' + entries[0].date + (entries.length > 1 ? '-to-' + entries[entries.length - 1].date : '');
+      var base = mpSlug(p.name) + '-' + st.layout + '-' + (st.layout === 'results' || !entries.length ? ((p.harvest && p.harvest.date) || todayStr()) : entries[0].date + (entries.length > 1 ? '-to-' + entries[entries.length - 1].date : ''));
       bl.forEach(function (b, i) { var u = URL.createObjectURL(b); urls.push(u); names.push(base + (bl.length > 1 ? '-' + (i + 1) : '') + '.jpg'); var im = new Image(); im.className = 'pslide'; im.alt = bl.length > 1 ? TX.slideN(i + 1, bl.length) : TX.postAlt; im.src = u; box.appendChild(im); });
       var a = $('#pdl'); a.href = urls[0]; a.download = names[0]; a.removeAttribute('aria-disabled'); a.lastChild.textContent = ' ' + (bl.length > 1 ? TX.downloadAll(bl.length) : TX.download);
       $('#pdls').innerHTML = bl.length > 1 ? urls.map(function (u, i) { return '<a class="btn pdlslide" href="' + u + '" download="' + esc(names[i]) + '">' + ico('down') + ' ' + esc(TX.saveSlide(i + 1)) + '</a>'; }).join('') : '';
       var note = $('#pnote'), max = MPLAY.filter(function (l) { return l[0] === st.layout; })[0][2];
-      if (st.layout !== 'single' && res.used.length < list.length) { note.textContent = TX.limit(TX[st.layout], max, res.used.map(function (it) { return shortDate(it.e.date); }).join(' \u00b7 '), list.length - res.used.length); note.hidden = false; } else { note.textContent = ''; note.hidden = true; }
+      if (st.layout !== 'single' && st.layout !== 'results' && res.used.length < list.length) { note.textContent = TX.limit(TX[st.layout], max, res.used.map(function (it) { return shortDate(it.e.date); }).join(' \u00b7 '), list.length - res.used.length); note.hidden = false; } else { note.textContent = ''; note.hidden = true; }
       $('#pshare').disabled = false; hint.textContent = bl.length > 1 ? TX.doneMany : TX.done;
     } catch (e) { if (my === busy && $('#phint')) $('#phint').textContent = TX.fail + (e.message || e); }
   }
@@ -1829,6 +1931,591 @@ function showMultiPost(p) {
   setUi(); build();
 }
 
+/*TX2*/
+var TX2 = {
+  results: 'Results', save: 'Save', close: 'Close', optional: 'optional', notes: 'Notes', date: 'Date', noteOpt: 'Note (optional)',
+  hvTitle: 'Harvest \u0026 cure', hvEmpty: 'No harvest logged yet. Log the date and weights when you chop.', hvLog: 'Log harvest', hvEdit: 'Edit harvest', harvestAct: 'Harvest',
+  hvHelp: 'Weights in grams. Dry weight is after drying, before or during the cure.', hvDate: 'Harvest date', wetG: 'Wet weight (g)', dryG: 'Dry weight (g)', dryingDays: 'Drying days',
+  badNum: 'Weights must be numbers.', dryMore: 'Dry weight cannot be more than wet weight.', hvSaved: 'Harvest saved.', unitAria: 'Weight unit',
+  dry: 'Dry', wet: 'Wet', dryWet: 'Dry/wet', totalDays: 'Total days', jarsN: 'Jars', days: 'Days',
+  harvestedOn: function (d, day) { return 'Harvested ' + d + (day > 0 ? ' \u00b7 grow day ' + day : ''); },
+  resBtn: 'Results card', jarsTitle: 'Curing jars', jarsEmpty: 'No jars yet. Add one per jar to track burping.', jarAdd: 'Add jar', jarAdded: 'Jar added.',
+  jarLabel: 'Label', jarWeight: 'Weight (g)', jarStart: 'Cure start', jarN: function (n) { return 'Jar ' + n; },
+  jarSince: function (d, w) { return 'since ' + d + ' \u00b7 cure week ' + w; }, lastBurp: function (t) { return 'Last burped ' + t; },
+  burped: 'Burped', burpedT: function (l, nx) { return l + ' burped. Next: ' + nx + '.'; }, jarDel: 'Remove jar', jarDelQ: 'Remove this jar?', jarDelMsg: 'Its burp log is removed too.',
+  dueNow: 'Due now', overdue: function (h) { return 'Overdue by ' + h + ' h'; }, inH: function (h) { return 'Next in ' + h + ' h'; }, inD: function (d) { return 'Next in ' + d + (d === 1 ? ' day' : ' days'); },
+  burpRule: 'Burp schedule: about 3 times a day in week 1, daily in weeks 2-3, then weekly.',
+  notifyBtn: 'Remind me while the diary is open', notifyStop: 'Stop reminders', notifyIsOn: 'Reminders are on for this browser.',
+  notifyNA: 'This browser cannot show notifications. Due jars are highlighted in the app instead.', notifyDenied: 'Notifications are blocked for this site in the browser settings. Due jars are still highlighted here.',
+  notifyOnT: 'Reminders on while the diary is open.', notifyOff: 'Reminders off.',
+  notifyNote: 'Honest note: there is no server, so nothing can alert you while the diary is closed. Alerts only fire while this page is open in a tab. On iPhone they need iOS 16.4 or later with the diary added to the Home Screen, and even then only while it is open. Due jars are always highlighted on the home screen and here.',
+  notifTitle: 'Jars to burp', notifBody: function (a) { return a.join(', '); },
+  archiveBtn: 'Archive plant\u2026', archivedOn: function (d) { return 'Archived ' + d; }, summaryAlt: 'Summary image of all photos',
+  mergedNote: function (n) { return n ? 'The ' + n + (n === 1 ? ' photo was' : ' photos were') + ' merged into this one summary image. Notes and readings are kept.' : 'Notes and readings are kept.'; },
+  restore: 'Restore', restoreQ: function (n) { return 'Restore ' + n + '?'; }, restoreMsg: 'It goes back to home and its room. The individual photos were replaced by the summary image and do not come back.', restored: 'Plant restored.',
+  archQ: function (n) { return 'Archive ' + n + '?'; },
+  archWarn: function (n, sz) { return n ? 'Its ' + n + (n === 1 ? ' photo' : ' photos') + ' (' + sz + ') will be replaced by ONE summary image (a contact sheet with day labels). The individual photos are then deleted from this device to save space. This cannot be undone.' : 'This plant has no photos, so nothing is deleted.'; },
+  archKeep: 'Notes, readings, harvest data, jars and issues are kept. The plant moves to the Archive and is hidden from home and rooms.',
+  expFirst: 'Export backup first', dlZip: function (n) { return 'Download all ' + n + ' photos (zip)'; }, dlEach: 'Download each photo', archDo: 'Merge photos and archive', archDo0: 'Archive',
+  zipped: function (n) { return 'Zip with ' + n + (n === 1 ? ' photo' : ' photos') + ' saved.'; }, dlStarted: function (n) { return 'Downloading ' + n + (n === 1 ? ' photo' : ' photos') + '\u2026'; },
+  merging: 'Merging photos\u2026', archDone: 'Archived', freed: function (sz, n) { return 'Freed ' + sz + ' by replacing ' + n + (n === 1 ? ' photo' : ' photos') + ' with one summary image.'; }, openArchive: 'Open the archive',
+  archLabel: 'ARCHIVE', contactEye: 'GROW SUMMARY', archive: 'Archive', pastGrows: 'Past grows', strainF: 'Strain', allStrains: 'All strains', noStrain: 'No strain',
+  compare: function (s) { return 'Runs of ' + s; }, run: 'Run', chartAria: 'Dry yield and total days per run', pickStrain: 'Pick a strain to compare its runs.',
+  archEmptyT: 'Nothing archived yet', archEmpty: 'Archive a finished plant from its Harvest \u0026 cure section or its menu.', daysN: function (n) { return n + (n === 1 ? ' day' : ' days'); }, view: 'View',
+  qcamAria: 'Quick photo', compressing: 'Compressing photo\u2026', badImg: 'Could not read that image.', pickPlant: 'Which plant?', quickT: 'Quick log', photoPrev: 'Photo preview',
+  unsorted: 'Unsorted', savedTo: function (n) { return 'Saved to ' + n + '.'; }, savedInbox: 'Saved to Unsorted. Assign it to a plant later.', assignT: 'Assign to a plant', assign: 'Assign',
+  pickFirst: 'Pick a plant first.', inboxT: 'Unsorted photos', inboxHelp: 'Quick photos you saved without a plant. Assign each one to a plant.', inboxEmptyT: 'All sorted', inboxEmpty: 'Use the camera button on home to snap a quick photo.',
+  moreAria: 'More', reference: 'Reference', dueBar: function (n) { return n + (n === 1 ? ' jar' : ' jars') + ' due to burp'; },
+  issuesN: function (n) { return n + (n === 1 ? ' issue' : ' issues'); }, burpDue: function (n) { return n > 1 ? n + ' jars due' : 'Burp due'; },
+  custom: 'Custom', customOpt: 'Custom\u2026', customPh: 'Name the issue', chooseIssue: 'Choose an issue\u2026', issuesT: 'Issues', issuesOpt: 'Issues (optional)', addIssue: 'Add issue', removeIssue: 'Remove issue', sevAria: 'Severity',
+  sev: ['', 'Mild', 'Moderate', 'Severe'], resolved: 'resolved', since: function (d) { return 'since ' + d; }, guide: 'Guide', resolve: 'Resolve', noActive: 'No active issues.',
+  timeline: function (n) { return 'Issues timeline (' + n + ')'; }, resolvedOn: function (d) { return 'resolved ' + d; }, reopen: 'Reopen', logIssue: 'Log an issue',
+  resolveQ: 'Mark as resolved?', resolvedDate: 'Resolved on', resolvedT: 'Issue resolved.', reopenedT: 'Issue reopened.',
+  cat: { pest: 'Pests', disease: 'Fungi and disease', nutrient: 'Deficiencies and toxicities', env: 'Light, heat and water' },
+  catShort: { pest: 'Pests', disease: 'Fungi', nutrient: 'Nutrients', env: 'Environment' }, allCats: 'All',
+  looks: 'What it looks like', causes: 'Causes and conditions', prevention: 'Prevention', treatment: 'Treatment',
+  ipmFirst: 'Integrated pest management: start with growing conditions and hands-on fixes, then beneficial organisms, and only then targeted products.',
+  tier: { cultural: 'Cultural', mechanical: 'Mechanical', biological: 'Biological', products: 'Targeted products' },
+  sprayWarn: 'No sprays on flowers late in bloom. Always follow product labels and local laws, and only use products allowed for your crop where you live.',
+  sources: 'Sources', refTitle: 'Pests \u0026 problems', refIntro: 'Common cannabis pests, fungi and disease, nutrient problems and stress, with IPM-first guidance.',
+  search: 'Search', searchPh: 'Search pests, symptoms\u2026', noMatch: 'Nothing matches that search.', sprAria: 'Enlarge picture',
+  refLegal: 'General guidance summarised from university extension and horticulture sources (listed on each entry). Confirm a diagnosis before treating.',
+  resEye: 'GROW RESULTS', resDays: function (n) { return n + ' DAYS'; }, resHarvested: function (d) { return 'Harvested ' + d; }, resDry: 'DRY', resWet: 'WET', resPct: 'DRY / WET',
+  resTotal: 'TOTAL DAYS', resDrying: 'DRYING', resJars: function (n) { return n === 1 ? 'JAR' : 'JARS'; }
+};
+/*ENDTX2*/
+/*REF*/
+/* Replaceable reference content. Keep the shape {k, cat, name, aka, look, cause, prevent, treat:[[tier, text]], src:[[label, url]]} to swap in or add material later (web pages, PDFs). */
+var REF = [{"k": "spidermites","cat": "pest","name": "Spider mites","aka": "two-spotted spider mite","look": "Tiny pale yellow-white speckles (stippling) on the upper leaf, then bronzing. Specks that move on the underside, fine webbing on tips and buds in heavy cases.","cause": "Hot, dry, dusty air and stressed plants. Spread on clothes, tools and new clones. Populations explode in a week or two in warm rooms.","prevent": "Inspect leaf undersides weekly with a loupe. Quarantine new plants. Keep humidity in range and avoid heat spikes. Keep the room clean.","treat": [["cultural","Lower temperature and raise humidity a little; remove badly infested leaves and bag them."],["mechanical","Wipe or rinse leaf undersides; sticky traps help you monitor, not control."],["biological","Release predatory mites (Phytoseiulus persimilis, Neoseiulus californicus) early, while numbers are low."],["products","Insecticidal soap, horticultural oil or other mite products labelled for your crop, in veg only, with full underside coverage; repeat as the label says."]],"src": [["UC IPM Pest Notes","https://ipm.ucanr.edu/legacy_assets/pdf/pestnotes/pnspidermites.pdf"],["BC Ministry of Agriculture: IPM for Commercial Cannabis","https://www2.gov.bc.ca/assets/gov/environment/pesticides-and-pest-management/business-and-industry/integratedpestmanagement_cannabis_manual_web.pdf"],["Royal Horticultural Society","https://www.rhs.org.uk/biodiversity/glasshouse-red-spider-mite"]]},{"k": "broadmites","cat": "pest","name": "Broad mites and russet mites","aka": "hemp russet mite","look": "Invisible without strong magnification. New growth twisted, thickened, glossy or blistered (broad mites); dull, upward-curled leaves with rusty speckles that climb the plant (russet mites).","cause": "Brought in on clones or plant material, and on hands and tools. Russet mites can live year-round indoors on cannabis only.","prevent": "Buy clean clones or start from seed. Quarantine and check new plants under a microscope. Sanitize tools; work from clean to infested rooms.","treat": [["cultural","Confirm with a 40-60x lens or a plant lab; remove and destroy badly hit plants and leaf litter."],["mechanical","Bag and remove infested plants without brushing past healthy ones."],["biological","Predatory mites such as Amblyseius swirskii or A. cucumeris used preventively help most."],["products","Labelled sulfur, oil or mite products in veg only; these mites are very hard to eradicate, so prevention matters more than sprays."]],"src": [["Purdue Extension E-275 (greenhouse hemp pests)","https://www.extension.entm.purdue.edu/publications/E-275/E-275.html"],["Virginia Tech ENTO-349 (hemp IPM)","https://www.pubs.ext.vt.edu/ENTO/ENTO-349/ENTO-349.html"],["UC IPM: thread-footed (tarsonemid) mites","https://ipm.ucanr.edu/agriculture/floriculture-and-ornamental-nurseries/thread-footed-tarsonemid-mites/"]]},{"k": "gnats","cat": "pest","name": "Fungus gnats","aka": "sciarid flies","look": "Small dark flies running over the soil and flying up when you water. Clear larvae with black heads in the top few cm of moist mix; seedlings may wilt from root feeding.","cause": "Constantly wet growing media rich in organic matter, overwatering and algae on the surface.","prevent": "Let the top layer dry between waterings, empty saucers, use well-drained mix and store bags closed.","treat": [["cultural","Water less often and let the surface dry; remove algae and decaying leaves."],["mechanical","Yellow sticky cards catch adults; a sand or grit top layer deters egg-laying."],["biological","Bacillus thuringiensis israelensis (Bti) drenches, beneficial nematodes (Steinernema feltiae) or predatory mites (Stratiolaelaps) for larvae."],["products","Rarely needed; use only products labelled for your crop and follow the label."]],"src": [["UC IPM Pest Notes","https://ipm.ucanr.edu/legacy_assets/pdf/pestnotes/pnfungusgnats.pdf"],["University of Maryland Extension: fungus gnats","https://extension.umd.edu/resource/fungus-gnats"],["Royal Horticultural Society","https://www.rhs.org.uk/biodiversity/fungus-gnats"]]},{"k": "thrips","cat": "pest","name": "Thrips","aka": "","look": "Silvery, papery patches on leaves with tiny black dots of frass. Slender insects under 2 mm, pale to dark, that dart away; new growth may be distorted.","cause": "Arrive on plants, clothing or through vents; they hide in buds and the soil (pupae). Warm, dry conditions speed them up.","prevent": "Inspect new plants, screen intakes, keep weeds and debris out, and monitor with blue or yellow sticky cards.","treat": [["cultural","Remove heavily damaged leaves and keep the floor and pots clean."],["mechanical","Sticky cards near the canopy; rinse foliage in veg."],["biological","Predatory mites (Amblyseius cucumeris, A. swirskii), Orius bugs, and soil predators or nematodes for pupae."],["products","Spinosad, soaps or oils labelled for your crop, in veg only; follow the label and rotate modes of action."]],"src": [["UC IPM Pest Notes","https://ipm.ucanr.edu/legacy_assets/pdf/pestnotes/pnthrips.pdf"],["BC Ministry of Agriculture: IPM for Commercial Cannabis","https://www2.gov.bc.ca/assets/gov/environment/pesticides-and-pest-management/business-and-industry/integratedpestmanagement_cannabis_manual_web.pdf"],["Royal Horticultural Society","https://www.rhs.org.uk/biodiversity/thrips"]]},{"k": "aphids","cat": "pest","name": "Aphids","aka": "cannabis aphid, green peach aphid","look": "Clusters of soft, pear-shaped insects (green, pink, brown or black) under leaves and on stems, white shed skins, sticky honeydew and sooty mold; leaves curl and yellow.","cause": "Winged adults fly in or ride in on plants; soft, nitrogen-rich growth favours them. They multiply without mating.","prevent": "Check undersides and stems weekly, quarantine new plants, avoid over-feeding nitrogen, and keep ants away.","treat": [["cultural","Prune and bag heavily infested shoots; ease off nitrogen."],["mechanical","A strong spray of water knocks them off in veg; yellow sticky cards catch winged adults."],["biological","Lacewings, lady beetles, aphid midges (Aphidoletes) or parasitic wasps (Aphidius)."],["products","Insecticidal soap or horticultural oil labelled for your crop, in veg only, covering undersides."]],"src": [["UC IPM Pest Notes","https://ipm.ucanr.edu/legacy_assets/pdf/pestnotes/pnaphids.pdf"],["Purdue Extension E-275 (greenhouse hemp pests)","https://www.extension.entm.purdue.edu/publications/E-275/E-275.html"],["Royal Horticultural Society","https://www.rhs.org.uk/biodiversity/aphids"]]},{"k": "rootaphids","cat": "pest","name": "Root aphids","aka": "rice root aphid","look": "Plants look thirsty or nutrient-deficient for no clear reason. Small dark green to brown aphids with a reddish rear on roots, at the stem base, or floating in runoff.","cause": "Brought in on rooted plants or in media; they survive in soil, coco and hydro systems.","prevent": "Inspect the root ball of every new plant (take it out of the pot), water over a white tray and look at the runoff, and keep media sealed.","treat": [["cultural","Remove and discard badly infested plants and their media; clean pots and trays."],["mechanical","Check runoff after each watering to track numbers."],["biological","Entomopathogenic fungi (Beauveria bassiana) or soil predators can help; results vary."],["products","Few effective options exist; use only products labelled for your crop as a root drench, following the label."]],"src": [["BC Ministry of Agriculture: IPM for Commercial Cannabis","https://www2.gov.bc.ca/assets/gov/environment/pesticides-and-pest-management/business-and-industry/integratedpestmanagement_cannabis_manual_web.pdf"],["Purdue Extension E-275 (greenhouse hemp pests)","https://www.extension.entm.purdue.edu/publications/E-275/E-275.html"]]},{"k": "whiteflies","cat": "pest","name": "Whiteflies","aka": "","look": "Tiny white moth-like insects that fly up in a cloud when the plant is moved; flat, scale-like nymphs under leaves; honeydew, sooty mold and yellowing.","cause": "Arrive on new plants or from outdoors; warm, sheltered rooms with little air movement suit them.","prevent": "Inspect new plants, screen intakes, and hang yellow sticky cards to catch the first ones.","treat": [["cultural","Remove heavily infested lower leaves; keep weeds and houseplants with whiteflies away."],["mechanical","Yellow sticky cards and a handheld vacuum for adults."],["biological","Encarsia formosa or Eretmocerus parasitic wasps, predatory mites (Amblyseius swirskii), or Beauveria bassiana."],["products","Insecticidal soap or oil labelled for your crop, in veg only, on leaf undersides."]],"src": [["UC IPM Pest Notes","https://ipm.ucanr.edu/legacy_assets/pdf/pestnotes/pnwhiteflies.pdf"],["Royal Horticultural Society","https://www.rhs.org.uk/biodiversity/glasshouse-whitefly"]]},{"k": "budworm","cat": "pest","name": "Caterpillars and budworms","aka": "corn earworm, tobacco budworm","look": "Chewed leaves, droppings (frass) on leaves and in buds, and brown dead patches inside colas where a caterpillar tunnels; the wounds often turn into bud rot.","cause": "Moths lay eggs on outdoor and greenhouse plants, mostly from mid-summer to harvest.","prevent": "Scout weekly in flower for eggs, frass and holes; screen greenhouse openings; pheromone traps show when moths are flying.","treat": [["cultural","Remove damaged buds promptly (they rot); clear weeds around the grow."],["mechanical","Hand-pick caterpillars; netting over outdoor plants."],["biological","Bacillus thuringiensis (Bt kurstaki or aizawai) on young larvae, applied before they bore into buds; it breaks down in sunlight, so repeat as labelled."],["products","Only products labelled for your crop; respect the pre-harvest interval and avoid spraying finished flowers."]],"src": [["Oregon State Extension EM 9626 (corn earworm in hemp)","https://extension.oregonstate.edu/catalog/em-9626-corn-earworm-management-hemp"],["Utah State Extension: corn earworm in hemp","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-corn-earworm"],["Virginia Tech ENTO-349 (hemp IPM)","https://www.pubs.ext.vt.edu/ENTO/ENTO-349/ENTO-349.html"]]},{"k": "pm","cat": "disease","name": "Powdery mildew","aka": "PM","look": "White, flour-like spots on upper leaves that spread to stems and buds; badly hit leaves yellow, brown and drop.","cause": "Airborne spores; humidity swings, crowded canopies, poor air movement and big day-night differences. Unlike most fungi it does not need wet leaves.","prevent": "Choose resistant strains, space and defoliate for airflow, keep humidity steady, and inspect new clones.","treat": [["cultural","Remove infected leaves carefully (bag them first), improve airflow and avoid excess nitrogen."],["mechanical","Oscillating fans and dehumidifier to keep air moving and RH stable."],["biological","Bacillus-based biofungicides labelled for your crop, used early."],["products","Potassium bicarbonate, sulfur or oils labelled for your crop, in veg or very early flower only; never on developed buds, and never mix sulfur with oil."]],"src": [["BC Ministry of Agriculture: Diseases of Cannabis","https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/plant-health/disease-factsheets/specialty-crops/diseases_of_cannabis_in_british_columbia.pdf"],["UF/IFAS PP379: field guide to hemp diseases","https://ask.ifas.ufl.edu/publication/PP379"],["Royal Horticultural Society","https://www.rhs.org.uk/disease/powdery-mildews"]]},{"k": "botrytis","cat": "disease","name": "Bud rot (botrytis)","aka": "gray mold","look": "A sugar leaf or bud turns dry, brown or gray and pulls out easily; inside the cola the tissue is brown and mushy, later with gray fuzzy mold. It usually starts deep inside dense buds.","cause": "High humidity, cool nights, wet or dense buds and poor airflow; enters through wounds such as caterpillar holes.","prevent": "Keep flowering RH around 40-50%, move air through the canopy, avoid wetting buds, thin dense colas, control caterpillars, and dry harvested buds with airflow.","treat": [["cultural","Cut out infected buds well below the rot, bag them in the room and sanitize tools; check neighbours daily."],["mechanical","Lower humidity at night and increase air exchange."],["biological","Preventive biofungicides labelled for your crop, before buds are dense."],["products","There is no cure for infected buds; do not spray flowers late in bloom; harvest early if it spreads."]],"src": [["BC Ministry of Agriculture: Diseases of Cannabis","https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/plant-health/disease-factsheets/specialty-crops/diseases_of_cannabis_in_british_columbia.pdf"],["Rutgers Extension E374 (hemp diseases)","https://extension.rutgers.edu/e374"],["Royal Horticultural Society","https://www.rhs.org.uk/disease/grey-mould"]]},{"k": "rootrot","cat": "disease","name": "Root rot (pythium)","aka": "crown rot","look": "Stunting, yellowing and wilting even when the medium is wet; roots brown, slimy and smelly instead of white, and the outer root layer slides off; in hydro the water may smell bad.","cause": "Water molds spread in water; overwatering, poor drainage, warm nutrient solution with little oxygen, and stressed or damaged roots.","prevent": "Use clean media and water, let pots drain, avoid overwatering, keep hydro solution cool and aerated, and sanitize trays and reservoirs.","treat": [["cultural","Remove badly affected plants; correct watering and drainage; keep solution cooler and add aeration."],["mechanical","Clean and disinfect reservoirs, pumps and trays between runs."],["biological","Beneficial microbes (Trichoderma, Bacillus) in the root zone help prevent it."],["products","There are few effective legal chemical options; prevention is the main tool."]],"src": [["NC State Extension: Pythium root rot of hemp","https://content.ces.ncsu.edu/pythium-root-and-crown-rot-of-industrial-hemp"],["Purdue Hemp Project: diseases","https://ag.purdue.edu/hemp-project/diseases/index.html"],["BC Ministry of Agriculture: Diseases of Cannabis","https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/plant-health/disease-factsheets/specialty-crops/diseases_of_cannabis_in_british_columbia.pdf"]]},{"k": "dampoff","cat": "disease","name": "Damping-off","aka": "","look": "Seeds fail to come up, or seedlings pinch thin and brown at the soil line and fall over.","cause": "Soil fungi and water molds (Pythium, Rhizoctonia, Fusarium) in cool, soggy media and slow germination.","prevent": "Sterile seed-starting mix, clean trays, warm (not hot) conditions, light watering and gentle airflow.","treat": [["cultural","Remove collapsed seedlings and the mix around them; let the surface dry between waterings."],["mechanical","Bottom-water and use a small fan over the tray."],["biological","Seed-starting mixes with Trichoderma or Bacillus can help."],["products","Rarely worth it for a few seedlings; start again with fresh mix."]],"src": [["University of Kentucky PPFS-AG-H-03","https://plantpathology.mgcafe.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-AG-H-03.pdf"],["NC State Extension: Pythium root rot of hemp","https://content.ces.ncsu.edu/pythium-root-and-crown-rot-of-industrial-hemp"],["Royal Horticultural Society","https://www.rhs.org.uk/disease/damping-off"]]},{"k": "septoria","cat": "disease","name": "Septoria leaf spot","aka": "yellow leaf spot","look": "Small yellow flecks on older, lower leaves that grow into brown or gray spots with yellow halos and tiny black dots; leaves yellow and drop from the bottom up.","cause": "Warm, humid weather with wet leaves; spores splash from infected debris and soil.","prevent": "Space plants, prune lower leaves for airflow, water at the base, and clear fallen leaves.","treat": [["cultural","Remove spotted leaves and debris; avoid overhead watering."],["mechanical","Mulch to stop soil splashing onto leaves."],["biological","Biofungicides labelled for your crop, early."],["products","Copper or other fungicides labelled for your crop, in veg only."]],"src": [["Rutgers Extension E374 (hemp diseases)","https://extension.rutgers.edu/e374"],["Purdue Hemp Project: diseases","https://ag.purdue.edu/hemp-project/diseases/index.html"],["University of Kentucky PPFS-AG-H-03","https://plantpathology.mgcafe.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-AG-H-03.pdf"]]},{"k": "fusarium","cat": "disease","name": "Fusarium wilt and root rot","aka": "","look": "Lower leaves yellow and the plant wilts, often one side first; reddish-brown roots and stem base, sometimes brown streaks inside the stem when cut.","cause": "Soil-borne fungi that persist for years; warm, poorly drained soil and damaged roots.","prevent": "Use clean media and pots, avoid reusing soil from sick plants, keep drainage good and avoid root damage.","treat": [["cultural","Remove infected plants with their root ball and media; do not compost them."],["mechanical","Disinfect pots, tools and trays."],["biological","Trichoderma and other beneficial microbes help prevent infection."],["products","No reliable cure once a plant is infected."]],"src": [["Purdue Hemp Project: diseases","https://ag.purdue.edu/hemp-project/diseases/index.html"],["University of Kentucky PPFS-AG-H-03","https://plantpathology.mgcafe.uky.edu/sites/plantpathology.ca.uky.edu/files/PPFS-AG-H-03.pdf"],["BC Ministry of Agriculture: Diseases of Cannabis","https://www2.gov.bc.ca/assets/gov/farming-natural-resources-and-industry/agriculture-and-seafood/animal-and-crops/plant-health/disease-factsheets/specialty-crops/diseases_of_cannabis_in_british_columbia.pdf"]]},{"k": "n","cat": "nutrient","name": "Nitrogen (N) deficiency","aka": "","look": "Even pale-green to yellow leaves starting at the bottom (older leaves) and moving up; yellow leaves drop; slow growth.","cause": "Not enough N in the feed, or pH out of range; common late in flower, when some lower-leaf yellowing is normal.","prevent": "Feed a balanced veg nutrient and keep pH in range.","treat": [["cultural","Check pH (soil about 6.0-7.0, coco/hydro about 5.5-6.5) and runoff EC before adding anything."],["mechanical","Flush or adjust the feed if salts have built up."],["products","Raise nitrogen gradually in veg; in late flower, mild yellowing of fan leaves is expected."]],"src": [["Utah State Extension: hemp nutrient deficiencies","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-nutrient-deficiencies"],["Cockson et al. 2019, Applied Sciences (cannabis nutrient disorders)","https://www.mdpi.com/2076-3417/9/20/4432"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "p","cat": "nutrient","name": "Phosphorus (P) deficiency","aka": "","look": "Older leaves turn dark or bluish green, then get bronze, purple or brown blotches; purple stems alone are often genetic.","cause": "Cold roots, pH too high or too low, or poor drainage block uptake more often than a true lack of P.","prevent": "Keep the root zone warm and pH in range.","treat": [["cultural","Check pH (soil about 6.0-7.0, coco/hydro about 5.5-6.5) and runoff EC before adding anything."],["mechanical","Flush or adjust the feed if salts have built up."],["products","Use a bloom-appropriate feed; avoid huge P doses, which lock out other nutrients."]],"src": [["Utah State Extension: hemp nutrient deficiencies","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-nutrient-deficiencies"],["Cockson et al. 2019, Applied Sciences (cannabis nutrient disorders)","https://www.mdpi.com/2076-3417/9/20/4432"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "k","cat": "nutrient","name": "Potassium (K) deficiency","aka": "","look": "Yellowing then brown, crispy edges and tips on older leaves (marginal scorch), moving inward; weak stems.","cause": "Low K, salt buildup or high sodium in the water.","prevent": "Balanced feed, especially in flower; check water quality.","treat": [["cultural","Check pH (soil about 6.0-7.0, coco/hydro about 5.5-6.5) and runoff EC before adding anything."],["mechanical","Flush or adjust the feed if salts have built up."],["products","Add potassium within label rates; flush first if EC is high."]],"src": [["Utah State Extension: hemp nutrient deficiencies","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-nutrient-deficiencies"],["Cockson et al. 2019, Applied Sciences (cannabis nutrient disorders)","https://www.mdpi.com/2076-3417/9/20/4432"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "ca","cat": "nutrient","name": "Calcium (Ca) deficiency","aka": "","look": "New growth small, twisted or pale with brown spots and dead edges; in severe cases the growing tip dies.","cause": "Low Ca (soft or RO water, coco), low pH, or poor transpiration from very high humidity or root problems.","prevent": "Use a cal-mag supplement with RO water or coco; keep pH and humidity in range.","treat": [["cultural","Check pH (soil about 6.0-7.0, coco/hydro about 5.5-6.5) and runoff EC before adding anything."],["mechanical","Flush or adjust the feed if salts have built up."],["products","Add calcium (cal-mag) within label rates."]],"src": [["Utah State Extension: hemp nutrient deficiencies","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-nutrient-deficiencies"],["Cockson et al. 2019, Applied Sciences (cannabis nutrient disorders)","https://www.mdpi.com/2076-3417/9/20/4432"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "mg","cat": "nutrient","name": "Magnesium (Mg) deficiency","aka": "","look": "Yellowing between the veins of older leaves while the veins stay green; later brown spots and curling.","cause": "Low Mg, excess K or Ca, low pH, cold roots or RO water.","prevent": "Cal-mag with RO water or coco; balanced feed.","treat": [["cultural","Check pH (soil about 6.0-7.0, coco/hydro about 5.5-6.5) and runoff EC before adding anything."],["mechanical","Flush or adjust the feed if salts have built up."],["products","Add magnesium (Epsom salt or cal-mag) within label rates."]],"src": [["Utah State Extension: hemp nutrient deficiencies","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-nutrient-deficiencies"],["Cockson et al. 2019, Applied Sciences (cannabis nutrient disorders)","https://www.mdpi.com/2076-3417/9/20/4432"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "fe","cat": "nutrient","name": "Iron (Fe) deficiency","aka": "","look": "The newest leaves turn pale yellow to almost white between green veins.","cause": "Usually pH too high or soggy roots rather than a true lack of iron.","prevent": "Keep pH in range and let pots drain.","treat": [["cultural","Check pH (soil about 6.0-7.0, coco/hydro about 5.5-6.5) and runoff EC before adding anything."],["mechanical","Flush or adjust the feed if salts have built up."],["products","Correct pH first; a chelated iron product can help if needed."]],"src": [["NC State e-GRO Cannabis: nutrient diagnostics","https://sites.google.com/ncsu.edu/e-gro-cannabis/nutrient-diagnostics"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "s","cat": "nutrient","name": "Sulfur (S) deficiency","aka": "","look": "Even yellowing of new and middle leaves (looks like nitrogen deficiency but starts higher on the plant).","cause": "Low sulfur in the feed or high pH.","prevent": "Use a complete nutrient that includes sulfur.","treat": [["cultural","Check pH (soil about 6.0-7.0, coco/hydro about 5.5-6.5) and runoff EC before adding anything."],["mechanical","Flush or adjust the feed if salts have built up."],["products","Use a feed with sulfate (for example magnesium sulfate) within label rates."]],"src": [["NC State e-GRO Cannabis: nutrient diagnostics","https://sites.google.com/ncsu.edu/e-gro-cannabis/nutrient-diagnostics"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "burn","cat": "nutrient","name": "Nutrient burn","aka": "nutrient toxicity","look": "Yellow then brown, crispy, sometimes upturned leaf tips; very dark green, clawed leaves suggest too much nitrogen.","cause": "Feeding too strong or too often, salt buildup, or hot soil mixes.","prevent": "Start at a fraction of label strength and raise slowly; check runoff EC.","treat": [["cultural","Cut the feed strength; burned tips will not recover, but new growth will."],["mechanical","Flush with plain, pH-adjusted water until runoff EC drops."],["products","Resume a lighter feed."]],"src": [["NC State e-GRO Cannabis: nutrient diagnostics","https://sites.google.com/ncsu.edu/e-gro-cannabis/nutrient-diagnostics"],["Utah State Extension: hemp nutrient deficiencies","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-nutrient-deficiencies"]]},{"k": "lockout","cat": "nutrient","name": "pH lockout","aka": "","look": "Several deficiency signs at once even though you feed; slow growth and odd spotting.","cause": "Root-zone pH out of range, so nutrients are present but cannot be absorbed; salt buildup makes it worse.","prevent": "Measure pH of feed and runoff regularly; calibrate your meter.","treat": [["cultural","Measure input and runoff pH and EC."],["mechanical","Flush with pH-correct water, then return to a correct-pH, lighter feed."],["products","pH up/down products as directed."]],"src": [["NC State e-GRO Cannabis: nutrient diagnostics","https://sites.google.com/ncsu.edu/e-gro-cannabis/nutrient-diagnostics"],["Utah State Extension: hemp nutrient deficiencies","https://extension.usu.edu/planthealth/ipm/notes_ag/hemp-nutrient-deficiencies"],["Ontario OMAFRA: nutrient deficiency ID guide for hemp","https://www.publications.gov.on.ca/store/20170501121/Free_Download_Files/301400.pdf"]]},{"k": "lightburn","cat": "env","name": "Light burn","aka": "bleaching","look": "The top leaves and buds closest to the light turn pale yellow or white while lower leaves stay green; bleached tissue does not green up again.","cause": "Light too intense or too close for the stage, often worse with heat.","prevent": "Follow the fixture's hanging height or measure PPFD; raise intensity gradually.","treat": [["cultural","Raise or dim the light; check canopy temperature."],["mechanical","Train tall colas down to even the canopy."]],"src": [["Michigan State Extension: light intensity","https://www.canr.msu.edu/news/light-intensity-and-plant-growth"],["Sensi Seeds grow guide: heat stress","https://sensiseeds.com/en/blog/cannabis-heat-stress-how-to-avoid-and-treat-it/"]]},{"k": "heat","cat": "env","name": "Heat stress","aka": "","look": "Leaves fold up like a taco, edges brown and crispy, drooping in the hottest hours; in flower, airy foxtail buds.","cause": "Canopy too hot (roughly above 30 °C / 86 °F), lights too close, weak exhaust or failed fans.","prevent": "Keep lights-on temperature around 20-28 °C (68-82 °F), good exhaust and airflow.","treat": [["cultural","Cool the room, raise lights, run lights at night if the room heats by day."],["mechanical","Add exhaust or fans; shade cloth outdoors."]],"src": [["Sensi Seeds grow guide: heat stress","https://sensiseeds.com/en/blog/cannabis-heat-stress-how-to-avoid-and-treat-it/"],["Michigan State Extension: light intensity","https://www.canr.msu.edu/news/light-intensity-and-plant-growth"]]},{"k": "overwater","cat": "env","name": "Overwatering","aka": "","look": "Droopy, firm leaves while the pot is heavy and wet; yellowing, slow growth; can lead to root rot and fungus gnats.","cause": "Watering too often, pots too big for the plant, poor drainage.","prevent": "Water when the pot is light and the top few cm are dry; use pots with drainage.","treat": [["cultural","Let it dry out; water smaller amounts more slowly."],["mechanical","Lift pots to judge weight; add air-pruning or fabric pots."]],"src": [["Virginia Tech SPES-749 (water stress in containers)","https://ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-749/SPES-749.pdf"],["Iowa State Extension: watering containers","https://yardandgarden.extension.iastate.edu/article/2025/04/watering-plants-containers-and-plug-trays"]]},{"k": "underwater","cat": "env","name": "Underwatering","aka": "","look": "Limp, papery leaves hanging down, a light pot, dry mix pulling away from the pot wall; crispy edges if it repeats.","cause": "Too long between waterings, small pots, heat, or water running down the sides of a dry root ball.","prevent": "Check pot weight daily; water slowly until a little runs out.","treat": [["cultural","Water slowly in a few passes so the mix rewets; plants usually perk up within hours."],["mechanical","Bottom-water a very dry pot; consider a larger pot."]],"src": [["Virginia Tech SPES-749 (water stress in containers)","https://ext.vt.edu/content/dam/pubs_ext_vt_edu/spes/spes-749/SPES-749.pdf"],["Iowa State Extension: watering containers","https://yardandgarden.extension.iastate.edu/article/2025/04/watering-plants-containers-and-plug-trays"]]}];
+/*ENDREF*/
+/*SPRITES*/
+/* Pixel-art sprites for the Reference section (drawn for this app; no external assets).
+   16x16, two frames each: palette letter per pixel, "." = transparent. Generated by harvest/sprites.py. */
+var SPR_PAL = {"k":"#1b1530","g":"#5bbf3a","G":"#2f7d22","l":"#a6e36b","y":"#f2d33b","Y":"#fff3a0","o":"#ff9a3c","r":"#e8483b","R":"#9b2335","w":"#ffffff","W":"#d8dde6","s":"#8a8f99","b":"#8b5a2b","B":"#5a3418","p":"#ff7ab6","u":"#49a7ff","U":"#1f5fbf","c":"#bff4ff","v":"#a77bff","V":"#5b2fb0","m":"#a9b39a","n":"#d9b380","e":"#0a0a12","t":"#c9c9c9"};
+var SPR = {
+  mite: [["............W...",".............W..","............W...",".............W..",".k.....kk.......","..k..kkrrkk.....","....krerrerk..k.","...krrrrrrrrkk..",".k.krrrrrrrrk.k.","..kkrrkrrrkrk...",".k..krrrrrrk..k.",".....kkrrkk..k..",".......kk.....k.","..k.............",".k..............","................"],["............W...",".............W..","............W...",".............W..",".......kk.....k.",".....kkrrkk..k..",".k..krerrerk....","..kkrrrrrrrrk...",".k.krrrrrrrrk.k.","...krrkrrrkrkk..",".k..krrrrrrk..k.","..k..kkrrkk.....",".k.....kk.......",".............k..","..............k.","................"]],
+  broadmite: [["................","................","................","...Y............","............Y...","................","......kkkk......",".....kYYYYk.....","....kYYeYeYk....","....kYYYYYYk....",".....kYYYYkk....","....k.kkkk......","................",".gg..........gg.",".gggggggggggggg.","................"],["................","................","................","...........Y....","....Y...........","................","......kkkk......",".....kYYYYk.....","....kYYeYeYk....","....kYYYYYYk....","....kkYYYYk.....","......kkkk.k....","................",".gg..........gg.",".gggggggggggggg.","................"]],
+  aphid: [["................","................",".......k........","..k...k.........","...k..kkk.......","....kklllkk.....","....kllllllk....","...klellllllk...","...klllllllllk..","...klllllllllk..","....kllllllllk..",".....kllllllk...","......kklllkk...","......k.kkk..k..",".....k...k......","................"],["................",".......k........","..k.............","...k..k.........","......kkk.......","....kklllkk.....","....kllllllk....","...klellllllk...","...klllllllllk..","...klllllllllk..","....kllllllllk..",".....kllllllk...","......kklllkk...","......k.kkk..k..",".......k...k....","................"]],
+  rootaphid: [["................","................",".......k........","..k...k.........","...k..kkk.......","....kknnnkk.....","....knnnnnnk....","...knennnnnnk...","...knnnnnnnnnk..","...knnnnnnnnnk..","....knnnnnnnnk..",".....knnnnnnk...","......kknnnkk...","......k.kkk..k..",".b..bk...b..b..b","BBBBBBBBBBBBBBBB"],["................",".......k........","..k.............","...k..k.........","......kkk.......","....kknnnkk.....","....knnnnnnk....","...knennnnnnk...","...knnnnnnnnnk..","...knnnnnnnnnk..","....knnnnnnnnk..",".....knnnnnnk...","......kknnnkk...","......k.kkk..k..",".b..b..k.b.kb..b","BBBBBBBBBBBBBBBB"]],
+  gnat: [["................","................","................","......k...k.....","................","..ss...k.k..ss..",".sccss.ke.ssccs.","scccccskkscccccs",".sccccckkcccccs.","..scccckkccccs..","...ssskkkksss...","......kkkk......",".......kk.......","......kkk.k.....",".....k.....k....","................"],["................","................","...sss....sss...","..sccck..scccs..","..scccs..scccs..","..sccccksccccs..","...sccckecccs...","...sccckkcccs...","....sckkkkcs....",".....skkkks.....","......kkkk......","......kkkk......",".......kk.......","......kkk.k.....",".....k.....k....","................"]],
+  thrips: [["..............k.",".............k..","............kk..","...........kebk.","..........knnk..",".........knnk...","....W...knbk....","...W.W.knnk.....","......Wnnk......",".....WnWk.......","....knnkW.......","...knnkW........","..knbk..........","...kk...........","................","................"],["..............k.",".............k..","............kk..","...........kebk.","..........knnk..",".........knnk...",".....W..knbk....","....W.Wknnk.....","......kWnk......",".....kWbW.......","....knnk.W......","...knnk.W.......","..knbk..........","...kk...........","................","................"]],
+  whitefly: [["................","................","......k..k......","...ssss..ssss...","..swwwweewwwws..",".swwwwwyywwwwws.",".swwwwwyywwwwws.","swwwwwwyywwwwwws","swwwwwwyywwwwwws","swwwwwwyywwwwwws",".swwwwwyywwwwws.","..swwwsyyswwws..","...sss.ss.sss...","................","................","................"],["................","................",".....sk..ks.....","...sswwsswwss...","..swwwweewwwws..","..swwwwyywwwws..",".swwwwwyywwwwws.",".swwwwwyywwwwws.","..swwwwyywwwws..","...swwsyyswws...","....sssyysss....","......syys......",".......ss.......","................","................","................"]],
+  caterpillar: [["................","................","................","................","................","................","................","................","................","...kkkkkkkkkkkk.","..kllggllggloook",".kllggllggllooek",".kllggllgglloook","..kllggllggllkk.","...kkkkkkkkkk...","GGGGGGGGGGGGGGGG"],["................","................","................","................","................","................",".......kk.......","......kllk......",".....kllllk.....","...kkglllggkkkk.","..klggglgggloook",".kllggggkgllooek",".klllggkkglloook","..kllkk..kkllkk.","...kk......kk...","GGGGGGGGGGGGGGGG"]],
+  mildew: [["................",".........kkkkk..",".......kkgggggk.","......kgggggWWk.",".....kggwggGggk.","....kgggggGwggk.","....kggggwggggk.","...kggggWggggk..","..kggggwgggggk..","..kggWGgggwgk...","..kggGwggggk....","..kgGggggkk.....","...Gggggk.......","..G.kkkk........",".G..............","................"],[".............W..",".........kkkWkW.",".......kkgggggk.","......kgggggGgk.",".....kggwggGggk.","....kgggggGwggk.","....kggggwggggk.","...kggggWggggk..","..kggggwgggggk..","..kggWGgggwgk...","..kggGwggggk....","..kgGggggkk.....","...Gggggk.......","..G.kkkk........",".G..............","................"]],
+  budrot: [["................","................","................","......kkkk..m...","...m.kgglgk.....","....kgglgglk....","...kgglgglggkm..","...kglmglmglk...","...klgglgblgk...","...kgmlbblmgk...","...kglbgbbglk...","...klggbbglgk...","....kglmglgk....",".....kgglgk.....","......kkkk......",".......GG......."],["................","................","............m...","....m.kkkk......",".....kgglgk.....","....kgglgglk..m.","...kgglgglggk...","...kglmglmglk...","...klgglgblgk...","...kgmlbblmgk...","...kglbgbbglk...","...klggbbglgk...","....kglmglgk....",".....kgglgk.....","......kkkk......",".......GG......."]],
+  rootrot: [["......g..g......",".......gg.......",".......gg.......",".......gg.......","BBBBBBBBBBBBBBBB",".......bb.......",".......bb.......","......bb.b......",".....B.b..B.....","....b..B...b....","....b...b..b....","....n...b..n....","........n..n....","....n...........","........n.......","................"],["......g..g......",".......gg.......",".......gg.......",".......gg.......","BBBBBBBBBBBBBBBB",".......bb.......",".......bb.......","......bb.b......",".....B.b..B.....","....b..B...b....","....b...b..b....","....n...b..n....","........n.......","................","....n......n....","........n......."]],
+  dampoff: [["................","................","................","................","................","....kkkkkkkk....","...kggggggggk...","...kggggggggk...","....kkkklkkk....",".......klk......",".......klk......",".......klk......","........n.......","........b.......","BBBBBBBBBBBBBBBB","bbbbbbbbbbbbbbbb"],["................","................","................","................","................","................","................","............kk..","...........kggk.","...........kggk.","...........kgggk","..........kklggg",".........kllkggg","........bnkk.kgk","BBBBBBBBBBBBBBBB","bbbbbbbbbbbbbbbb"]],
+  wilt: [["................","................","................","....kk.....kk...","...kggk.G.kggk..","...kgggkGkgggk..","...kkggkGkggkk..","..kyykk.G.kkyyk.","..kyyyk.G.kyyyk.","...kyyk.G.kyyk..","....kk..G..kk...","........b.......","........b.......","........b.......","........b.......","...BBBBBBBBBB..."],["................","................","................","................","....kk..G..kk...","...kggk.G.kggk..","...kgggkGkgggk..","...kkggkGkggkk..","..kyykk.G.kkyyk.","..kyyyk.G.kyyyk.","...kyyk.G.kyyk..","....kk..b..kk...","........b.......","........b.......","........b.......","...BBBBBBBBBB..."]],
+  leafspot: [["................",".........kkkkk..",".......kkgggggk.","......kggggyGgk.",".....kggggyBygk.","....kgggggGyggk.","....kggggyggggk.","...kggggyByggk..","..kgggyGgygggk..","..kggyByggggk...","..kggGygyggk....","..kgGggyBkk.....","...Gggggk.......","..G.kkkk........",".G..............","................"],["................",".........kkkkk..",".......kkgggggk.","......kggggbGgk.",".....kggggbBbgk.","....kgggggGbggk.","....kggggbggggk.","...kggggbBbggk..","..kgggbGgbgggk..","..kggbBbggggk...","..kggGbgbggk....","..kgGggbBkk.....","...Gggggk.......","..G.kkkk........",".G..............","................"]],
+  yellow: [["................",".........kkkkk..",".......kkyyyyyk.","......kyyyyygyk.",".....kyyyyygyyk.","....kyyyyygyyyk.","....kyyyygyyyyk.","...kyyyygyyyyk..","..kyyyygyyyyyk..","..kyyygyyyyyk...","..kyygyyyyyk....","..kygyyyykk.....","...Byyyyk.......","..B.kkkk........",".B..............","................"],["................",".........kkkkk..",".......kkYYYYYk.","......kYYYYYgYk.",".....kYYYYYgYYk.","....kYYYYYgYYYk.","....kYYYYgYYYYk.","...kYYYYgYYYYk..","..kYYYYgYYYYYk..","..kYYYgYYYYYk...","..kYYgYYYYYk....","..kYgYYYYkk.....","...BYYYYk.......","..B.kkkk........",".B..............","................"]],
+  purple: [["................",".........kkkkk..",".......kkGGGGGk.","......kGGGGGvGk.",".....kGGGGGvGGk.","....kGGGGGvGGGk.","....kGGGGvGGGGk.","...kGGGGvGGGGk..","..kGGGGvGGGGGk..","..kGGGvvGGGGk...","..kGGvvGGGGk....","..kGvvGGGkk.....","...BGGGGk.......","..B.kkkk........",".B..............","................"],["................",".........kkkkk..",".......kkGGGGGk.","......kGGGGGVGk.",".....kGGGGGVGGk.","....kGGGGGVGGGk.","....kGGGGVvGGGk.","...kGGGGVGGGGk..","..kGGGGVvGGGGk..","..kGGGVvGGGGk...","..kGGVvGGGGk....","..kGVvGGGkk.....","...BGGGGk.......","..B.kkkk........",".B..............","................"]],
+  burn: [["................",".........kkkkk..",".......kkgggbok.","......kgggggobk.",".....kgggggGggk.","....kgggggGgggk.","....kggggGggggk.","...kggggGggggk..","..kggggGgggggk..","..kgggGgggggk...","..kgyGgggggk....","..kgGygggkk.....","...Gggggk.......","..G.kkkk........",".G..............","................"],["................",".........kkkkk..",".......kkggobok.","......kgggggobk.",".....kgggggGgok.","....kgggggGgggk.","....kggggGggggk.","...kggggGggggk..","..kggggGgggggk..","..kgggGgggggk...","..kgyGgggggk....","..kgGygggkk.....","...Gggggk.......","..G.kkkk........",".G..............","................"]],
+  lockout: [["................","................","................",".......ss.......","......s..s......",".....s....s.....",".....s....s.....","...kkskkkkskk...","..kuuuuuuuuuuk..","..kuuuuuuuuuuk..","..kuuwwwuwuwuk..","..kuuwwwuwwwuk..","..kuuwuuuwuwuk..","..kuuuuuuuuuuk..","..kuuuuuuuuuuk..","...kkkkkkkkkk..."],["................",".......ss.......","......s..s......",".....s....s.....",".....s....s.....",".....s....s.....","................","...kkkkkkkkkk...","..kuuuuuuuuuuk..","..kuuuuuuuuuuk..","..kuuwwwuwuwuk..","..kuuwwwuwwwuk..","..kuuwuuuwuwuk..","..kuuuuuuuuuuk..","..kuuuuuuuuuuk..","...kkkkkkkkkk..."]],
+  lightburn: [[".....ssssss.....",".........kkkkk..","....y..kyYYYyYk.","......kYYYYYyYk.",".....kYYYYYyYYk.","....kYYYYYyYYYk.","....kYYYYyYYYYk.","...kYYYYyYYYYk..","..kYYYYyYYYYYk..","..kYYYyYYYYYk...","..kYYyYYYYYk....","..kYyYYYYkk.....","...BYYYYk.......","..B.kkkk........",".B..............","................"],[".....ssssss.....",".........kkkkk..","......ykkYyYYYk.","...y..kYYYYYyyk.",".....kYYYYYyYYk.","....kYYYYYyYYYk.","....kYYYYyYYYYk.","...kYYYYyYYYYk..","..kYYYYyYYYYYk..","..kYYYyYYYYYk...","..kYYyYYYYYk....","..kYyYYYYkk.....","...BYYYYk.......","..B.kkkk........",".B..............","................"]],
+  heat: [[".......kk.......","......kwwk......","......kwwk......","......kwwkk..o..","......kwwk......","......kwwkk.....","......krrk......","......krrkk.....","......krrk......","......krrkk.....",".....krrrrk.....",".....krrrrk.....","....krrrrrrk....",".....krrrrk.....",".....krrrrk.....","......kkkk......"],[".......kk.......","......kwwk......","......kwwk...o..","......krrkk.....","......krrk...o..","......krrkk.....","......krrk......","......krrkk.....","......krrk......","......krrkk.....",".....krrrrk.....",".....krrrrk.....","....krrrrrrk....",".....krrrrk.....",".....krrrrk.....","......kkkk......"]],
+  overwater: [["........U.......",".......UuU......",".......UuU......","......UuuuU.....",".....UuuuuU.....","....UuuuuuuU....","....UuucuuuU....","....UucuuuuU....","....UuuuuuuU....",".....UuuuuU.....","......UuuU......",".......UU.......","....u...........","................","..bbbbbbbbbbbb..","..BBBBBBBBBBBB.."],["........U.......",".......UuU......",".......UuU......","......UuuuU.....",".....UuuuuU.....","....UuuuuuuU....","....UuucuuuU....","....UucuuuuU....","....UuuuuuuU....",".....UuuuuU.....","......UuuU......",".......UU.......","...........u....","....u...........","..bbbbbbbbbbbb..","..BBBBBBBBBBBB.."]],
+  underwater: [["................","................","....kk..........","...Gnnk.........","...Gyynk........","...Gkkynk.......","...G..kynk......","...G...kyk......","...G....knk.....","...G....knk.....","...G....kyk.....","...G.....k......","...G............","................","nnnnnBnnnnnBnnnn","bbbbbbBbbbBbBbbb"],["................","................","....k...........","...Gnk..........","...Gynk.........","...Gkynk........","...G.knk........","...G.kyk........","...G..knk.......","...G..knk.......","...G..knk.......","...G..kyk.......","...G...k........","................","nnnnnBnnnnnBnnnn","bbbbbbBbbbBbBbbb"]]
+};
+var SPR_MAP = {"spidermites":"mite","gnats":"gnat","thrips":"thrips","aphids":"aphid","whiteflies":"whitefly","budworm":"caterpillar","rootaphids":"rootaphid","broadmites":"broadmite","pm":"mildew","botrytis":"budrot","rootrot":"rootrot","dampoff":"dampoff","septoria":"leafspot","fusarium":"wilt","n":"yellow","p":"purple","k":"burn","ca":"leafspot","mg":"yellow","fe":"yellow","s":"yellow","burn":"burn","lockout":"lockout","lightburn":"lightburn","heat":"heat","overwater":"overwater","underwater":"underwater"};
+/*ENDSPRITES*/
+/* ---------- harvest + jars, archive, quick photo, issues, reference ---------- */
+var KEY_NOTIFY = KEY_V2.replace('v2', 'notify'), KEY_UNIT = KEY_V2.replace('v2', 'unit'), INBOX = '__inbox';
+var HR = 36e5, DAYMS = 864e5;
+TX.results = TX2.results;
+function keepExtra(np, p) { ['harvest', 'jars', 'archived', 'archive'].forEach(function (k) { if (p[k] !== undefined) np[k] = p[k]; }); return np; }
+function activePlants() { return S.plants.filter(function (p) { return !p.archived; }); }
+function gnum(v, max) { var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n >= 0 && n <= (max || 1e6) ? Math.round(n * 10) / 10 : null; }
+function unitOz() { return LS.get(KEY_UNIT) === 'oz'; }
+function r1(n) { return Math.round(n * 10) / 10; }
+function wfmt(g, forceG) { if (g == null) return '\u2014'; return !forceG && unitOz() ? TX.num(Math.round(g / 28.3495 * 100) / 100) + ' oz' : TX.num(r1(g)) + ' g'; }
+function hasHarvest(p) { var h = p && p.harvest; return !!(h && (h.wet != null || h.dry != null)); }
+function stageSpans(p, end) {
+  var sd = p.stageDates || {}, ks = STAGES.map(function (s) { return s.k; }).filter(function (k) { return okDate(sd[k]); });
+  ks.sort(function (a, b) { return sd[a] < sd[b] ? -1 : sd[a] > sd[b] ? 1 : SI[a] - SI[b]; });
+  var out = [];
+  ks.forEach(function (k, i) { if (k === 'harvest') return; var b = i + 1 < ks.length ? sd[ks[i + 1]] : end; if (b && b >= sd[k]) out.push({ k: k, days: daysBetween(sd[k], b) }); });
+  return out;
+}
+function hvStats(p) {
+  var h = p.harvest || {}, end = okDate(h.date) ? h.date : (p.stageDates && okDate(p.stageDates.harvest) ? p.stageDates.harvest : todayStr());
+  var wet = h.wet != null ? +h.wet : null, dry = h.dry != null ? +h.dry : null, jars = p.jars || [];
+  return { date: end, wet: wet, dry: dry, pct: wet > 0 && dry != null ? r1(dry / wet * 100) : null, dryDays: h.dryDays != null ? +h.dryDays : null, notes: h.notes || '',
+    total: Math.max(0, daysBetween(p.start, end)), sprout: plantDay(p, end), spans: stageSpans(p, end), jars: jars.length, jarG: jars.reduce(function (a, j) { return a + (+j.g || 0); }, 0) };
+}
+/* ---- burp schedule: week 1 every 8 h (3x a day), weeks 2-3 daily, then weekly ---- */
+function jarStartMs(j) { var q = String(j.start || todayStr()).split('-'); return new Date(+q[0], +q[1] - 1, +q[2], 9, 0, 0).getTime(); }
+function burpGap(ageDays) { return ageDays < 7 ? 8 * HR : ageDays < 21 ? 24 * HR : 7 * DAYMS; }
+function jarLast(j) { return j.burps && j.burps.length ? j.burps[j.burps.length - 1] : null; }
+function jarNext(j) { var s = jarStartMs(j), l = jarLast(j), base = l != null && l > s ? l : s; return base + burpGap((base - s) / DAYMS); }
+function jarDue(j, now) { return (now || Date.now()) >= jarNext(j); }
+function jarWeek(j, now) { return Math.max(1, Math.floor(((now || Date.now()) - jarStartMs(j)) / (7 * DAYMS)) + 1); }
+function dueJars() { var now = Date.now(), out = []; activePlants().forEach(function (p) { (p.jars || []).forEach(function (j) { if (jarDue(j, now)) out.push({ p: p, j: j }); }); }); return out; }
+function relNext(j) {
+  var now = Date.now(), n = jarNext(j), d = n - now;
+  if (d <= 0) { var late = Math.floor(-d / HR); return late >= 1 ? TX2.overdue(late) : TX2.dueNow; }
+  if (d < 48 * HR) return TX2.inH(Math.max(1, Math.round(d / HR)));
+  return TX2.inD(Math.round(d / DAYMS));
+}
+/* ---- reminders: Notifications API only after opt-in, and only while the page is open ---- */
+var notifyT = 0, notified = {};
+function notifySupported() { return typeof window.Notification === 'function'; }
+function notifyOn() { return LS.get(KEY_NOTIFY) === '1' && notifySupported() && Notification.permission === 'granted'; }
+function scheduleNotify() {
+  clearTimeout(notifyT); if (!notifyOn()) return;
+  var now = Date.now(), soon = Infinity, fire = [];
+  activePlants().forEach(function (p) { (p.jars || []).forEach(function (j) { var n = jarNext(j); if (n <= now) { if (notified[j.id] !== n) { notified[j.id] = n; fire.push(j.label + ' \u00b7 ' + p.name); } } else soon = Math.min(soon, n); }); });
+  if (fire.length) { try { new Notification(TX2.notifTitle, { body: TX2.notifBody(fire), tag: 'gd-burp' }); } catch (_) { toast(TX2.notifTitle + ': ' + fire.join(', ')); } }
+  if (soon < Infinity) notifyT = setTimeout(scheduleNotify, Math.min(soon - now + 1000, 6 * HR));
+}
+async function notifyToggle() {
+  if (!notifySupported()) { toast(TX2.notifyNA, true); return; }
+  if (notifyOn()) { LS.del(KEY_NOTIFY); clearTimeout(notifyT); toast(TX2.notifyOff); refresh(); return; }
+  var perm = Notification.permission;
+  if (perm !== 'granted') { try { perm = await Notification.requestPermission(); } catch (_) { perm = 'denied'; } }
+  if (perm === 'granted') { LS.set(KEY_NOTIFY, '1'); toast(TX2.notifyOnT); scheduleNotify(); } else toast(TX2.notifyDenied, true);
+  refresh();
+}
+function notifyBlock() {
+  var st = !notifySupported() ? TX2.notifyNA : Notification.permission === 'denied' ? TX2.notifyDenied : notifyOn() ? TX2.notifyIsOn : '';
+  var btn = notifySupported() && Notification.permission !== 'denied' ? '<button class="btn" data-act="notify" type="button">' + ico('leaf') + ' ' + esc(notifyOn() ? TX2.notifyStop : TX2.notifyBtn) + '</button>' : '';
+  return '<div class="nblock">' + btn + (st ? '<p class="hint">' + esc(st) + '</p>' : '') + '<p class="hint">' + esc(TX2.notifyNote) + '</p></div>';
+}
+/* ---- plant page: harvest + cure ---- */
+function hvSection(p) {
+  if (!(p.stage === 'harvest' || hasHarvest(p) || (p.jars && p.jars.length) || p.archived)) return '';
+  var s = hvStats(p), h = '<section class="hv" id="hv"><h2 class="sec">' + esc(TX2.hvTitle) + '</h2>';
+  if (hasHarvest(p)) {
+    h += '<div class="seg unit" role="group" aria-label="' + esc(TX2.unitAria) + '"><button type="button" data-act="hvunit" data-v="g" class="' + (unitOz() ? '' : 'on') + '">g</button><button type="button" data-act="hvunit" data-v="oz" class="' + (unitOz() ? 'on' : '') + '">oz</button></div>';
+    h += '<div class="stats hvstats">' + statTile(esc(wfmt(s.dry)), '', TX2.dry) + statTile(esc(wfmt(s.wet)), '', TX2.wet) + statTile(s.pct != null ? esc(TX.num(s.pct)) : '\u2014', s.pct != null ? '%' : '', TX2.dryWet) +
+      statTile(s.dryDays != null ? esc(TX.num(s.dryDays)) : '\u2014', s.dryDays != null ? 'd' : '', TX2.dryingDays) + statTile(s.total, 'd', TX2.totalDays) + statTile(s.jars, '', TX2.jarsN) + '</div>';
+    h += '<p class="hvline">' + esc(TX2.harvestedOn(shortDate(s.date), s.sprout)) + '</p>';
+    if (s.spans.length) h += '<div class="spans">' + s.spans.map(function (sp) { return '<span class="chip" data-stage="' + sp.k + '">' + esc(STAGES[SI[sp.k]].short) + ' ' + sp.days + 'd</span>'; }).join('') + '</div>';
+    if (s.notes) h += '<p class="note hvnote">' + esc(s.notes) + '</p>';
+  } else h += '<p class="mute">' + esc(TX2.hvEmpty) + '</p>';
+  h += '<div class="row hvacts"><button class="btn" data-act="hvedit" data-id="' + esc(p.id) + '" type="button">' + ico('edit') + ' ' + esc(hasHarvest(p) ? TX2.hvEdit : TX2.hvLog) + '</button>' +
+    (hasHarvest(p) ? '<a class="btn" href="#/posts/' + esc(p.id) + '/results">' + ico('share') + ' ' + esc(TX2.resBtn) + '</a>' : '') + '</div>';
+  var jars = p.jars || [], now = Date.now();
+  h += '<h3 class="sub">' + esc(TX2.jarsTitle) + '</h3>';
+  if (!jars.length) h += '<p class="mute">' + esc(TX2.jarsEmpty) + '</p>';
+  h += jars.map(function (j) {
+    var due = jarDue(j, now), l = jarLast(j);
+    return '<div class="jar' + (due ? ' due' : '') + '" data-jar="' + esc(j.id) + '"><div class="jt"><b>' + esc(j.label) + '</b><small>' + (j.g != null ? esc(wfmt(j.g)) + ' \u00b7 ' : '') + esc(TX2.jarSince(shortDate(j.start), jarWeek(j, now))) + '</small>' +
+      '<span class="jnext">' + (due ? '<i class="duedot"></i>' : '') + esc(relNext(j)) + '</span>' + (l ? '<small>' + esc(TX2.lastBurp(new Date(l).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }))) + '</small>' : '') + '</div>' +
+      '<div class="ja"><button class="btn' + (due ? ' pri' : '') + '" data-act="burp" data-id="' + esc(p.id) + '" data-j="' + esc(j.id) + '" type="button">' + esc(TX2.burped) + '</button><button class="btn dng sq" data-act="jardel" data-id="' + esc(p.id) + '" data-j="' + esc(j.id) + '" aria-label="' + esc(TX2.jarDel) + '" type="button">' + ico('trash') + '</button></div></div>';
+  }).join('');
+  h += '<button class="btn" data-act="jaradd" data-id="' + esc(p.id) + '" type="button">' + ico('plus') + ' ' + esc(TX2.jarAdd) + '</button>';
+  h += '<p class="hint">' + esc(TX2.burpRule) + '</p>' + notifyBlock();
+  if (!p.archived) h += '<button class="btn dng" data-act="archive" data-id="' + esc(p.id) + '" type="button">' + esc(TX2.archiveBtn) + '</button>';
+  return h + '</section>';
+}
+function archBanner(p) {
+  if (!p.archived && !(p.archive && p.archive.img)) return '';
+  var a = p.archive || {};
+  return '<section class="archb">' + (p.archived ? '<p class="eyebrow">' + esc(TX2.archivedOn(shortDate(a.at || todayStr()))) + '</p>' : '') + (a.img ? '<button class="archimg" data-act="archview" data-id="' + esc(p.id) + '" aria-label="' + esc(TX2.summaryAlt) + '"><img src="' + esc(urlOf(a.img)) + '" alt="' + esc(TX2.summaryAlt) + '"></button>' : '') +
+    '<p class="hint">' + esc(TX2.mergedNote(a.n || 0)) + '</p>' + (p.archived ? '<button class="btn pri" data-act="restore" data-id="' + esc(p.id) + '" type="button">' + esc(TX2.restore) + '</button>' : '') + '</section>';
+}
+function hvSheet(p) {
+  var h = p.harvest || {}, d = okDate(h.date) ? h.date : (p.stageDates && okDate(p.stageDates.harvest) ? p.stageDates.harvest : todayStr());
+  openSheet('<h3>' + esc(hasHarvest(p) ? TX2.hvEdit : TX2.hvLog) + '</h3><p>' + esc(TX2.hvHelp) + '</p>' +
+    '<label class="f">' + esc(TX2.hvDate) + '<input type="date" id="hvdate" value="' + esc(d) + '" min="' + esc(p.start) + '"></label>' +
+    '<div class="grid2"><label class="f">' + esc(TX2.wetG) + '<input id="hvwet" inputmode="decimal" autocomplete="off" value="' + esc(h.wet != null ? TX.num(h.wet) : '') + '"></label><label class="f">' + esc(TX2.dryG) + '<input id="hvdry" inputmode="decimal" autocomplete="off" value="' + esc(h.dry != null ? TX.num(h.dry) : '') + '"></label></div>' +
+    '<label class="f">' + esc(TX2.dryingDays) + '<input id="hvdays" inputmode="numeric" autocomplete="off" value="' + esc(h.dryDays != null ? h.dryDays : '') + '"></label>' +
+    '<label class="f">' + esc(TX2.notes) + '<textarea id="hvnotes" maxlength="2000">' + esc(h.notes || '') + '</textarea></label>' +
+    '<div class="row" style="margin-top:14px"><button class="btn" data-s="no">' + esc(TX.cancel) + '</button><button class="btn pri" data-s="ok">' + esc(TX2.save) + '</button></div>', async function (v) {
+      if (v !== 'ok') return;
+      var date = $('#hvdate').value; if (!okDate(date)) date = todayStr(); if (date < p.start) date = p.start;
+      var wet = gnum($('#hvwet').value), dry = gnum($('#hvdry').value), days = gnum($('#hvdays').value, 365);
+      if (($('#hvwet').value.trim() && wet == null) || ($('#hvdry').value.trim() && dry == null)) { toast(TX2.badNum, true); return; }
+      if (wet != null && dry != null && dry > wet) { toast(TX2.dryMore, true); return; }
+      var np = clonePlant(p); np.harvest = { date: date, wet: wet, dry: dry, dryDays: days != null ? Math.round(days) : null, notes: $('#hvnotes').value.trim().slice(0, 2000) };
+      if (np.stage !== 'harvest') { np.stageDates = JSON.parse(JSON.stringify(np.stageDates || {})); applyStage(np, 'harvest', date); }
+      try { await putMany([np], []); closeSheet(); toast(TX2.hvSaved); refresh(); } catch (e) { storeFail(e); }
+    });
+}
+function jarSheet(p) {
+  var n = (p.jars || []).length + 1, h = p.harvest || {}, d = todayStr();
+  if (okDate(h.date) && h.dryDays != null) { var q = new Date(h.date + 'T12:00:00'); q.setDate(q.getDate() + (+h.dryDays || 0)); var ds = q.getFullYear() + '-' + pad(q.getMonth() + 1) + '-' + pad(q.getDate()); if (ds <= d) d = ds; }
+  openSheet('<h3>' + esc(TX2.jarAdd) + '</h3><label class="f">' + esc(TX2.jarLabel) + '<input id="jlabel" maxlength="30" autocomplete="off" value="' + esc(TX2.jarN(n)) + '"></label>' +
+    '<div class="grid2"><label class="f">' + esc(TX2.jarWeight) + '<input id="jg" inputmode="decimal" autocomplete="off" placeholder="' + esc(TX2.optional) + '"></label><label class="f">' + esc(TX2.jarStart) + '<input type="date" id="jstart" value="' + esc(d) + '"></label></div>' +
+    '<p class="hint">' + esc(TX2.burpRule) + '</p><div class="row" style="margin-top:14px"><button class="btn" data-s="no">' + esc(TX.cancel) + '</button><button class="btn pri" data-s="ok">' + esc(TX2.jarAdd) + '</button></div>', async function (v) {
+      if (v !== 'ok') return;
+      var label = ($('#jlabel').value || '').trim().slice(0, 30) || TX2.jarN(n), g = gnum($('#jg').value), st = $('#jstart').value; if (!okDate(st)) st = todayStr();
+      var np = clonePlant(p); np.jars = (p.jars || []).concat([{ id: rid('j'), label: label, g: g, start: st, burps: [] }]);
+      try { await putMany([np], []); closeSheet(); toast(TX2.jarAdded); refresh(); scheduleNotify(); } catch (e) { storeFail(e); }
+    });
+}
+async function burpJar(p, jid) {
+  var np = clonePlant(p); np.jars = (p.jars || []).map(function (j) { if (j.id !== jid) return j; var q = clonePlant(j); q.burps = (j.burps || []).concat([Date.now()]).slice(-300); return q; });
+  try { await putMany([np], []); var j = np.jars.filter(function (x) { return x.id === jid; })[0]; toast(TX2.burpedT(j.label, relNext(j))); refresh(); scheduleNotify(); } catch (e) { storeFail(e); }
+}
+/* ---- results card (1080x1350), drawn like the other post cards ---- */
+function resCoverSrc(p) { return (p.archive && p.archive.img) || thumbFor(p, entriesOf(p.id)) || null; }
+function mpResults(c, cover) {
+  var p = c.p, s = hvStats(p), W = 1080, H = 1350, P = 64, col = STAGE_COL.harvest || STAGE_COL.veg;
+  var fr = mpFrame(W, H, col, [[W * 0.1, H * 0.45, '167,123,255', '.18']]), x = fr.x;
+  x.fillStyle = col.ac; x.font = '700 24px ' + MONO; spaced(x, TX2.resEye, P, P + 18, 4, 'left');
+  x.fillStyle = col.ac; x.font = '700 26px ' + MONO; spaced(x, TX2.resDays(s.total), W - P, P + 16, 4, 'right');
+  x.fillStyle = MP_INK; mpTitle(x, p.strain || p.name, P, P + 132, W - P * 2, 108, 52);
+  x.fillStyle = 'rgba(241,245,234,.62)'; x.font = '600 24px ' + MONO; spaced(x, ((p.strain ? p.name + ' \u00b7 ' : '') + TX2.resHarvested(shortDate(s.date))).toUpperCase(), P, P + 182, 3, 'left');
+  var py = P + 220, ph = 470;
+  if (cover) mpPhoto(x, cover, P, py, W - P * 2, ph, 28, col.rgb, 0.45);
+  else { x.fillStyle = 'rgba(' + col.rgb + ',.16)'; rrect(x, P, py, W - P * 2, ph, 28); x.fill(); x.fillStyle = col.ac; x.font = 'italic 400 120px ' + SERIF; x.textAlign = 'center'; x.fillText('\u2767', W / 2, py + ph / 2 + 40); x.textAlign = 'left'; }
+  var gy = py + ph + 36, gw = (W - P * 2 - 36) / 3, gh = 150;
+  function box(i, row, big, unit, lab) {
+    var bx = P + i * (gw + 18), by = gy + row * (gh + 18);
+    x.fillStyle = 'rgba(6,10,7,.62)'; rrect(x, bx, by, gw, gh, 22); x.fill(); x.strokeStyle = 'rgba(' + col.rgb + ',.45)'; x.lineWidth = 2; rrect(x, bx + 1, by + 1, gw - 2, gh - 2, 21); x.stroke();
+    x.fillStyle = MP_INK; var fs = mpFit(x, big + (unit ? ' ' + unit : ''), function (z) { return '700 ' + z + 'px ' + COND; }, gw - 40, 70, 34); x.font = '700 ' + fs + 'px ' + COND; x.textAlign = 'left'; x.fillText(big, bx + 22, by + 82);
+    if (unit) { var bw = x.measureText(big).width; x.fillStyle = col.ac; x.font = '700 ' + Math.round(fs * 0.5) + 'px ' + COND; x.fillText(unit, bx + 28 + bw, by + 82); }
+    x.fillStyle = 'rgba(241,245,234,.66)'; x.font = '700 20px ' + MONO; spaced(x, lab, bx + 22, by + 124, 3, 'left');
+  }
+  var oz = function (g) { return g == null ? '' : TX.num(Math.round(g / 28.3495 * 100) / 100) + ' OZ'; };
+  box(0, 0, s.dry != null ? TX.num(r1(s.dry)) : '\u2014', s.dry != null ? 'G' : '', TX2.resDry + (s.dry != null ? ' \u00b7 ' + oz(s.dry) : ''));
+  box(1, 0, s.wet != null ? TX.num(r1(s.wet)) : '\u2014', s.wet != null ? 'G' : '', TX2.resWet + (s.wet != null ? ' \u00b7 ' + oz(s.wet) : ''));
+  box(2, 0, s.pct != null ? TX.num(s.pct) : '\u2014', s.pct != null ? '%' : '', TX2.resPct);
+  box(0, 1, String(s.total), 'D', TX2.resTotal);
+  box(1, 1, s.dryDays != null ? String(s.dryDays) : '\u2014', s.dryDays != null ? 'D' : '', TX2.resDrying);
+  box(2, 1, String(s.jars), '', TX2.resJars(s.jars));
+  var by2 = gy + 2 * (gh + 18) + 18, tot = s.spans.reduce(function (a, b) { return a + Math.max(1, b.days); }, 0), bx2 = P, bw2 = W - P * 2;
+  if (tot) {
+    s.spans.forEach(function (sp) {
+      var w = bw2 * Math.max(1, sp.days) / tot, cc = STAGE_COL[sp.k] || col;
+      x.fillStyle = cc.ac; rrect(x, bx2 + 2, by2, Math.max(4, w - 4), 22, 11); x.fill();
+      if (w > 120) { x.fillStyle = 'rgba(241,245,234,.8)'; x.font = '700 19px ' + MONO; spaced(x, (STAGES[SI[sp.k]].short + ' ' + sp.days + 'D').toUpperCase(), bx2 + 4, by2 + 52, 2, 'left'); }
+      bx2 += w;
+    });
+  }
+  var tp = TX.progress, done; TX.progress = TX2.results; try { done = mpDone(fr, c, col, P); } finally { TX.progress = tp; }
+  return { cvs: [done], used: [] };
+}
+/* ---- archive: one summary image, then the individual photos are deleted ---- */
+function mpContact(p, items) {
+  var n = items.length, W = 1080, P = 56, col = STAGE_COL[p.stage] || STAGE_COL.veg;
+  if (n <= 9) { var r = mpGrid({ p: p, items: items, label: TX2.archLabel }); return r.cvs[0]; }
+  var cols = n <= 16 ? 4 : n <= 36 ? 6 : n <= 64 ? 8 : 10, gap = 10, tw = (W - P * 2 - gap * (cols - 1)) / cols, th = tw * 1.15, rowsN = Math.ceil(n / cols);
+  var top = P + 230, H = Math.round(top + rowsN * (th + gap) + 120 + P);
+  var fr = mpFrame(W, H, col), x = fr.x; mpHead(x, W, P, col, TX2.contactEye, items, p, true);
+  items.forEach(function (it, i) { var cx = P + (i % cols) * (tw + gap), cy = top + Math.floor(i / cols) * (th + gap); mpTile(x, it, cx, cy, tw, th, 12); });
+  return mpDone(fr, { p: p, label: TX2.archLabel }, col, P);
+}
+async function photoList(p) { return chrono(entriesOf(p.id).filter(function (e) { return e.photo; })); }
+function photoBytes(p) { var b = bytes(p.cover); entriesOf(p.id).forEach(function (e) { b += bytes(e.photo); }); return b; }
+function asBlob(x) { return typeof x === 'string' ? dataURLToBlob(x) : x; }
+function crc32(u) { var t = crc32.t; if (!t) { t = crc32.t = new Uint32Array(256); for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } } var r = 0xFFFFFFFF; for (var i = 0; i < u.length; i++) r = t[(r ^ u[i]) & 255] ^ (r >>> 8); return (r ^ 0xFFFFFFFF) >>> 0; }
+async function makeZip(files) {
+  var parts = [], central = [], off = 0, enc = new TextEncoder();
+  for (var i = 0; i < files.length; i++) {
+    var nm = enc.encode(files[i].name), data = new Uint8Array(await files[i].blob.arrayBuffer()), crc = crc32(data), lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(8, 0, true); lh.setUint16(12, 0x21, true); lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, nm.length, true);
+    parts.push(lh.buffer, nm, data);
+    var ch = new DataView(new ArrayBuffer(46)); ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(14, 0x21, true); ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    central.push(ch.buffer, nm); off += 30 + nm.length + data.length;
+  }
+  var csize = central.reduce(function (a, b) { return a + (b.byteLength || b.length); }, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, csize, true); end.setUint32(16, off, true);
+  return new Blob(parts.concat(central, [end.buffer]), { type: 'application/zip' });
+}
+function saveBlob(b, name) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 30000); }
+async function photoFiles(p) {
+  var es = await photoList(p), out = [], slug = mpSlug(p.name);
+  es.forEach(function (e, i) { out.push({ name: slug + '-' + e.date + '-' + pad(i + 1) + '.jpg', blob: asBlob(e.photo) }); });
+  if (p.cover) out.push({ name: slug + '-cover.jpg', blob: asBlob(p.cover) });
+  return out;
+}
+function kbmb(n) { return n <= 0 ? '0 KB' : n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : mb(n); }
+async function archiveSheet(p) {
+  var es = await photoList(p), n = es.length + (p.cover ? 1 : 0), sz = photoBytes(p);
+  openSheet('<h3>' + esc(TX2.archQ(p.name)) + '</h3><p class="warnbox">' + esc(TX2.archWarn(n, kbmb(sz))) + '</p><p>' + esc(TX2.archKeep) + '</p>' +
+    '<div class="stack"><button class="btn" data-s="exp">' + ico('down') + ' ' + esc(TX2.expFirst) + '</button>' + (n ? '<button class="btn" data-s="zip">' + ico('down') + ' ' + esc(TX2.dlZip(n)) + '</button><button class="btn" data-s="each">' + ico('down') + ' ' + esc(TX2.dlEach) + '</button>' : '') +
+    '<button class="btn dng" data-s="ok">' + esc(n ? TX2.archDo : TX2.archDo0) + '</button><button class="btn" data-s="no">' + esc(TX.cancel) + '</button></div>', async function (v) {
+      if (v === 'exp') { try { await exportAll(); } catch (e) { toast(String(e.message || e), true); } return; }
+      if (v === 'zip') { var fs = await photoFiles(p); saveBlob(await makeZip(fs), mpSlug(p.name) + '-photos.zip'); toast(TX2.zipped(fs.length)); return; }
+      if (v === 'each') { var fe = await photoFiles(p); fe.forEach(function (f, i) { setTimeout(function () { saveBlob(f.blob, f.name); }, i * 350); }); toast(TX2.dlStarted(fe.length)); return; }
+      if (v !== 'ok') return;
+      closeSheet(); await doArchive(p);
+    });
+}
+async function doArchive(p) {
+  var es = await photoList(p), before = photoBytes(p), img = null;
+  toast(TX2.merging);
+  try {
+    if (es.length) {
+      var items = [];
+      for (var i = 0; i < es.length; i++) { var im = null; try { im = await loadImg(urlOf(es[i].photo)); } catch (_) {} items.push(mpInfo(p, es[i], im)); }
+      var cv = mpContact(p, items), blob = await new Promise(function (res) { if (cv.toBlob) cv.toBlob(res, 'image/jpeg', 0.75); else res(dataURLToBlob(cv.toDataURL('image/jpeg', 0.75))); });
+      cv.width = cv.height = 0; img = await toStore(blob);
+    }
+    var np = clonePlant(p), s = hvStats(p);
+    np.archived = Date.now(); np.cover = null;
+    np.archive = { img: img, n: es.length + (p.cover ? 1 : 0), at: todayStr(), freed: Math.max(0, before - bytes(img)), stats: { total: s.total, dry: s.dry, wet: s.wet, spans: s.spans, entries: entriesOf(p.id).length } };
+    var ents = entriesOf(p.id).filter(function (e) { return e.photo; }).map(function (e) { var q = clonePlant(e); q.photo = null; q.merged = true; return q; });
+    await putMany([np], ents);
+    if (SEL.pid === p.id) selReset();
+    curKey = ''; goReplace('#/archive');
+    setTimeout(function () {
+      openSheet('<h3>' + esc(TX2.archDone) + '</h3><p>' + esc(TX2.freed(kbmb(np.archive.freed), np.archive.n)) + '</p><div class="stack"><a class="btn pri" href="#/archive" data-s="no" data-nav="1">' + esc(TX2.openArchive) + '</a><button class="btn" data-s="no">' + esc(TX2.close) + '</button></div>', function () {});
+    }, 60);
+  } catch (e) { storeFail(e); }
+}
+async function restorePlant(p) {
+  var ok = await confirmSheet(TX2.restoreQ(p.name), TX2.restoreMsg, TX2.restore); if (!ok) return;
+  var np = clonePlant(p); delete np.archived;
+  try { await putMany([np], []); toast(TX2.restored); curKey = ''; goReplace('#/plant/' + p.id); } catch (e) { storeFail(e); }
+}
+var archStrain = 'all';
+function runRow(p) { var s = p.archived && p.archive && p.archive.stats && !hasHarvest(p) ? p.archive.stats : hvStats(p); return { p: p, total: s.total, dry: s.dry, wet: s.wet, pct: s.wet > 0 && s.dry != null ? r1(s.dry / s.wet * 100) : null, spans: s.spans || [], date: (p.harvest && p.harvest.date) || (p.archive && p.archive.at) || '' }; }
+function viewArchive() {
+  document.body.removeAttribute('data-stage');
+  var arch = S.plants.filter(function (p) { return p.archived; }).sort(function (a, b) { return (b.archived || 0) - (a.archived || 0); });
+  var strains = {}; S.plants.forEach(function (p) { if (p.archived || hasHarvest(p)) { var k = (p.strain || '').trim() || TX2.noStrain; strains[k] = (strains[k] || 0) + 1; } });
+  if (archStrain !== 'all' && !strains[archStrain]) archStrain = 'all';
+  var h = '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.archive) + '</span><span style="width:46px"></span></div>';
+  h += '<h1 class="ftitle">' + esc(TX2.pastGrows) + '</h1>';
+  h += '<label class="f">' + esc(TX2.strainF) + '<select id="archst"><option value="all">' + esc(TX2.allStrains) + '</option>' + Object.keys(strains).sort().map(function (k) { return '<option value="' + esc(k) + '"' + (k === archStrain ? ' selected' : '') + '>' + esc(k) + ' (' + strains[k] + ')</option>'; }).join('') + '</select></label>';
+  var runs = S.plants.filter(function (p) { return (p.archived || hasHarvest(p)) && (archStrain === 'all' || ((p.strain || '').trim() || TX2.noStrain) === archStrain); }).map(runRow).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  if (archStrain !== 'all' && runs.length) {
+    var mx = Math.max.apply(null, runs.map(function (r) { return r.dry || 0; }).concat([1])), md = Math.max.apply(null, runs.map(function (r) { return r.total || 0; }).concat([1]));
+    h += '<section class="cmp"><h2 class="sec">' + esc(TX2.compare(archStrain)) + '</h2><table class="cmpt"><thead><tr><th>' + esc(TX2.run) + '</th><th>' + esc(TX2.days) + '</th><th>' + esc(TX2.dry) + '</th><th>' + esc(TX2.dryWet) + '</th></tr></thead><tbody>' +
+      runs.map(function (r) { return '<tr><td>' + esc(r.p.name) + '<small>' + esc(r.date ? shortDate(r.date) + ' ' + r.date.slice(0, 4) : '') + '</small></td><td>' + r.total + '</td><td>' + esc(wfmt(r.dry)) + '</td><td>' + (r.pct != null ? esc(TX.num(r.pct)) + '%' : '\u2014') + '</td></tr>'; }).join('') + '</tbody></table>';
+    h += '<div class="bars" role="img" aria-label="' + esc(TX2.chartAria) + '">' + runs.map(function (r) { return '<div class="bar"><span class="bl">' + esc(r.p.name) + '</span><span class="bt"><i class="by" style="width:' + Math.round((r.dry || 0) / mx * 100) + '%"></i></span><span class="bv">' + esc(wfmt(r.dry)) + '</span><span class="bt"><i class="bd" style="width:' + Math.round((r.total || 0) / md * 100) + '%"></i></span><span class="bv">' + r.total + 'd</span></div>'; }).join('') +
+      '<p class="legend"><i class="by"></i> ' + esc(TX2.dry) + ' <i class="bd"></i> ' + esc(TX2.days) + '</p></div></section>';
+  } else if (runs.length > 1) h += '<p class="hint">' + esc(TX2.pickStrain) + '</p>';
+  var shown = arch.filter(function (p) { return archStrain === 'all' || ((p.strain || '').trim() || TX2.noStrain) === archStrain; });
+  if (!shown.length) h += '<div class="empty">' + ico('book') + '<h2>' + esc(TX2.archEmptyT) + '</h2><p>' + esc(TX2.archEmpty) + '</p></div>';
+  h += shown.map(function (p) {
+    var r = runRow(p), a = p.archive || {}, room = roomOf(p), ne = entriesOf(p.id).length;
+    return '<article class="arun"><a class="arimg" href="#/plant/' + esc(p.id) + '">' + (a.img ? '<img src="' + esc(urlOf(a.img)) + '" alt="' + esc(TX2.summaryAlt) + '" loading="lazy">' : ico('leaf')) + '</a><div class="arb"><h3>' + esc(p.name) + '</h3><p class="pmeta">' + esc([p.strain, room && room.name].filter(Boolean).join(' \u00b7 ')) + '</p>' +
+      '<div class="chips"><span class="chip acc">' + esc(TX2.daysN(r.total)) + '</span>' + (r.dry != null ? '<span class="chip">' + esc(TX2.dry) + ' ' + esc(wfmt(r.dry)) + '</span>' : '') + '<span class="chip">' + esc(TX.nEntries(ne)) + '</span></div>' +
+      (r.spans.length ? '<p class="spansl">' + r.spans.map(function (sp) { return esc(STAGES[SI[sp.k]].short) + ' ' + sp.days + 'd'; }).join(' \u00b7 ') + '</p>' : '') +
+      '<p class="hint">' + esc(TX2.archivedOn(shortDate(a.at || todayStr()))) + '</p><div class="row"><a class="btn" href="#/plant/' + esc(p.id) + '">' + esc(TX2.view) + '</a><button class="btn" data-act="restore" data-id="' + esc(p.id) + '" type="button">' + esc(TX2.restore) + '</button></div></div></article>';
+  }).join('');
+  app.innerHTML = h;
+  $('#archst').onchange = function () { archStrain = this.value; refresh(); };
+}
+/* ---- quick photo + Unsorted inbox ---- */
+function qcamHTML() { return '<label class="qcam" for="qcamIn" aria-label="' + esc(TX2.qcamAria) + '">' + ico('cam') + '</label><input class="sr" id="qcamIn" type="file" accept="image/*" capture="environment">'; }
+function qcamWire() {
+  var inp = $('#qcamIn'); if (!inp) return;
+  inp.onchange = async function () {
+    var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    try { toast(TX2.compressing); var b = await compress(f); quickSheet(await toStore(b)); } catch (e) { toast((e && e.message) || TX2.badImg, true); }
+  };
+}
+function pickOrder() {
+  var sel = selRoom(), last = {};
+  S.entries.forEach(function (e) { if (!last[e.plantId] || e.date > last[e.plantId]) last[e.plantId] = e.date; });
+  return activePlants().sort(function (a, b) {
+    var ra = sel !== 'all' && (roomOf(a) || {}).id === sel ? 0 : 1, rb = sel !== 'all' && (roomOf(b) || {}).id === sel ? 0 : 1;
+    if (ra !== rb) return ra - rb; var la = last[a.id] || a.start, lb = last[b.id] || b.start; return la < lb ? 1 : la > lb ? -1 : (b.created || 0) - (a.created || 0);
+  });
+}
+function pickGrid(chosen, withInbox) {
+  return '<div class="qpick" role="radiogroup" aria-label="' + esc(TX2.pickPlant) + '">' + pickOrder().map(function (p) {
+    var th = thumbFor(p, entriesOf(p.id));
+    return '<button type="button" role="radio" data-q="' + esc(p.id) + '" aria-checked="' + (p.id === chosen) + '" class="' + (p.id === chosen ? 'on' : '') + '" data-stage="' + p.stage + '">' + (th ? '<img src="' + esc(urlOf(th)) + '" alt="">' : '<span class="qph">' + ico('leaf') + '</span>') + '<b>' + esc(p.name) + '</b></button>';
+  }).join('') + (withInbox ? '<button type="button" role="radio" data-q="' + INBOX + '" aria-checked="' + (chosen === INBOX) + '" class="inbox' + (chosen === INBOX ? ' on' : '') + '"><span class="qph">' + ico('book') + '</span><b>' + esc(TX2.unsorted) + '</b></button>' : '') + '</div>';
+}
+function wirePick(cb) {
+  sheetIn.querySelector('.qpick').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-q]'); if (!b) return;
+    [].forEach.call(this.querySelectorAll('[data-q]'), function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }); cb(b.getAttribute('data-q'));
+  });
+}
+function quickSheet(photo) {
+  var order = pickOrder(), chosen = order.length ? order[0].id : INBOX;
+  openSheet('<h3>' + esc(TX2.quickT) + '</h3><img class="qprev" src="' + esc(urlOf(photo)) + '" alt="' + esc(TX2.photoPrev) + '"><p class="hint">' + esc(TX2.pickPlant) + '</p>' + pickGrid(chosen, true) +
+    '<label class="f">' + esc(TX2.noteOpt) + '<textarea id="qnote" maxlength="5000"></textarea></label><label class="f">' + esc(TX2.date) + '<input type="date" id="qdate" value="' + todayStr() + '"></label>' +
+    '<div class="row" style="margin-top:14px"><button class="btn" data-s="no">' + esc(TX.cancel) + '</button><button class="btn pri" data-s="ok">' + esc(TX2.save) + '</button></div>', async function (v) {
+      if (v !== 'ok') return;
+      var date = $('#qdate').value; if (!okDate(date)) date = todayStr();
+      var e = { id: rid('e'), plantId: chosen, date: date, note: ($('#qnote').value || '').trim().slice(0, 5000), photo: photo, height: null, ph: null, feed: '', feedNote: '', created: Date.now() };
+      try { await putMany([], [e]); } catch (er) { return storeFail(er); }
+      closeSheet(); askPersist(); var pl = getPlant(chosen); toast(pl ? TX2.savedTo(pl.name) : TX2.savedInbox); refresh();
+    });
+  wirePick(function (q) { chosen = q; });
+}
+function assignSheet(e) {
+  var chosen = '';
+  openSheet('<h3>' + esc(TX2.assignT) + '</h3>' + (e.photo ? '<img class="qprev" src="' + esc(urlOf(e.photo)) + '" alt="">' : '') + pickGrid('', false) +
+    '<div class="row" style="margin-top:14px"><button class="btn" data-s="no">' + esc(TX.cancel) + '</button><button class="btn pri" data-s="ok">' + esc(TX2.assign) + '</button></div>', async function (v) {
+      if (v !== 'ok') return; if (!chosen) { toast(TX2.pickFirst, true); return; }
+      var q = clonePlant(e); q.plantId = chosen;
+      try { await putMany([], [q]); closeSheet(); toast(TX2.savedTo(getPlant(chosen).name)); refresh(); } catch (er) { storeFail(er); }
+    });
+  wirePick(function (q) { chosen = q; });
+}
+function inboxEntries() { return S.entries.filter(function (e) { return e.plantId === INBOX; }).sort(byDateDesc); }
+function viewInbox() {
+  document.body.removeAttribute('data-stage');
+  var es = inboxEntries();
+  var h = '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.unsorted) + '</span><span style="width:46px"></span></div><h1 class="ftitle">' + esc(TX2.inboxT) + '</h1><p class="hint">' + esc(TX2.inboxHelp) + '</p>';
+  if (!es.length) h += '<div class="empty">' + ico('cam') + '<h2>' + esc(TX2.inboxEmptyT) + '</h2><p>' + esc(TX2.inboxEmpty) + '</p></div>';
+  h += es.map(function (e) {
+    return '<article class="ibx" data-ib="' + esc(e.id) + '">' + (e.photo ? '<img src="' + esc(urlOf(e.photo)) + '" alt="" loading="lazy">' : '<span class="qph">' + ico('leaf') + '</span>') + '<div><b>' + esc(shortDate(e.date)) + '</b>' + (e.note ? '<p class="note">' + esc(e.note) + '</p>' : '') +
+      '<div class="row"><button class="btn pri" data-act="assign" data-id="' + esc(e.id) + '" type="button">' + esc(TX2.assign) + '</button><button class="btn dng" data-act="delentry" data-id="' + esc(e.id) + '" type="button">' + ico('trash') + '</button></div></div></article>';
+  }).join('');
+  app.innerHTML = h + qcamHTML(); qcamWire();
+}
+/* ---- home extras ---- */
+function homeExtras() {
+  var nA = S.plants.filter(function (p) { return p.archived; }).length, nI = inboxEntries().length, due = dueJars(); homeDueN = due.length;
+  var h = '<nav class="qlinks" aria-label="' + esc(TX2.moreAria) + '"><a href="#/ref">' + esc(TX2.reference) + '</a><a href="#/archive">' + esc(TX2.archive) + ' <i>' + nA + '</i></a>' + (nI ? '<a class="hot" href="#/inbox">' + esc(TX2.unsorted) + ' <i>' + nI + '</i></a>' : '') + '</nav>';
+  if (due.length) h += '<a class="duebar" href="#/plant/' + esc(due[0].p.id) + '"><span class="duedot"></span><span>' + esc(TX2.dueBar(due.length)) + '<small>' + esc(due.slice(0, 3).map(function (d) { return d.j.label + ' \u00b7 ' + d.p.name; }).join(', ')) + '</small></span></a>';
+  return h;
+}
+function cardExtras(p) {
+  var ai = activeIssues(p.id).length, dj = (p.jars || []).filter(function (j) { return jarDue(j); }).length, h = '';
+  if (ai) h += '<span class="ibadge">\u26a0 ' + esc(TX2.issuesN(ai)) + '</span>';
+  if (dj) h += '<span class="ibadge jarb">' + esc(TX2.burpDue(dj)) + '</span>';
+  return h;
+}
+/* ---- issues ---- */
+var ISS_CATS = ['pest', 'disease', 'nutrient', 'env'];
+function refOf(k) { for (var i = 0; i < REF.length; i++) if (REF[i].k === k) return REF[i]; return null; }
+function issName(it) { if (it.k === 'custom') return it.label || TX2.custom; var r = refOf(it.k); return r ? r.name : it.k; }
+function issueList(pid) {
+  var out = []; entriesOf(pid).forEach(function (e) { (e.issues || []).forEach(function (it) { out.push({ e: e, it: it }); }); });
+  return out.sort(function (a, b) { return a.e.date < b.e.date ? -1 : a.e.date > b.e.date ? 1 : 0; });
+}
+function activeIssues(pid) { return issueList(pid).filter(function (x) { return x.it.status !== 'resolved'; }); }
+function issChip(it, linkable) {
+  var cls = 'chip iss sev' + (it.sev || 1) + (it.status === 'resolved' ? ' res' : ''), txt = issName(it) + ' \u00b7 ' + TX2.sev[it.sev || 1] + (it.status === 'resolved' ? ' \u00b7 ' + TX2.resolved : '');
+  return linkable && it.k !== 'custom' && refOf(it.k) ? '<a class="' + cls + '" href="#/ref/' + esc(it.k) + '">' + esc(txt) + '</a>' : '<span class="' + cls + '">' + esc(txt) + '</span>';
+}
+function issChips(e) { return (e.issues || []).map(function (it) { return issChip(it, true); }).join(''); }
+function issSection(p) {
+  var all = issueList(p.id); if (!all.length) return '';
+  var act = all.filter(function (x) { return x.it.status !== 'resolved'; });
+  var h = '<section class="issues" id="issues"><h2 class="sec">' + esc(TX2.issuesT) + '</h2>';
+  h += act.length ? act.map(function (x) {
+    var r = x.it.k !== 'custom' && refOf(x.it.k);
+    return '<div class="issrow sev' + (x.it.sev || 1) + '">' + (r ? sprHTML(x.it.k, 'sm') : '') + '<div class="it"><b>' + esc(issName(x.it)) + '</b><small>' + esc(TX2.sev[x.it.sev || 1] + ' \u00b7 ' + TX2.since(shortDate(x.e.date))) + '</small></div><div class="ia">' +
+      (r ? '<a class="btn sm" href="#/ref/' + esc(x.it.k) + '">' + esc(TX2.guide) + '</a>' : '') + '<button class="btn sm" data-act="issres" data-id="' + esc(x.e.id) + '" data-i="' + esc(x.it.id) + '" type="button">' + esc(TX2.resolve) + '</button></div></div>';
+  }).join('') : '<p class="mute">' + esc(TX2.noActive) + '</p>';
+  h += '<details class="itl"><summary>' + esc(TX2.timeline(all.length)) + '</summary><ol>' + all.map(function (x) {
+    return '<li class="sev' + (x.it.sev || 1) + '"><span class="d">' + esc(shortDate(x.e.date)) + '</span> ' + issChip(x.it, true) + (x.it.status === 'resolved' ? ' <small>' + esc(TX2.resolvedOn(shortDate(x.it.resolved || x.e.date))) + '</small> <button class="lnk" data-act="issopen" data-id="' + esc(x.e.id) + '" data-i="' + esc(x.it.id) + '" type="button">' + esc(TX2.reopen) + '</button>' : '') + '</li>';
+  }).join('') + '</ol></details><a class="btn" href="#/log/' + esc(p.id) + '">' + ico('plus') + ' ' + esc(TX2.logIssue) + '</a></section>';
+  return h;
+}
+async function setIssue(eid, iid, status) {
+  var e = getEntry(eid); if (!e) return;
+  var date = todayStr();
+  if (status === 'resolved') {
+    var ok = await new Promise(function (res) {
+      openSheet('<h3>' + esc(TX2.resolveQ) + '</h3><label class="f">' + esc(TX2.resolvedDate) + '<input type="date" id="irdate" value="' + todayStr() + '" min="' + esc(e.date) + '"></label><div class="row" style="margin-top:14px"><button class="btn" data-s="no">' + esc(TX.cancel) + '</button><button class="btn pri" data-s="ok">' + esc(TX2.resolve) + '</button></div>',
+        function (v) { if (v === 'ok') { var d = $('#irdate').value; if (okDate(d)) date = d < e.date ? e.date : d; } closeSheet(); res(v === 'ok'); });
+    });
+    if (!ok) return;
+  }
+  var q = clonePlant(e); q.issues = (e.issues || []).map(function (it) { if (it.id !== iid) return it; var z = clonePlant(it); z.status = status; if (status === 'resolved') z.resolved = date; else delete z.resolved; return z; });
+  try { await putMany([], [q]); toast(status === 'resolved' ? TX2.resolvedT : TX2.reopenedT); refresh(); } catch (er) { storeFail(er); }
+}
+function issFieldset() {
+  var opts = ISS_CATS.map(function (c) { return '<optgroup label="' + esc(TX2.cat[c]) + '">' + REF.filter(function (r) { return r.cat === c; }).map(function (r) { return '<option value="' + esc(r.k) + '">' + esc(r.name) + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  return '<fieldset class="f issf"><legend class="sr">' + esc(TX2.issuesT) + '</legend>' + esc(TX2.issuesOpt) + '<select id="isel"><option value="">' + esc(TX2.chooseIssue) + '</option>' + opts + '<option value="custom">' + esc(TX2.customOpt) + '</option></select>' +
+    '<input id="icust" maxlength="40" autocomplete="off" placeholder="' + esc(TX2.customPh) + '" hidden><div class="seg" id="isev" role="group" aria-label="' + esc(TX2.sevAria) + '">' + [1, 2, 3].map(function (n) { return '<button type="button" data-v="' + n + '" class="' + (n === 1 ? 'on' : '') + '">' + esc(TX2.sev[n]) + '</button>'; }).join('') + '</div>' +
+    '<button type="button" class="btn" id="iadd">' + ico('plus') + ' ' + esc(TX2.addIssue) + '</button><div class="chips" id="ilist"></div></fieldset>';
+}
+function issWire(pend) {
+  pend.issues = []; var sev = 1, sel = $('#isel'), cust = $('#icust'); if (!sel) return;
+  sel.onchange = function () { cust.hidden = sel.value !== 'custom'; };
+  $('#isev').onclick = function (ev) { var b = ev.target.closest('button'); if (!b) return; sev = +b.getAttribute('data-v'); [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); };
+  function paint() { $('#ilist').innerHTML = pend.issues.map(function (it, i) { return '<span class="chip iss sev' + it.sev + '">' + esc(issName(it) + ' \u00b7 ' + TX2.sev[it.sev]) + ' <button type="button" data-ix="' + i + '" aria-label="' + esc(TX2.removeIssue) + '">\u00d7</button></span>'; }).join(''); }
+  $('#ilist').onclick = function (ev) { var b = ev.target.closest('[data-ix]'); if (b) { pend.issues.splice(+b.getAttribute('data-ix'), 1); paint(); } };
+  $('#iadd').onclick = function () {
+    var k = sel.value; if (!k) { toast(TX2.chooseIssue, true); return; }
+    var lab = k === 'custom' ? (cust.value || '').trim().slice(0, 40) : ''; if (k === 'custom' && !lab) { toast(TX2.customPh, true); return; }
+    pend.issues.push({ id: rid('i'), k: k, label: lab, sev: sev, status: 'active' }); sel.value = ''; cust.value = ''; cust.hidden = true; paint();
+  };
+}
+/* ---- reference views ---- */
+var refCat = 'all';
+function refText(r) { return [r.name, r.aka, r.look, r.cause, r.prevent].concat(r.treat.map(function (t) { return t[1]; })).join(' ').toLowerCase(); }
+function viewRef(k) {
+  document.body.removeAttribute('data-stage');
+  var h = '';
+  if (k) {
+    var r = refOf(k); if (!r) return false;
+    h += '<div class="topbar"><a class="iconbtn round" href="#/ref" data-act="back" data-fb="#/ref" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
+    h += '<header class="refhd">' + sprHTML(k, 'lg') + '<div><span class="badge line">' + esc(TX2.cat[r.cat]) + '</span><h1 class="ftitle">' + esc(r.name) + '</h1>' + (r.aka ? '<p class="pmeta">' + esc(r.aka) + '</p>' : '') + '</div></header>';
+    h += '<section class="refsec"><h2 class="sec">' + esc(TX2.looks) + '</h2><p>' + esc(r.look) + '</p></section><section class="refsec"><h2 class="sec">' + esc(TX2.causes) + '</h2><p>' + esc(r.cause) + '</p></section>' +
+      '<section class="refsec"><h2 class="sec">' + esc(TX2.prevention) + '</h2><p>' + esc(r.prevent) + '</p></section>' +
+      '<section class="refsec"><h2 class="sec">' + esc(TX2.treatment) + '</h2><p class="hint">' + esc(TX2.ipmFirst) + '</p><ol class="tiers">' + r.treat.map(function (t) { return '<li data-tier="' + esc(t[0]) + '"><b>' + esc(TX2.tier[t[0]] || t[0]) + '</b>' + esc(t[1]) + '</li>'; }).join('') + '</ol></section>';
+    h += '<p class="warnbox">' + esc(TX2.sprayWarn) + '</p>';
+    h += '<section class="refsec srcs"><h2 class="sec">' + esc(TX2.sources) + '</h2><ul>' + r.src.map(function (s) { return '<li><a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a></li>'; }).join('') + '</ul></section>';
+    h += '<p class="legal">' + esc(TX2.refLegal) + '</p>';
+  } else {
+    h += '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
+    h += '<h1 class="ftitle">' + esc(TX2.refTitle) + '</h1><p class="hint">' + esc(TX2.refIntro) + '</p><label class="f"><span class="sr">' + esc(TX2.search) + '</span><input type="search" id="refq" placeholder="' + esc(TX2.searchPh) + '" autocomplete="off"></label>';
+    h += '<div class="seg refcats" id="refcats">' + ['all'].concat(ISS_CATS).map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === refCat ? 'on' : '') + '">' + esc(c === 'all' ? TX2.allCats : TX2.catShort[c]) + '</button>'; }).join('') + '</div>';
+    h += '<ul class="reflist" id="reflist">' + REF.map(function (r) { return '<li data-cat="' + r.cat + '" data-text="' + esc(refText(r)) + '"><a href="#/ref/' + esc(r.k) + '">' + sprHTML(r.k, 'md', true) + '<span><b>' + esc(r.name) + '</b><small>' + esc(TX2.cat[r.cat]) + '</small></span></a></li>'; }).join('') + '</ul><p class="mute" id="refnone" hidden>' + esc(TX2.noMatch) + '</p><p class="legal">' + esc(TX2.refLegal) + '</p>';
+  }
+  app.innerHTML = h; sprPaint();
+  if (!k) {
+    var q = $('#refq');
+    var filt = function () { var t = (q.value || '').trim().toLowerCase(), n = 0; [].forEach.call(document.querySelectorAll('#reflist li'), function (li) { var ok = (refCat === 'all' || li.getAttribute('data-cat') === refCat) && (!t || li.getAttribute('data-text').indexOf(t) >= 0); li.hidden = !ok; if (ok) n++; }); $('#refnone').hidden = n > 0; };
+    q.oninput = filt;
+    $('#refcats').onclick = function (ev) { var b = ev.target.closest('[data-c]'); if (!b) return; refCat = b.getAttribute('data-c'); [].forEach.call(this.querySelectorAll('button'), function (x) { x.classList.toggle('on', x === b); }); filt(); };
+    filt();
+  }
+  return true;
+}
+/* ---- pixel sprites: crisp, two frames at ~2.5 fps; frozen with reduced motion or Effects Off ---- */
+var sprFrame = 0, sprT = 0;
+function sprFrozen() { var rm = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || /[?&]rm=1/.test(location.search); var fx = window.GDFX && GDFX.get && GDFX.get(); return rm || !!(fx && fx.mode === 'off'); }
+function sprHTML(k, size, plain) { var s = SPR_MAP[k]; if (!s) return ''; var cv = '<canvas width="16" height="16" data-spr="' + s + '" data-f="0" aria-hidden="true"></canvas>'; return plain ? '<span class="spr ' + (size || 'md') + '">' + cv + '</span>' : '<button class="spr ' + (size || 'md') + '" data-act="sprbig" type="button" aria-label="' + esc(TX2.sprAria) + '">' + cv + '</button>'; }
+function sprDraw(cv, f) {
+  var fr = (SPR[cv.getAttribute('data-spr')] || [])[f]; if (!fr) return;
+  var x = cv.getContext('2d'); x.clearRect(0, 0, 16, 16);
+  for (var y = 0; y < 16; y++) for (var i = 0; i < 16; i++) { var ch = fr[y].charAt(i); if (ch !== '.' && SPR_PAL[ch]) { x.fillStyle = SPR_PAL[ch]; x.fillRect(i, y, 1, 1); } }
+  cv.setAttribute('data-f', f);
+}
+function sprPaint() {
+  var cvs = document.querySelectorAll('canvas[data-spr]'), f = sprFrozen() ? 0 : sprFrame;
+  [].forEach.call(cvs, function (cv) { sprDraw(cv, f); });
+  clearInterval(sprT); sprT = 0;
+  if (cvs.length && !sprFrozen()) sprT = setInterval(function () {
+    var list = document.querySelectorAll('canvas[data-spr]'); if (!list.length || sprFrozen()) { clearInterval(sprT); sprT = 0; if (list.length) [].forEach.call(list, function (cv) { sprDraw(cv, 0); }); return; }
+    if (document.hidden) return; sprFrame = 1 - sprFrame; [].forEach.call(list, function (cv) { sprDraw(cv, sprFrame); });
+  }, 400);
+}
+/* ---- extra sheets wiring ---- */
+function featMenu(p) { return '<button class="btn" data-s="hv">' + ico('edit') + ' ' + esc(TX2.harvestAct) + '</button>' + (!p.archived ? '<button class="btn" data-s="arch">' + esc(TX2.archiveBtn) + '</button>' : ''); }
+function featMenuCb(v, p) { if (v === 'hv') { closeSheet(); hvSheet(p); return true; } if (v === 'arch') { closeSheet(); archiveSheet(p); return true; } return false; }
+function featTools() { return '<button class="btn" data-s="go:#/ref">' + esc(TX2.reference) + '</button><button class="btn" data-s="go:#/archive">' + esc(TX2.pastGrows) + '</button><button class="btn" data-s="go:#/inbox">' + esc(TX2.inboxT) + '</button>'; }
+function featAct(act, el, id) {
+  var p = id ? getPlant(id) : null, j = el.getAttribute('data-j');
+  if (act === 'hvedit') { if (p) hvSheet(p); }
+  else if (act === 'hvunit') { LS.set(KEY_UNIT, el.getAttribute('data-v')); refresh(); }
+  else if (act === 'jaradd') { if (p) jarSheet(p); }
+  else if (act === 'burp') { if (p) burpJar(p, j); }
+  else if (act === 'jardel') { if (p) confirmSheet(TX2.jarDelQ, TX2.jarDelMsg, TX2.jarDel).then(async function (ok) { if (!ok) return; var np = clonePlant(p); np.jars = (p.jars || []).filter(function (x) { return x.id !== j; }); try { await putMany([np], []); refresh(); } catch (e) { storeFail(e); } }); }
+  else if (act === 'notify') notifyToggle();
+  else if (act === 'archive') { if (p) archiveSheet(p); }
+  else if (act === 'restore') { if (p) restorePlant(p); }
+  else if (act === 'archview') { if (p && p.archive && p.archive.img) window.open(urlOf(p.archive.img), '_blank'); }
+  else if (act === 'issres') setIssue(id, el.getAttribute('data-i'), 'resolved');
+  else if (act === 'issopen') setIssue(id, el.getAttribute('data-i'), 'active');
+  else if (act === 'assign') { var e = getEntry(id); if (e) assignSheet(e); }
+  else if (act === 'sprbig') el.classList.toggle('big');
+  else return false;
+  return true;
+}
+function impExtra(np, src) {
+  var h = src.harvest;
+  if (h && typeof h === 'object') np.harvest = { date: okDate(h.date) ? h.date : null, wet: gnum(h.wet), dry: gnum(h.dry), dryDays: gnum(h.dryDays, 365), notes: String(h.notes || '').slice(0, 2000) };
+  if (Array.isArray(src.jars)) np.jars = src.jars.filter(function (j) { return j && j.id; }).map(function (j) { return { id: cleanId(j.id), label: String(j.label || '').slice(0, 30) || TX2.jarN(1), g: gnum(j.g), start: okDate(j.start) ? j.start : todayStr(), burps: Array.isArray(j.burps) ? j.burps.filter(function (t) { return isFinite(+t); }).map(Number).slice(-300) : [] }; });
+  if (src.archived) np.archived = +src.archived || Date.now();
+  var a = src.archive;
+  if (a && typeof a === 'object') { var img = null; if (isImgData(a.img)) img = MODE === 'ls' ? a.img : dataURLToBlob(a.img); np.archive = { img: img, n: +a.n || 0, at: okDate(a.at) ? a.at : todayStr(), freed: +a.freed || 0, stats: a.stats && typeof a.stats === 'object' ? JSON.parse(JSON.stringify(a.stats)) : null }; }
+  return np;
+}
+function impEntryExtra(ne, src) {
+  if (Array.isArray(src.issues)) ne.issues = src.issues.filter(function (it) { return it && it.k; }).slice(0, 20).map(function (it) { return { id: cleanId(it.id) || rid('i'), k: cleanId(it.k), label: String(it.label || '').slice(0, 40), sev: [1, 2, 3].indexOf(+it.sev) >= 0 ? +it.sev : 1, status: it.status === 'resolved' ? 'resolved' : 'active', resolved: okDate(it.resolved) ? it.resolved : undefined }; });
+  if (src.merged) ne.merged = true;
+  return ne;
+}
+setInterval(function () { if (!document.hidden && /^#\/?$|^#\/plant\//.test(location.hash || '#/') && !sheetEl.classList.contains('open') && !ov.classList.contains('open')) { var due = dueJars().length; if (due !== homeDueN) { homeDueN = due; refresh(); } } }, 60000);
+var homeDueN = -1;
 /* ---------- sheets: stage, menu, tools ---------- */
 function stageSheet(p, k) {
   var s = STAGES[SI[k]], isCur = k === p.stage, d = isCur ? stageSince(p) : todayStr();
@@ -1838,18 +2525,19 @@ function stageSheet(p, k) {
     async function (v) {
       if (v !== 'ok') return;
       var date = $('#sdate').value; if (!okDate(date)) date = todayStr(); if (date < p.start) date = p.start;
-      var np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created, room: p.room })); np.cover = p.cover;
+      var np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created, room: p.room })); np.cover = p.cover; keepExtra(np, p);
       if (isCur) np.stageDates[k] = date; else applyStage(np, k, date);
       try { await putMany([np], []); closeSheet(); toast('Stage: ' + s.name); refresh(); } catch (e) { storeFail(e); }
     });
 }
 function menuSheet(p) {
-  openSheet('<h3>' + esc(p.name) + '</h3><div class="stack"><a class="btn" href="#/edit/' + esc(p.id) + '" data-s="no" data-nav="1">' + ico('edit') + ' Edit plant</a><button class="btn" data-s="copy">' + ico('plus') + ' Copy plant</button><button class="btn dng" data-s="del">' + ico('trash') + ' Delete plant</button><button class="btn" data-s="no">Close</button></div>',
-    function (v) { if (v === 'del') { closeSheet(); deletePlant(p); } else if (v === 'copy') { closeSheet(); copySheet(p); } });
+  openSheet('<h3>' + esc(p.name) + '</h3><div class="stack"><a class="btn" href="#/edit/' + esc(p.id) + '" data-s="no" data-nav="1">' + ico('edit') + ' Edit plant</a><button class="btn" data-s="copy">' + ico('plus') + ' Copy plant</button>' + featMenu(p) + '<button class="btn dng" data-s="del">' + ico('trash') + ' Delete plant</button><button class="btn" data-s="no">Close</button></div>',
+    function (v) { if (featMenuCb(v, p)) return; if (v === 'del') { closeSheet(); deletePlant(p); } else if (v === 'copy') { closeSheet(); copySheet(p); } });
 }
 async function toolsSheet() {
-  openSheet('<h3>Backup \u0026amp; storage</h3><p class="kv" id="kv">Checking storage…</p><div class="fxset"><h4 style="font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)">Effects</h4><div class="seg" id="fxseg"><button data-s="fx:full">Full</button><button data-s="fx:light">Light</button><button data-s="fx:off">Off</button></div><p class="fxnote" id="fxnote"></p></div><div class="stack"><button class="btn" data-s="rooms">Manage rooms…</button><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
+  openSheet('<h3>Backup \u0026amp; storage</h3><p class="kv" id="kv">Checking storage…</p><div class="fxset"><h4 style="font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)">Effects</h4><div class="seg" id="fxseg"><button data-s="fx:full">Full</button><button data-s="fx:light">Light</button><button data-s="fx:off">Off</button></div><p class="fxnote" id="fxnote"></p></div><div class="stack">' + featTools() + '<button class="btn" data-s="rooms">Manage rooms…</button><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
     if (/^fx:/.test(v)) { if (window.GDFX) { GDFX.set(v.slice(3)); fxInfo(); } }
+    else if (/^go:/.test(v)) { closeSheet(); location.hash = v.slice(3); }
     else if (v === 'rooms') { closeSheet(); roomSheet(); }
     else if (v === 'export') { try { await exportAll(); } catch (e) { toast('Export failed: ' + (e.message || e), true); } }
     else if (v === 'import') { $('#impIn').click(); }
@@ -1869,7 +2557,7 @@ async function toolsInfo() {
 }
 async function exportAll() {
   var plants = [], entries = [], i;
-  for (i = 0; i < S.plants.length; i++) { var p = S.plants[i], q = {}; for (var k in p) q[k] = p[k]; q.cover = p.cover ? (typeof p.cover === 'string' ? p.cover : await blobToDataURL(p.cover)) : null; plants.push(q); }
+  for (i = 0; i < S.plants.length; i++) { var p = S.plants[i], q = {}; for (var k in p) q[k] = p[k]; q.cover = p.cover ? (typeof p.cover === 'string' ? p.cover : await blobToDataURL(p.cover)) : null; if (p.archive) { q.archive = clonePlant(p.archive); q.archive.img = p.archive.img ? (typeof p.archive.img === 'string' ? p.archive.img : await blobToDataURL(p.archive.img)) : null; } plants.push(q); }
   for (i = 0; i < S.entries.length; i++) { var e = S.entries[i], r = {}; for (var k2 in e) r[k2] = e[k2]; r.photo = e.photo ? (typeof e.photo === 'string' ? e.photo : await blobToDataURL(e.photo)) : null; entries.push(r); }
   var json = JSON.stringify({ app: 'grow-diary', version: 3, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), garden: gardenName(), rooms: sortedRooms(), plants: plants, entries: entries });
   var b = new Blob([json], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
@@ -1894,13 +2582,15 @@ async function importAll(file) {
     if (!sd[st]) sd[st] = start;
     var cv = null; if (isImgData(p.cover)) cv = MODE === 'ls' ? p.cover : dataURLToBlob(p.cover);
     ps.push({ id: cleanId(p.id), name: String(p.name).slice(0, 40), strain: String(p.strain || '').slice(0, 60), start: start, stage: st, stageDates: sd, cover: cv, created: +p.created || Date.now(), room: roomKnown[cleanId(p.room)] ? cleanId(p.room) : fallbackRoom });
+    impExtra(ps[ps.length - 1], p);
   });
   var ids = {}; ps.forEach(function (p) { ids[p.id] = 1; });
   j.entries.forEach(function (e) {
-    if (!e || !e.id || !ids[cleanId(e.plantId)] || !okDate(e.date)) return;
+    if (!e || !e.id || !(ids[cleanId(e.plantId)] || e.plantId === INBOX) || !okDate(e.date)) return;
     var ph = null; if (isImgData(e.photo)) ph = MODE === 'ls' ? e.photo : dataURLToBlob(e.photo);
     var hv = e.height == null ? null : parseFloat(e.height), pv = e.ph == null ? null : parseFloat(e.ph);
     es.push({ id: cleanId(e.id), plantId: cleanId(e.plantId), date: e.date, note: String(e.note || '').slice(0, 5000), photo: ph, height: isFinite(hv) ? hv : null, ph: isFinite(pv) ? pv : null, feed: e.feed === 'fed' || e.feed === 'water' ? e.feed : '', feedNote: String(e.feedNote || '').slice(0, 60), created: +e.created || Date.now() });
+    impEntryExtra(es[es.length - 1], e);
   });
   if (!ps.length) throw new Error('No plants found in that file.');
   await putMany(ps, es, rs);
@@ -1923,6 +2613,7 @@ document.addEventListener('click', function (ev) {
   if (act === 'back') { ev.preventDefault(); goBack(el.getAttribute('data-fb') || '#/'); }
   else if (act === 'tab') { ev.preventDefault(); goReplace(el.getAttribute('href')); }
   else if (act === 'tools') toolsSheet();
+  else if (featAct(act, el, id)) {}
   else if (act === 'selstart') selStart(null);
   else if (act === 'selall') selAll();
   else if (act === 'selclear') { SEL.ids = []; selPaint(); }
@@ -1956,7 +2647,7 @@ async function boot() {
   await migrateV1();
   await ensureRooms();
   askPersist();
-  route();
+  route(); scheduleNotify();
   if (MODE === 'ls') setTimeout(function () { toast('Using basic storage: photos are limited to about 5 MB. Export backups.'); }, 900);
 }
 app.innerHTML = '<p class="summary" style="padding-top:40vh;text-align:center">Loading…</p>';
