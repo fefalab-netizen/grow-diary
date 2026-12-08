@@ -318,6 +318,40 @@ html[data-fx=light] .fxl{opacity:.4}
 .chk input:disabled{opacity:.35}
 .cpprev{font:500 12px/1.5 var(--mono);color:var(--dim);margin:14px 0 0;word-break:break-word}
 .btn.cpbtn{margin:10px 8px 0 0}
+
+/* ---------- grow rooms + renamable title ---------- */
+.ttl{display:inline-flex;align-items:center;gap:12px;max-width:100%;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;text-wrap:balance;cursor:pointer;text-shadow:inherit;overflow-wrap:anywhere}
+.ttl .ico{width:.3em;height:.3em;min-width:20px;min-height:20px;flex:none;opacity:.55;stroke-width:1.6}
+.ttl:active .ico,.ttl:focus-visible .ico{opacity:1}
+.rooms{display:flex;gap:8px;align-items:center;overflow-x:auto;margin:0 -18px 8px;padding:4px 18px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.rooms::-webkit-scrollbar{display:none}
+.rchip{flex:none;min-height:44px;max-width:70vw;padding:0 15px;border-radius:24px 18px 26px 16px / 18px 26px 16px 24px;border:1px solid var(--line);background:rgba(10,16,14,.42);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);color:var(--ink);font:700 12px var(--mono);letter-spacing:.09em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .2s cubic-bezier(.3,1.7,.5,1),background .25s,box-shadow .25s,border-radius .3s}
+.rchip>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rchip i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.14);flex:none}
+.rchip:active{transform:scale(1.08,.9)}
+.rchip.on{background:var(--ac);color:var(--on);border-color:transparent;box-shadow:0 0 20px rgba(var(--acrgb),.55);border-radius:20px 26px 18px 24px / 24px 18px 26px 20px;text-shadow:none}
+.rchip.on i{background:rgba(0,0,0,.18)}
+.rchip.add{border-style:dashed;color:var(--ac)}
+.rchip.more{width:44px;padding:0;justify-content:center}
+.rchip.more .ico{width:18px;height:18px}
+.rhead{display:flex;align-items:center;gap:10px;margin:24px 2px 12px;font:700 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.95),0 0 3px #000}
+.rhead::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,rgba(255,255,255,.35),transparent)}
+.rhead i{font-style:normal;order:2;opacity:.7}
+.rhead+.bento{margin-top:0}
+.herochips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rchip.inplant{min-height:36px;padding:0 12px;font-size:11px;background:rgba(10,16,14,.5);border-color:rgba(var(--acrgb),.5);color:var(--ac)}
+select{width:100%;min-height:50px;font:17px var(--sans);color:var(--ink);background:rgba(0,0,0,.55);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color-scheme:dark;text-transform:none;letter-spacing:0}
+.rlist{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+.rrow{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.04)}
+.rrow .rname{flex:1;min-width:0}
+.rrow .rname b{display:block;font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .rname small{display:block;font:500 11px var(--mono);color:var(--dim);letter-spacing:.06em}
+.ibtn{width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);font:700 16px var(--mono);color:var(--ink)}
+.ibtn:disabled{opacity:.28}
+.ibtn.dng{color:#ff9d9d}
+.ibtn .ico{width:18px;height:18px}
+.rpick{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rpick .btn.cur{background:var(--ac);color:var(--on);border-color:transparent}
 </style>
 </head>
 <body>
@@ -356,6 +390,7 @@ var LS = {
   del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 var KEY_V1 = 'growDiary.v1', KEY_V2 = 'growDiary.v2', KEY_LABEL = 'growDiary.label', KEY_MIG = 'growDiary.migrated';
+var KEY_GARDEN = 'growDiary.garden', KEY_ROOM = 'growDiary.room', GARDEN_DEF = 'The Garden', ROOM_DEF = 'Room 1';
 var SERIF = 'Didot,"Bodoni 72","Bodoni MT","Playfair Display","Noto Serif Display","Iowan Old Style",Palatino,ui-serif,Georgia,"Times New Roman",serif';
 var MONO = 'ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Code",Menlo,Consolas,"Roboto Mono","DejaVu Sans Mono",monospace';
 var COND = '"Avenir Next Condensed","DIN Condensed",Bahnschrift,"Roboto Condensed","Arial Narrow","Nimbus Sans Narrow","Helvetica Neue",system-ui,sans-serif';
@@ -460,16 +495,21 @@ function applyStage(p, stage, date) {
 }
 
 /* ---------- state + storage (IndexedDB, Blob photos; localStorage fallback) ---------- */
-var S = { plants: [], entries: [] };
+var S = { plants: [], entries: [], rooms: [] };
 var MODE = 'idb', DB = null;
 function openDB() {
   return new Promise(function (res, rej) {
     var r;
-    try { if (!window.indexedDB) throw new Error('no indexedDB'); r = indexedDB.open('growDiary2', 1); } catch (e) { return rej(e); }
-    r.onupgradeneeded = function () { var d = r.result; d.createObjectStore('plants', { keyPath: 'id' }); var es = d.createObjectStore('entries', { keyPath: 'id' }); es.createIndex('plantId', 'plantId'); };
-    r.onsuccess = function () { res(r.result); };
+    try { if (!window.indexedDB) throw new Error('no indexedDB'); r = indexedDB.open('growDiary2', 2); } catch (e) { return rej(e); }
+    r.onupgradeneeded = function () {
+      var d = r.result;
+      if (!d.objectStoreNames.contains('plants')) d.createObjectStore('plants', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('entries')) { var es = d.createObjectStore('entries', { keyPath: 'id' }); es.createIndex('plantId', 'plantId'); }
+      if (!d.objectStoreNames.contains('rooms')) d.createObjectStore('rooms', { keyPath: 'id' });
+    };
+    r.onsuccess = function () { var d = r.result; d.onversionchange = function () { try { d.close(); } catch (_) {} }; res(d); };
     r.onerror = function () { rej(r.error || new Error('idb open failed')); };
-    r.onblocked = function () { rej(new Error('idb blocked')); };
+    r.onblocked = function () { try { app.innerHTML = '<p class="summary" style="padding:40vh 18px 0;text-align:center">Update waiting: close other open copies of this diary.</p>'; } catch (_) {} };
   });
 }
 function idbTx(stores, fn) {
@@ -494,47 +534,52 @@ async function initStorage() {
     await idbTx(['plants'], function (tx) { tx.objectStore('plants').put({ id: '__probe' }); });
     await idbTx(['plants'], function (tx) { tx.objectStore('plants').delete('__probe'); });
     MODE = 'idb';
-    S.plants = await idbAll('plants'); S.entries = await idbAll('entries');
+    S.plants = await idbAll('plants'); S.entries = await idbAll('entries'); S.rooms = await idbAll('rooms');
   } catch (e) {
     MODE = 'ls'; DB = null;
     var raw = LS.get(KEY_V2), j = null;
     try { j = raw ? JSON.parse(raw) : null; } catch (_) {}
-    S.plants = (j && j.plants) || []; S.entries = (j && j.entries) || [];
+    S.plants = (j && j.plants) || []; S.entries = (j && j.entries) || []; S.rooms = (j && j.rooms) || [];
   }
 }
-function lsWrite() { localStorage.setItem(KEY_V2, JSON.stringify({ v: 2, plants: S.plants, entries: S.entries })); }
-function mergeMem(plants, entries) {
+function lsWrite() { localStorage.setItem(KEY_V2, JSON.stringify({ v: 2, plants: S.plants, entries: S.entries, rooms: S.rooms })); }
+function mergeMem(plants, entries, rooms) {
   plants.forEach(function (p) { var i = S.plants.findIndex(function (x) { return x.id === p.id; }); if (i < 0) S.plants.push(p); else S.plants[i] = p; });
   entries.forEach(function (e) { var i = S.entries.findIndex(function (x) { return x.id === e.id; }); if (i < 0) S.entries.push(e); else S.entries[i] = e; });
+  (rooms || []).forEach(function (r) { var i = S.rooms.findIndex(function (x) { return x.id === r.id; }); if (i < 0) S.rooms.push(r); else S.rooms[i] = r; });
 }
-async function putMany(plants, entries) {
-  plants = plants || []; entries = entries || [];
+async function putMany(plants, entries, rooms) {
+  plants = plants || []; entries = entries || []; rooms = rooms || [];
   if (MODE === 'idb') {
-    await idbTx(['plants', 'entries'], function (tx) {
+    await idbTx(['plants', 'entries', 'rooms'], function (tx) {
       plants.forEach(function (p) { tx.objectStore('plants').put(p); });
       entries.forEach(function (e) { tx.objectStore('entries').put(e); });
+      rooms.forEach(function (r) { tx.objectStore('rooms').put(r); });
     });
-    mergeMem(plants, entries);
+    mergeMem(plants, entries, rooms);
   } else {
-    var sp = S.plants.slice(), se = S.entries.slice();
-    mergeMem(plants, entries);
-    try { lsWrite(); } catch (e) { S.plants = sp; S.entries = se; throw e; }
+    var sp = S.plants.slice(), se = S.entries.slice(), sr = S.rooms.slice();
+    mergeMem(plants, entries, rooms);
+    try { lsWrite(); } catch (e) { S.plants = sp; S.entries = se; S.rooms = sr; throw e; }
   }
 }
-async function deleteMany(plantIds, entryIds) {
-  plantIds = plantIds || []; entryIds = entryIds || [];
+async function deleteMany(plantIds, entryIds, roomIds) {
+  plantIds = plantIds || []; entryIds = entryIds || []; roomIds = roomIds || [];
   if (MODE === 'idb') {
-    await idbTx(['plants', 'entries'], function (tx) {
+    await idbTx(['plants', 'entries', 'rooms'], function (tx) {
       plantIds.forEach(function (id) { tx.objectStore('plants').delete(id); });
       entryIds.forEach(function (id) { tx.objectStore('entries').delete(id); });
+      roomIds.forEach(function (id) { tx.objectStore('rooms').delete(id); });
     });
     S.plants = S.plants.filter(function (p) { return plantIds.indexOf(p.id) < 0; });
     S.entries = S.entries.filter(function (e) { return entryIds.indexOf(e.id) < 0; });
+    S.rooms = S.rooms.filter(function (r) { return roomIds.indexOf(r.id) < 0; });
   } else {
-    var sp = S.plants.slice(), se = S.entries.slice();
+    var sp = S.plants.slice(), se = S.entries.slice(), sr = S.rooms.slice();
     S.plants = S.plants.filter(function (p) { return plantIds.indexOf(p.id) < 0; });
     S.entries = S.entries.filter(function (e) { return entryIds.indexOf(e.id) < 0; });
-    try { lsWrite(); } catch (e) { S.plants = sp; S.entries = se; throw e; }
+    S.rooms = S.rooms.filter(function (r) { return roomIds.indexOf(r.id) < 0; });
+    try { lsWrite(); } catch (e) { S.plants = sp; S.entries = se; S.rooms = sr; throw e; }
   }
 }
 function isQuota(e) { return !!e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014 || /quota|full/i.test(e.message || '')); }
@@ -625,6 +670,143 @@ function entriesOf(pid) { return S.entries.filter(function (e) { return e.plantI
 function latest(es, key) { for (var i = 0; i < es.length; i++) { if (es[i][key] != null && es[i][key] !== '') return es[i]; } return null; }
 function thumbFor(p, es) { var e = es.filter(function (x) { return x.photo; })[0]; return (e && e.photo) || p.cover || null; }
 
+
+/* ---------- garden name + grow rooms ---------- */
+function gardenName() { var g = (LS.get(KEY_GARDEN) || '').trim(); return g || GARDEN_DEF; }
+function sortedRooms() { return S.rooms.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.created || 0) - (b.created || 0); }); }
+function getRoom(id) { return S.rooms.filter(function (r) { return r.id === id; })[0]; }
+function roomOf(p) { return getRoom(p && p.room) || sortedRooms()[0]; }
+function plantsIn(id) { return S.plants.filter(function (p) { var r = roomOf(p); return r && r.id === id; }); }
+function selRoom() { var v = LS.get(KEY_ROOM); return v && v !== 'all' && getRoom(v) ? v : 'all'; }
+function defaultRoomId() { var v = selRoom(); return v !== 'all' ? v : (sortedRooms()[0] || {}).id; }
+function clonePlant(p) { var q = {}; for (var k in p) q[k] = p[k]; return q; }
+function roomOptions(sel) { return sortedRooms().map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === sel ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join(''); }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+async function ensureRooms() {
+  var made = null, rooms = S.rooms.slice();
+  if (!rooms.length) { made = { id: rid('r'), name: ROOM_DEF, order: 0, created: Date.now(), auto: true }; rooms = [made]; }
+  rooms.sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.created || 0) - (b.created || 0); });
+  var first = rooms[0], ids = {}; rooms.forEach(function (r) { ids[r.id] = 1; });
+  var fix = S.plants.filter(function (p) { return !ids[p.room]; }).map(function (p) { var q = clonePlant(p); q.room = first.id; return q; });
+  if (!made && !fix.length) return;
+  try { await putMany(fix, [], made ? [made] : []); }
+  catch (e) { if (made && !S.rooms.length) S.rooms.push(made); fix.forEach(function (q) { var p = getPlant(q.id); if (p) p.room = q.room; }); }
+}
+function selectRoom(id) {
+  LS.set(KEY_ROOM, id);
+  var nav = $('.rooms'), sx = nav ? nav.scrollLeft : 0;
+  viewHome();
+  nav = $('.rooms'); if (nav) { nav.scrollLeft = sx; var on = $('.rchip.on', nav); if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
+}
+function redraw() {
+  var nav = $('.rooms'), sx = nav ? nav.scrollLeft : 0, y = window.scrollY;
+  renderBase(curBase || 'home', false);
+  nav = $('.rooms'); if (nav) nav.scrollLeft = sx;
+  window.scrollTo(0, y);
+  if (sheetEl.classList.contains('open')) document.body.classList.add('noscroll');
+}
+function gardenSheet() {
+  openSheet('<h3>Rename your garden</h3><p>Pick any name you like. Leave it empty to go back to “' + esc(GARDEN_DEF) + '”.</p>' +
+    '<label class="f">Name<input id="gname" maxlength="32" autocomplete="off" value="' + esc(gardenName()) + '"></label>' +
+    '<div class="row"><button class="btn" data-s="no">Cancel</button><button class="btn pri" data-s="ok">Save</button></div>',
+    function (v) {
+      if (v !== 'ok') return;
+      var n = ($('#gname').value || '').trim().slice(0, 32);
+      closeSheet(); if (!n || n === GARDEN_DEF) LS.del(KEY_GARDEN); else LS.set(KEY_GARDEN, n);
+      redraw(); toast('Name saved.');
+    });
+  var gi = $('#gname'); gi.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('[data-s=ok]', sheetIn).click(); } });
+  try { gi.focus(); gi.select(); } catch (_) {}
+}
+function roomSheet() {
+  var rs = sortedRooms(), h = '<h3>Grow rooms</h3><p>Group your plants by tent, room or spot. Use the arrows to reorder.</p><div class="rlist">';
+  rs.forEach(function (r, i) {
+    h += '<div class="rrow"><div class="rname"><b>' + esc(r.name) + '</b><small>' + plural(plantsIn(r.id).length, 'plant', 'plants') + '</small></div>' +
+      '<button class="ibtn" data-s="ru:' + esc(r.id) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">\u2191</button>' +
+      '<button class="ibtn" data-s="rd:' + esc(r.id) + '"' + (i === rs.length - 1 ? ' disabled' : '') + ' aria-label="Move down">\u2193</button>' +
+      '<button class="ibtn" data-s="rn:' + esc(r.id) + '" aria-label="Rename">' + ico('edit') + '</button>' +
+      '<button class="ibtn dng" data-s="rx:' + esc(r.id) + '"' + (rs.length < 2 ? ' disabled' : '') + ' aria-label="Delete">' + ico('trash') + '</button></div>';
+  });
+  h += '</div><div class="stack"><button class="btn" data-s="radd">' + ico('plus') + ' Add room</button><button class="btn" data-s="no">Close</button></div>';
+  openSheet(h, async function (v) {
+    var m = /^(ru|rd|rn|rx):([\w-]+)$/.exec(v);
+    if (v === 'radd') { roomNameSheet(null, true); return; }
+    if (!m) return;
+    var r = getRoom(m[2]); if (!r) return;
+    if (m[1] === 'rn') roomNameSheet(r, true);
+    else if (m[1] === 'rx') roomDeleteSheet(r);
+    else {
+      var list = sortedRooms(), i = list.findIndex(function (x) { return x.id === r.id; }), j = i + (m[1] === 'ru' ? -1 : 1);
+      if (j < 0 || j >= list.length) return;
+      var t = list[i]; list[i] = list[j]; list[j] = t;
+      var ch = []; list.forEach(function (x, k) { if (x.order !== k) { var q = clonePlant(x); q.order = k; ch.push(q); } });
+      try { await putMany([], [], ch); } catch (e) { return storeFail(e); }
+      redraw(); roomSheet();
+    }
+  });
+}
+function roomNameSheet(r, back) {
+  openSheet('<h3>' + (r ? 'Rename room' : 'New room') + '</h3><label class="f">Room name<input id="rname" maxlength="32" autocomplete="off" placeholder="e.g. Tent 1" value="' + esc(r ? r.name : '') + '"></label>' +
+    '<div class="row"><button class="btn" data-s="no">Cancel</button><button class="btn pri" data-s="ok">Save</button></div>',
+    async function (v) {
+      if (v === 'no') { if (back) roomSheet(); return; }
+      if (v !== 'ok') return;
+      var name = ($('#rname').value || '').trim().slice(0, 32);
+      if (!name) { toast('Give the room a name.', true); return; }
+      closeSheet();
+      try {
+        if (r) { var q = clonePlant(r); q.name = name; delete q.auto; await putMany([], [], [q]); toast('Room renamed.'); }
+        else {
+          var mx = -1; S.rooms.forEach(function (x) { mx = Math.max(mx, x.order || 0); });
+          var nr = { id: rid('r'), name: name, order: mx + 1, created: Date.now() }; await putMany([], [], [nr]); toast('Room added.');
+          if (!back) LS.set(KEY_ROOM, nr.id);
+        }
+      } catch (e) { return storeFail(e); }
+      redraw(); if (back) roomSheet();
+    });
+  var ri = $('#rname'); ri.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('[data-s=ok]', sheetIn).click(); } });
+  try { ri.focus(); ri.select(); } catch (_) {}
+}
+function roomDeleteSheet(r) {
+  var all = sortedRooms(), others = all.filter(function (x) { return x.id !== r.id; }), n = plantsIn(r.id).length, pre = Math.min(all.findIndex(function (x) { return x.id === r.id; }), others.length - 1);
+  if (!others.length) { toast('Keep at least one room.', true); return; }
+  openSheet('<h3>Delete “' + esc(r.name) + '”?</h3><p>' + (n ? plural(n, 'plant lives', 'plants live') + ' in this room. Choose where to move them. No plants are deleted.' : 'This room has no plants.') + '</p>' +
+    (n ? '<label class="f">Move plants to<select id="mvSel">' + others.map(function (x, i) { return '<option value="' + esc(x.id) + '"' + (i === pre ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select></label>' : '') +
+    '<div class="row"><button class="btn" data-s="no">Cancel</button><button class="btn dng" data-s="ok">' + (n ? 'Move \u0026amp; delete' : 'Delete room') + '</button></div>',
+    async function (v) {
+      if (v === 'no') { roomSheet(); return; }
+      if (v !== 'ok') return;
+      var to = n ? $('#mvSel').value : null; if (n && !getRoom(to)) return;
+      closeSheet();
+      var moved = plantsIn(r.id).map(function (p) { var q = clonePlant(p); q.room = to; return q; });
+      try { if (moved.length) await putMany(moved, [], []); await deleteMany([], [], [r.id]); } catch (e) { return storeFail(e); }
+      if (LS.get(KEY_ROOM) === r.id) LS.set(KEY_ROOM, 'all');
+      toast(n ? 'Room deleted. ' + plural(n, 'plant', 'plants') + ' moved to ' + getRoom(to).name + '.' : 'Room deleted.');
+      redraw(); roomSheet();
+    });
+}
+function roomPickSheet(p) {
+  var cur = roomOf(p), h = '<h3>Move to…</h3><div class="rpick">';
+  sortedRooms().forEach(function (r) { h += '<button class="btn' + (cur && r.id === cur.id ? ' cur' : '') + '" data-s="mv:' + esc(r.id) + '">' + esc(r.name) + (cur && r.id === cur.id ? ' \u2713' : '') + '</button>'; });
+  h += '<button class="btn" data-s="no">Cancel</button></div>';
+  openSheet(h, async function (v) {
+    var m = /^mv:([\w-]+)$/.exec(v); if (!m || !getRoom(m[1])) return;
+    closeSheet(); if (cur && m[1] === cur.id) return;
+    var q = clonePlant(p); q.room = m[1];
+    try { await putMany([q], [], []); } catch (e) { return storeFail(e); }
+    toast('Moved to ' + getRoom(m[1]).name + '.'); refresh();
+  });
+}
+var lp = { t: 0, fired: false, x: 0, y: 0 };
+document.addEventListener('pointerdown', function (ev) {
+  var c = ev.target.closest && ev.target.closest('.rchip[data-id]'); if (!c) return;
+  lp.fired = false; lp.x = ev.clientX; lp.y = ev.clientY; clearTimeout(lp.t);
+  lp.t = setTimeout(function () { lp.fired = true; try { if (navigator.vibrate) navigator.vibrate(12); } catch (_) {} roomSheet(); }, 520);
+});
+document.addEventListener('pointermove', function (ev) { if (lp.t && (Math.abs(ev.clientX - lp.x) > 8 || Math.abs(ev.clientY - lp.y) > 8)) { clearTimeout(lp.t); lp.t = 0; } });
+['pointerup', 'pointercancel'].forEach(function (n) { document.addEventListener(n, function () { clearTimeout(lp.t); lp.t = 0; }); });
+document.addEventListener('contextmenu', function (ev) { if (ev.target.closest && ev.target.closest('.rchip')) ev.preventDefault(); });
+
 /* ---------- toast, sheet ---------- */
 var toastT;
 function toast(msg, err) { toastEl.textContent = msg; toastEl.className = 'on' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.className = ''; }, err ? 5200 : 3200); }
@@ -714,13 +896,31 @@ function cardHTML(p, i, n) {
 }
 function viewHome() {
   document.body.removeAttribute('data-stage');
-  var ps = S.plants.slice().sort(function (a, b) { return (a.created || 0) - (b.created || 0); }), n = ps.length;
+  var sel = selRoom(), rooms = sortedRooms(), all = S.plants.slice().sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
+  var ps = sel === 'all' ? all : all.filter(function (p) { var r = roomOf(p); return r && r.id === sel; }), n = ps.length;
+  var ids = {}; ps.forEach(function (p) { ids[p.id] = 1; });
+  var ne = S.entries.filter(function (e) { return ids[e.plantId]; }).length, cr = sel === 'all' ? null : getRoom(sel);
   var maxDay = 0; ps.forEach(function (p) { if (p.stage !== 'harvest') maxDay = Math.max(maxDay, plantDay(p)); });
   if (!maxDay) ps.forEach(function (p) { maxDay = Math.max(maxDay, plantDay(p)); });
   var sumDay = !n ? '' : (maxDay > 0 ? ' · Day ' + maxDay : ' · Germinating');
   var h = '<div class="topbar"><span class="eyebrow hatch">Grow Log</span><button class="iconbtn" data-act="tools" aria-label="Backup and storage">' + ico('leaf') + '</button></div>';
-  h += '<h1 class="title">The Garden</h1><p class="summary">' + n + ' plant' + (n === 1 ? '' : 's') + ' · ' + S.entries.length + ' entr' + (S.entries.length === 1 ? 'y' : 'ies') + sumDay + '</p>';
-  if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
+  h += '<h1 class="title"><button class="ttl" data-act="rename-garden" aria-label="Rename the garden"><span>' + esc(gardenName()) + '</span>' + ico('edit') + '</button></h1>';
+  h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'plant', 'plants') + ' · ' + plural(ne, 'entry', 'entries') + sumDay + '</p>';
+  h += '<nav class="rooms" aria-label="Grow rooms"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>All</span><i>' + all.length + '</i></button>';
+  rooms.forEach(function (r) {
+    h += '<button class="rchip' + (sel === r.id ? ' on' : '') + '" data-act="room" data-id="' + esc(r.id) + '"><span>' + esc(r.name) + '</span><i>' + plantsIn(r.id).length + '</i></button>';
+    if (sel === r.id) h += '<button class="rchip more" data-act="roommanage" aria-label="Manage rooms">' + ico('dots') + '</button>';
+  });
+  if (sel === 'all') h += '<button class="rchip more" data-act="roommanage" aria-label="Manage rooms">' + ico('dots') + '</button>';
+  h += '<button class="rchip add" data-act="roomadd">+ Room</button></nav>';
+  if (!all.length) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
+  else if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Nothing in “' + esc(cr.name) + '” yet</h2><p>Add a plant here, or move one in from its plant page.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
+  else if (sel === 'all' && rooms.length > 1) {
+    rooms.forEach(function (r) {
+      var g = ps.filter(function (p) { var pr = roomOf(p); return pr && pr.id === r.id; }); if (!g.length) return;
+      h += '<h2 class="rhead"><span>' + esc(r.name) + '</span><i>' + g.length + '</i></h2><div class="bento">' + g.map(function (p, i) { return cardHTML(p, i, g.length); }).join('') + '</div>';
+    });
+  }
   else h += '<div class="bento">' + ps.map(function (p, i) { return cardHTML(p, i, n); }).join('') + '</div>';
   h += '<p class="storline" id="storline">\u00a0</p>';
   h += '<nav class="dock pill" aria-label="Main"><a class="jr" href="#/">' + ico('book') + '<span><small>Journal</small><b>All plants</b></span></a><a class="newp" href="#/new">' + ico('plus') + ' New plant</a></nav>';
@@ -747,7 +947,7 @@ function viewPlant(id, tab) {
   var h = '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="Back to all plants">' + ico('back') + '</a>' +
     '<button class="iconbtn round" data-act="menu" data-id="' + esc(p.id) + '" aria-label="Plant options">' + ico('dots') + '</button></div>';
   h += '<section class="hero">' + hero + '<div class="herotxt"><h1 class="pname">' + esc(p.name) + '</h1><p class="pmeta">' + (p.strain ? esc(p.strain) + ' · ' : '') + 'Started ' + shortDate(p.start) + '</p>' +
-    '<span class="badge line">' + esc(cur.short) + (wk ? ' · Week ' + wk : '') + '</span></div>' +
+    '<div class="herochips"><span class="badge line">' + esc(cur.short) + (wk ? ' · Week ' + wk : '') + '</span><button class="rchip inplant" data-act="plantroom" data-id="' + esc(p.id) + '" aria-label="Move to another room"><span>' + esc((roomOf(p) || { name: '' }).name) + '</span><span aria-hidden="true">\u25be</span></button></div></div>' +
     '<svg class="wave" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient><linearGradient id="wh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#c4f02e" stop-opacity=".0"/><stop offset=".55" style="stop-color:#c4f02e" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--vio)" stop-opacity=".85"/></linearGradient></defs>' +
     '<path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wv)"/><path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wh)"/></svg></section>';
   h += '<div class="stats">' +
@@ -821,6 +1021,7 @@ function viewPlantForm(p, editing) {
     '<label class="f">Name<input name="name" maxlength="40" autocomplete="off" required placeholder="e.g. Blue Dream #1" value="' + esc(v.name) + '"></label>' +
     '<label class="f">Strain<input name="strain" maxlength="60" autocomplete="off" placeholder="e.g. Sativa-dominant hybrid" value="' + esc(v.strain) + '"></label>' +
     (p ? '' : '<label class="f">How many seeds<input name="count" id="countIn" type="number" inputmode="numeric" min="1" max="12" value="1"><span style="display:block;font:500 12px/1.4 var(--mono);color:var(--dim);margin-top:6px">Starting several of the same seed? They are added together as Name #1, #2, … Each gets its own sprout date.</span></label>') +
+    '<label class="f">Room<select name="room" id="roomSel">' + roomOptions(p ? (roomOf(p) || {}).id : defaultRoomId()) + '</select></label>' +
     '<label class="f">Start date<input type="date" name="start" id="startIn" value="' + esc(v.start) + '"></label>' +
     '<label class="f">Sprouted on<input type="date" name="sprouted" id="sproutIn" value="' + esc(sproutVal) + '"><span class="hint">Day 1 starts when the seedling pops up. Leave this blank while it is still germinating.</span></label>' +
     '<fieldset class="f"><legend class="sr">Stage</legend>Stage<div class="rad">' + STAGES.map(function (s) { return '<label data-stage="' + s.k + '"><input type="radio" name="stage" value="' + s.k + '"' + (v.stage === s.k ? ' checked' : '') + '><span>' + s.name + '</span></label>'; }).join('') + '</div></fieldset>' +
@@ -858,14 +1059,14 @@ function viewPlantForm(p, editing) {
     if (sprouted && !okDate(sprouted)) sprouted = '';
     var np;
     if (p) {
-      np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created }));
+      np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created, room: p.room }));
       np.cover = p.cover;
       var only = Object.keys(np.stageDates);
       if (start !== p.start && only.length === 1 && np.stageDates[only[0]] === p.start) np.stageDates[only[0]] = start;
       np.start = start;
       if (stage !== p.stage) applyStage(np, stage, todayStr());
     } else {
-      np = { id: rid('p'), name: '', strain: '', start: start, stage: stage, stageDates: {}, cover: null, created: Date.now() };
+      np = { id: rid('p'), name: '', strain: '', start: start, stage: stage, stageDates: {}, cover: null, created: Date.now(), room: defaultRoomId() };
       np.stageDates[stage] = start;
     }
     if (sprouted) {
@@ -876,6 +1077,7 @@ function viewPlantForm(p, editing) {
       delete np.stageDates.seedling;
     }
     np.name = name; np.strain = (fd.get('strain') || '').trim();
+    var rsel = fd.get('room'); np.room = getRoom(rsel) ? rsel : (p ? np.room : defaultRoomId());
     if (pend.cover !== undefined) np.cover = pend.cover;
     var cnt = !p ? Math.max(1, Math.min(12, parseInt(fd.get('count'), 10) || 1)) : 1, batch = null;
     if (cnt > 1) {
@@ -885,6 +1087,7 @@ function viewPlantForm(p, editing) {
     $('#psave').disabled = true;
     try { await putMany(batch || [np], []); } catch (e) { $('#psave').disabled = false; return storeFail(e); }
     askPersist();
+    if (!p && selRoom() !== 'all' && selRoom() !== np.room) LS.set(KEY_ROOM, np.room);
     if (batch) { toast('Added ' + cnt + ' plants.'); curKey = ''; goReplace('#/'); return; }
     toast(p ? 'Saved.' : 'Plant added.');
     goReplace('#/plant/' + np.id);
@@ -926,7 +1129,7 @@ function copyPlan(p, n, numOrig) {
 }
 function copyPhoto(x) { if (!x) return null; if (typeof x === 'string') return x; try { return x.slice(0, x.size, x.type); } catch (e) { return x; } }
 function clonePlantBase(p) {
-  var q = JSON.parse(JSON.stringify({ id: '', name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: 0 }));
+  var q = JSON.parse(JSON.stringify({ id: '', name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: 0, room: p.room }));
   q.cover = null; return q;
 }
 function copySheet(p) {
@@ -1148,7 +1351,7 @@ function stageSheet(p, k) {
     async function (v) {
       if (v !== 'ok') return;
       var date = $('#sdate').value; if (!okDate(date)) date = todayStr(); if (date < p.start) date = p.start;
-      var np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created })); np.cover = p.cover;
+      var np = JSON.parse(JSON.stringify({ id: p.id, name: p.name, strain: p.strain, start: p.start, stage: p.stage, stageDates: p.stageDates || {}, created: p.created, room: p.room })); np.cover = p.cover;
       if (isCur) np.stageDates[k] = date; else applyStage(np, k, date);
       try { await putMany([np], []); closeSheet(); toast('Stage: ' + s.name); refresh(); } catch (e) { storeFail(e); }
     });
@@ -1158,8 +1361,9 @@ function menuSheet(p) {
     function (v) { if (v === 'del') { closeSheet(); deletePlant(p); } else if (v === 'copy') { closeSheet(); copySheet(p); } });
 }
 async function toolsSheet() {
-  openSheet('<h3>Backup \u0026amp; storage</h3><p class="kv" id="kv">Checking storage…</p><div class="fxset"><h4 style="font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)">Effects</h4><div class="seg" id="fxseg"><button data-s="fx:full">Full</button><button data-s="fx:light">Light</button><button data-s="fx:off">Off</button></div><p class="fxnote" id="fxnote"></p></div><div class="stack"><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
+  openSheet('<h3>Backup \u0026amp; storage</h3><p class="kv" id="kv">Checking storage…</p><div class="fxset"><h4 style="font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)">Effects</h4><div class="seg" id="fxseg"><button data-s="fx:full">Full</button><button data-s="fx:light">Light</button><button data-s="fx:off">Off</button></div><p class="fxnote" id="fxnote"></p></div><div class="stack"><button class="btn" data-s="rooms">Manage rooms…</button><button class="btn" data-s="export">' + ico('down') + ' Export backup (JSON)</button><button class="btn" data-s="import">Import backup…</button><input class="sr" type="file" id="impIn" accept="application/json,.json"><button class="btn" data-s="persist">Ask browser to keep my data</button><button class="btn" data-s="no">Close</button></div>', async function (v) {
     if (/^fx:/.test(v)) { if (window.GDFX) { GDFX.set(v.slice(3)); fxInfo(); } }
+    else if (v === 'rooms') { closeSheet(); roomSheet(); }
     else if (v === 'export') { try { await exportAll(); } catch (e) { toast('Export failed: ' + (e.message || e), true); } }
     else if (v === 'import') { $('#impIn').click(); }
     else if (v === 'persist') { var ok = await askPersist(); toast(ok ? 'Your browser will try to keep this data.' : 'The browser did not grant persistent storage. Export backups to be safe.'); toolsInfo(); }
@@ -1180,22 +1384,29 @@ async function exportAll() {
   var plants = [], entries = [], i;
   for (i = 0; i < S.plants.length; i++) { var p = S.plants[i], q = {}; for (var k in p) q[k] = p[k]; q.cover = p.cover ? (typeof p.cover === 'string' ? p.cover : await blobToDataURL(p.cover)) : null; plants.push(q); }
   for (i = 0; i < S.entries.length; i++) { var e = S.entries[i], r = {}; for (var k2 in e) r[k2] = e[k2]; r.photo = e.photo ? (typeof e.photo === 'string' ? e.photo : await blobToDataURL(e.photo)) : null; entries.push(r); }
-  var json = JSON.stringify({ app: 'grow-diary', version: 2, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), plants: plants, entries: entries });
+  var json = JSON.stringify({ app: 'grow-diary', version: 3, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), garden: gardenName(), rooms: sortedRooms(), plants: plants, entries: entries });
   var b = new Blob([json], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
   a.href = u; a.download = 'grow-diary-backup-' + todayStr() + '.json'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(u); }, 20000); toast('Backup exported (' + mb(json.length) + ').');
 }
 async function importAll(file) {
   var j; try { j = JSON.parse(await file.text()); } catch (e) { throw new Error('That file is not valid JSON.'); }
-  if (Array.isArray(j)) { var n1 = await importV1(j); if (!n1) throw new Error('No entries found in that file.'); return { plants: 1, entries: n1 }; }
+  if (Array.isArray(j)) { var n1 = await importV1(j); if (!n1) throw new Error('No entries found in that file.'); await ensureRooms(); return { plants: 1, entries: n1 }; }
   if (!j || !Array.isArray(j.plants) || !Array.isArray(j.entries)) throw new Error('That does not look like a Grow Diary backup.');
-  var ps = [], es = [];
+  var ps = [], es = [], rs = [];
+  if (Array.isArray(j.rooms)) j.rooms.forEach(function (r, i) {
+    if (!r || !r.id || !r.name) return;
+    rs.push({ id: cleanId(r.id), name: String(r.name).slice(0, 32), order: isFinite(+r.order) ? +r.order : i, created: +r.created || Date.now() + i });
+  });
+  var rsFirst = rs.slice().sort(function (a, b) { return a.order - b.order || a.created - b.created; })[0];
+  var fallbackRoom = rsFirst ? rsFirst.id : (sortedRooms()[0] || {}).id, roomKnown = {};
+  rs.concat(S.rooms).forEach(function (r) { roomKnown[r.id] = 1; });
   j.plants.forEach(function (p) {
     if (!p || !p.id || !p.name) return; var st = SI[p.stage] != null ? p.stage : 'veg', start = okDate(p.start) ? p.start : todayStr(), sd = {};
     if (p.stageDates && typeof p.stageDates === 'object') STAGES.forEach(function (s) { if (okDate(p.stageDates[s.k])) sd[s.k] = p.stageDates[s.k]; });
     if (!sd[st]) sd[st] = start;
     var cv = null; if (isImgData(p.cover)) cv = MODE === 'ls' ? p.cover : dataURLToBlob(p.cover);
-    ps.push({ id: cleanId(p.id), name: String(p.name).slice(0, 40), strain: String(p.strain || '').slice(0, 60), start: start, stage: st, stageDates: sd, cover: cv, created: +p.created || Date.now() });
+    ps.push({ id: cleanId(p.id), name: String(p.name).slice(0, 40), strain: String(p.strain || '').slice(0, 60), start: start, stage: st, stageDates: sd, cover: cv, created: +p.created || Date.now(), room: roomKnown[cleanId(p.room)] ? cleanId(p.room) : fallbackRoom });
   });
   var ids = {}; ps.forEach(function (p) { ids[p.id] = 1; });
   j.entries.forEach(function (e) {
@@ -1205,7 +1416,13 @@ async function importAll(file) {
     es.push({ id: cleanId(e.id), plantId: cleanId(e.plantId), date: e.date, note: String(e.note || '').slice(0, 5000), photo: ph, height: isFinite(hv) ? hv : null, ph: isFinite(pv) ? pv : null, feed: e.feed === 'fed' || e.feed === 'water' ? e.feed : '', feedNote: String(e.feedNote || '').slice(0, 60), created: +e.created || Date.now() });
   });
   if (!ps.length) throw new Error('No plants found in that file.');
-  await putMany(ps, es);
+  await putMany(ps, es, rs);
+  if (rs.length) {
+    var dead = S.rooms.filter(function (r) { return r.auto && !S.plants.some(function (p) { return p.room === r.id; }); }).map(function (r) { return r.id; });
+    if (dead.length && S.rooms.length - dead.length >= 1) { try { await deleteMany([], [], dead); } catch (_) {} }
+  }
+  await ensureRooms();
+  if (j.garden != null && ['The Garden', 'El Jardín'].indexOf(String(j.garden)) < 0 && LS.get(KEY_GARDEN) == null) LS.set(KEY_GARDEN, String(j.garden).slice(0, 32));
   if (j.label != null && LS.get(KEY_LABEL) == null) LS.set(KEY_LABEL, String(j.label).slice(0, 32));
   return { plants: ps.length, entries: es.length };
 }
@@ -1219,6 +1436,11 @@ document.addEventListener('click', function (ev) {
   if (act === 'back') { ev.preventDefault(); goBack(el.getAttribute('data-fb') || '#/'); }
   else if (act === 'tab') { ev.preventDefault(); goReplace(el.getAttribute('href')); }
   else if (act === 'tools') toolsSheet();
+  else if (act === 'rename-garden') gardenSheet();
+  else if (act === 'room') { if (lp.fired) { lp.fired = false; return; } selectRoom(id); }
+  else if (act === 'roommanage') roomSheet();
+  else if (act === 'roomadd') roomNameSheet(null, false);
+  else if (act === 'plantroom') { var rp = getPlant(id); if (rp) roomPickSheet(rp); }
   else if (act === 'menu') { var p = getPlant(id); if (p) menuSheet(p); }
   else if (act === 'stage') { var m = /^#\/plant\/([^\/]+)/.exec(location.hash), pl = getPlant(m && m[1]); if (pl) stageSheet(pl, el.getAttribute('data-k')); }
   else if (act === 'copy') { var cpp = getPlant(id); if (cpp) copySheet(cpp); }
@@ -1239,6 +1461,7 @@ ov.addEventListener('click', function (ev) { var b = ev.target.closest('#pshare'
 async function boot() {
   try { await initStorage(); } catch (e) { MODE = 'ls'; }
   await migrateV1();
+  await ensureRooms();
   askPersist();
   route();
   if (MODE === 'ls') setTimeout(function () { toast('Using basic storage: photos are limited to about 5 MB. Export backups.'); }, 900);
