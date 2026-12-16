@@ -607,6 +607,33 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 @media (max-height:600px){.phe-top{height:48px}.phe-panel{padding-top:8px}.phe-tool{margin-top:6px;min-height:44px}.phe-info{margin-top:4px}}
 /* photo-editor:css:end */
 </style>
+<style id="nb26css">
+.nb-note{position:absolute;z-index:3;top:8px;right:8px;display:flex;flex-direction:column;gap:1px;padding:4px 6px 3px;background:#f7e58a;color:#3b2f08;font:700 10.5px/1.2 system-ui,-apple-system,sans-serif;transform:rotate(3deg);box-shadow:1px 2px 4px rgba(0,0,0,.38);border-radius:1px;pointer-events:none;white-space:nowrap}
+.nb-note .late{color:#d4620a}
+.card.notch .nb-note{right:6px;top:9px}
+.card.s .nb-note{font-size:10px;padding:3px 5px 2px}
+.nb-batchrow{display:flex;justify-content:flex-end;margin:-4px 0 10px}
+.nb-batch{cursor:pointer}
+.nb-quick,.nb-strains{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.nb-list{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:6px 0 10px}
+.nb-item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer}
+.nb-item:last-child{border-bottom:0}
+.nb-item input{width:20px;height:20px;accent-color:#c4f02e;flex:none}
+.nb-item span{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.nb-item small{opacity:.7;font-size:12px}
+.nb-item .nb-rm{opacity:.5}
+.nb-acts{display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:calc(-22px - env(safe-area-inset-bottom,0px));z-index:2;margin:10px -20px calc(-22px - env(safe-area-inset-bottom,0px));padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.12);background:rgba(9,13,11,.97)}
+.nb-tlrow{margin:10px 0 0}
+.nb-tlbtn{min-height:38px}
+.nb-tlp{position:fixed;inset:0;z-index:9999;background:#05070a;display:flex;flex-direction:column;color:#fff}
+.nb-tlstage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;cursor:pointer}
+.nb-tlimg{max-width:100%;max-height:100%;object-fit:contain}
+.nb-tlover{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 16px);background:rgba(0,0,0,.55);padding:6px 10px;border-radius:8px;font:700 15px/1.2 system-ui,sans-serif;pointer-events:none}
+.nb-tlx{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:20px;z-index:2}
+.nb-tlctl{display:flex;gap:12px;align-items:center;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.nb-tlrange{flex:1;accent-color:#c4f02e;height:28px;background:transparent}.nb-tlrange::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.35)}.nb-tlrange::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.35)}
+.nb-tlspd{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 13px system-ui}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1276,7 +1303,7 @@ function cardHTML(p, i, n) {
   var cls = 'card ' + size + (size.charAt(0) === 't' || size === 's' ? ' notch' : '');
   var img = th ? '<img class="thumb" src="' + esc(urlOf(th)) + '" alt="" decoding="async">' : '<div class="thumb ph">' + ico('leaf') + '</div>';
   var s = STAGES[SI[p.stage]] || STAGES[2];
-  return '<a class="' + cls + '" data-stage="' + p.stage + '" style="--i:' + i + '" href="#/plant/' + esc(p.id) + '">' + img +
+  return '<a class="' + cls + '" data-stage="' + p.stage + '" style="--i:' + i + '" href="#/plant/' + esc(p.id) + '">' + img + nb26Note(p) +
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
     '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div>' + cardExtras(p) + '</div></a>';
 }
@@ -1300,6 +1327,8 @@ function viewHome() {
   if (sel === 'all') h += '<button class="rchip more" data-act="roommanage" aria-label="Manage rooms">' + ico('dots') + '</button>';
   h += '<button class="rchip add" data-act="roomadd">+ Room</button></nav>';
   h += homeExtras();
+  nb26Room = sel;
+  h += nb26BatchBtn();
   if (!all.length) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
   else if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Nothing in “' + esc(cr.name) + '” yet</h2><p>Add a plant here, or move one in from its plant page.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
   else if (sel === 'all' && rooms.length > 1) {
@@ -1338,6 +1367,7 @@ function viewPlant(id, tab) {
     '<div class="herochips"><span class="badge line">' + esc(cur.short) + (wk ? ' · Week ' + wk : '') + '</span><button class="rchip inplant" data-act="plantroom" data-id="' + esc(p.id) + '" aria-label="Move to another room"><span>' + esc((roomOf(p) || { name: '' }).name) + '</span><span aria-hidden="true">\u25be</span></button></div></div>' +
     '<svg class="wave" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--ac)" stop-opacity="0"/></linearGradient><linearGradient id="wh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:#c4f02e" stop-opacity=".0"/><stop offset=".55" style="stop-color:#c4f02e" stop-opacity=".55"/><stop offset="1" style="stop-color:var(--vio)" stop-opacity=".85"/></linearGradient></defs>' +
     '<path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wv)"/><path d="M0 30C40 6 80 8 120 28S200 56 250 30 340 4 400 24V64H0z" fill="url(#wh)"/></svg></section>';
+  h += nb26TlBtn(p);
   h += archBanner(p);
   h += '<div class="stats">' +
     statTile(day > 0 ? day : '—', '', 'Grow day') + statTile(wk > 0 ? wk : '—', '', 'Week') + statTile(Math.max(0, daysBetween(stageSince(p), today)), 'd', 'In ' + cur.short) +
@@ -4191,6 +4221,123 @@ async function boot() {
   if (MODE === 'ls') setTimeout(function () { toast('Using basic storage: photos are limited to about 5 MB. Export backups.'); }, 900);
 }
 app.innerHTML = '<p class="summary" style="padding-top:40vh;text-align:center">Loading…</p>';
+
+/* ---------- nb26: sticky notes, batch logging, timelapse ---------- */
+var NB26 = {"day": "Day", "today": "today", "batch": "Log a group", "title": "Log a group", "room": "All in this room", "strain": "Same strain", "date": "Date", "feed": "Water & nutrients", "none": "None", "fed": "Fed", "water": "Water only", "feedNote": "Amount or notes", "ph": "pH", "note": "Note", "save": "Save to plants", "cancel": "Cancel", "saved": "Logged on %d plants", "saved1": "Logged on 1 plant", "pick": "Pick at least one plant.", "empty": "Add water, pH or a note.", "phbad": "pH must be between 0 and 14.", "tl": "Timelapse", "slow": "Slow", "normal": "Normal", "fast": "Fast", "close": "Close", "nostr": "No strain", "pause": "Pause or play"};
+function nb26Active(p) { return p && !p.archived && p.stage !== 'harvest'; }
+function nb26Note(p) {
+  if (!nb26Active(p)) return '';
+  var es = entriesOf(p.id), ph = null, wt = null, i;
+  for (i = 0; i < es.length; i++) { if (!ph && es[i].photo) ph = es[i]; if (!wt && (es[i].feed === 'fed' || es[i].feed === 'water')) wt = es[i]; if (ph && wt) break; }
+  if (!ph && !wt) return '';
+  var h = '<div class="nb-note" aria-hidden="true">';
+  if (ph) { var d = plantDay(p, ph.date); h += '<span>📷 ' + NB26.day + ' ' + Math.max(0, d) + '</span>'; }
+  if (wt) { var n = Math.max(0, daysBetween(wt.date, todayStr())); h += '<span class="' + (n >= 4 ? 'late' : '') + '">💧 ' + (n === 0 ? NB26.today : n + 'd') + '</span>'; }
+  else if (ph) h += '<span>💧 —</span>';
+  return h + '</div>';
+}
+function nb26BatchBtn() {
+  var n = S.plants.filter(nb26Active).length;
+  return n >= 2 ? '<div class="nb-batchrow"><button type="button" class="rchip nb-batch" data-act="nb26batch">✎ ' + esc(NB26.batch) + '</button></div>' : '';
+}
+var nb26Sel = {}, nb26Room = 'all';
+function nb26Sheet() {
+  var ps = S.plants.filter(nb26Active).sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
+  nb26Sel = {};
+  var strains = [], seen = {};
+  ps.forEach(function (p) { var k = (p.strain || '').trim(); if (k && !seen[k]) { seen[k] = 1; strains.push(k); } });
+  var h = '<h3>' + esc(NB26.title) + '</h3><div class="nb-quick"><button type="button" class="rchip" data-nb="room">' + esc(NB26.room) + '</button><button type="button" class="rchip" data-nb="strain">' + esc(NB26.strain) + '</button></div>';
+  h += '<div class="nb-strains" id="nbStrains" hidden>' + strains.map(function (k) { return '<button type="button" class="rchip" data-nb="st" data-k="' + esc(k) + '">' + esc(k) + '</button>'; }).join('') + '</div>';
+  h += '<div class="nb-list">' + ps.map(function (p) {
+    var r = roomOf(p);
+    return '<label class="nb-item"><input type="checkbox" data-nbp="' + esc(p.id) + '"><span><b>' + esc(p.name) + '</b>' + (p.strain ? '<small>' + esc(p.strain) + '</small>' : '') + (r ? '<small class="nb-rm">' + esc(r.name) + '</small>' : '') + '</span></label>';
+  }).join('') + '</div>';
+  h += '<div class="nb-form"><label class="f">' + esc(NB26.date) + '<input type="date" id="nbDate" value="' + todayStr() + '"></label>' +
+    '<fieldset class="f"><legend class="sr">' + esc(NB26.feed) + '</legend>' + esc(NB26.feed) + '<div class="rad"><label><input type="radio" name="nbfeed" value="" checked><span>' + esc(NB26.none) + '</span></label><label><input type="radio" name="nbfeed" value="fed"><span>' + esc(NB26.fed) + '</span></label><label><input type="radio" name="nbfeed" value="water"><span>' + esc(NB26.water) + '</span></label></div></fieldset>' +
+    '<label class="f">' + esc(NB26.feedNote) + '<input id="nbFeedNote" maxlength="60" autocomplete="off"></label>' +
+    '<div class="grid2"><label class="f">' + esc(NB26.ph) + '<input id="nbPh" inputmode="decimal" autocomplete="off"></label></div>' +
+    '<label class="f">' + esc(NB26.note) + '<textarea id="nbNote" maxlength="5000"></textarea></label></div>' +
+    '<div class="nb-acts"><button type="button" class="btn" data-nb="cancel">' + esc(NB26.cancel) + '</button><button type="button" class="btn pri" data-nb="save">' + esc(NB26.save) + '</button></div>';
+  openSheet(h);
+  sheetIn.onclick = function (ev) {
+    var b = ev.target.closest('[data-nb]'); if (!b) return;
+    var a = b.getAttribute('data-nb'), boxes = sheetIn.querySelectorAll('[data-nbp]');
+    if (a === 'cancel') { closeSheet(); return; }
+    if (a === 'room') {
+      boxes.forEach(function (c) { var p = getPlant(c.getAttribute('data-nbp')), r = p && roomOf(p); c.checked = nb26Room === 'all' || !!(r && r.id === nb26Room); });
+    } else if (a === 'strain') {
+      var s = $('#nbStrains'); s.hidden = !s.hidden;
+    } else if (a === 'st') {
+      var k = b.getAttribute('data-k');
+      boxes.forEach(function (c) { var p = getPlant(c.getAttribute('data-nbp')); c.checked = !!p && (p.strain || '').trim() === k; });
+    } else if (a === 'save') nb26Save(b);
+  };
+}
+async function nb26Save(btn) {
+  var ids = []; sheetIn.querySelectorAll('[data-nbp]').forEach(function (c) { if (c.checked) ids.push(c.getAttribute('data-nbp')); });
+  if (!ids.length) { toast(NB26.pick, true); return; }
+  var date = $('#nbDate').value, feedEl = sheetIn.querySelector('input[name=nbfeed]:checked'), feed = feedEl ? feedEl.value : '';
+  var feedNote = ($('#nbFeedNote').value || '').trim(), note = ($('#nbNote').value || '').trim().slice(0, 5000), phs = String($('#nbPh').value || '').trim();
+  var pv = parseFloat(phs.replace(',', '.')), ph = isFinite(pv) && pv >= 0 && pv <= 14 ? Math.round(pv * 10) / 10 : null;
+  if (phs && ph == null) { toast(NB26.phbad, true); return; }
+  if (!note && ph == null && !feed && !feedNote) { toast(NB26.empty, true); return; }
+  var now = Date.now(), list = ids.map(function (pid, j) { return { id: rid('e') + j, plantId: pid, date: okDate(date) ? date : todayStr(), note: note, photo: null, height: null, ph: ph, feed: feed, feedNote: feedNote, created: now + j }; });
+  btn.disabled = true;
+  try { await putMany([], list); } catch (err) { btn.disabled = false; return storeFail(err); }
+  closeSheet(); askPersist(); toast(list.length === 1 ? NB26.saved1 : NB26.saved.replace('%d', list.length));
+  curKey = ''; route();
+}
+/* timelapse */
+function nb26TlBtn(p) {
+  if (p.archived) return '';
+  var n = entriesOf(p.id).filter(function (e) { return e.photo; }).length;
+  return n >= 2 ? '<div class="nb-tlrow"><button type="button" class="btn nb-tlbtn" data-act="nb26tl" data-id="' + esc(p.id) + '">▶ ' + esc(NB26.tl) + '</button></div>' : '';
+}
+var nb26TL = null;
+function nb26TlOpen(pid) {
+  var p = getPlant(pid); if (!p) return;
+  var list = entriesOf(pid).filter(function (e) { return e.photo; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created || 0) - (b.created || 0); });
+  if (list.length < 2) return;
+  nb26TlClose();
+  var el = document.createElement('div'); el.className = 'nb-tlp'; el.setAttribute('role', 'dialog');
+  el.innerHTML = '<button type="button" class="nb-tlx" aria-label="' + esc(NB26.close) + '">✕</button><div class="nb-tlstage"><img alt="" class="nb-tlimg"></div><div class="nb-tlover"></div>' +
+    '<div class="nb-tlctl"><input type="range" min="0" max="' + (list.length - 1) + '" value="0" class="nb-tlrange" aria-label="' + esc(NB26.tl) + '"><button type="button" class="nb-tlspd"></button></div>';
+  document.body.appendChild(el); document.body.classList.add('noscroll');
+  var speeds = [[NB26.slow, 1200], [NB26.normal, 700], [NB26.fast, 350]];
+  nb26TL = { el: el, p: p, list: list, i: 0, paused: false, sp: 1, timer: 0, speeds: speeds, pre: list.map(function (e) { var im = new Image(); im.src = urlOf(e.photo); return im; }) };
+  el.querySelector('.nb-tlx').onclick = function (e) { e.stopPropagation(); nb26TlClose(); };
+  el.querySelector('.nb-tlstage').onclick = function () { if (!nb26TL) return; nb26TL.paused = !nb26TL.paused; nb26TlArm(); };
+  var rg = el.querySelector('.nb-tlrange');
+  rg.oninput = function () { if (!nb26TL) return; nb26TL.i = +rg.value; nb26TlShow(); nb26TlArm(); };
+  rg.onclick = function (e) { e.stopPropagation(); };
+  el.querySelector('.nb-tlspd').onclick = function (e) { e.stopPropagation(); if (!nb26TL) return; nb26TL.sp = (nb26TL.sp + 1) % 3; nb26TlShow(); nb26TlArm(); };
+  nb26TlShow(); nb26TlArm();
+}
+function nb26TlShow() {
+  var T = nb26TL; if (!T) return;
+  var e = T.list[T.i], st = STAGES[SI[stageAt(T.p, e.date)]] || STAGES[0];
+  T.el.querySelector('.nb-tlimg').src = urlOf(e.photo);
+  T.el.querySelector('.nb-tlover').textContent = NB26.day + ' ' + Math.max(0, plantDay(T.p, e.date)) + ' · ' + st.name + (T.paused ? '  ❚❚' : '');
+  T.el.querySelector('.nb-tlrange').value = T.i;
+  var s = T.speeds[T.sp]; T.el.querySelector('.nb-tlspd').textContent = s[0] + ' · ' + String(s[1] / 1000) + ' s';
+}
+function nb26TlArm() {
+  var T = nb26TL; if (!T) return;
+  clearTimeout(T.timer);
+  if (T.paused) return;
+  T.timer = setTimeout(function () { if (!nb26TL || nb26TL.paused) return; nb26TL.i = (nb26TL.i + 1) % nb26TL.list.length; nb26TlShow(); nb26TlArm(); }, T.speeds[T.sp][1]);
+}
+function nb26TlClose() {
+  if (!nb26TL) return;
+  clearTimeout(nb26TL.timer); nb26TL.pre = null; nb26TL.el.remove(); nb26TL = null;
+  if (!sheetEl.classList.contains('open') && !ov.classList.contains('open')) document.body.classList.remove('noscroll');
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-act="nb26batch"],[data-act="nb26tl"]'); if (!b) return;
+  ev.preventDefault();
+  if (b.getAttribute('data-act') === 'nb26batch') { nb26Room = selRoom(); nb26Sheet(); } else nb26TlOpen(b.getAttribute('data-id'));
+});
+
 boot();
 })();
 </script>
