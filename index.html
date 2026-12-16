@@ -633,6 +633,14 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .nb-tlctl{display:flex;gap:12px;align-items:center;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
 .nb-tlrange{flex:1;accent-color:#c4f02e;height:28px;background:transparent}.nb-tlrange::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.35)}.nb-tlrange::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.35)}
 .nb-tlspd{min-height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 13px system-ui}
+.nb-tlstage{position:relative;overflow:hidden}
+.nb-tlimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+.nb-tlimg.on{opacity:1}
+.nb-tlfx{-webkit-appearance:none;appearance:none;min-height:38px;max-width:110px;padding:0 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:700 13px system-ui}
+.nb-tlfx option{color:#000}
+.nb-tlctl,.nb-tlx{transition:opacity .35s ease}
+.nb-tlp.hide .nb-tlctl,.nb-tlp.hide .nb-tlx{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.nb-tlctl,.nb-tlx{transition:none}}
 </style>
 </head>
 <body>
@@ -4223,7 +4231,7 @@ async function boot() {
 app.innerHTML = '<p class="summary" style="padding-top:40vh;text-align:center">Loading…</p>';
 
 /* ---------- nb26: sticky notes, batch logging, timelapse ---------- */
-var NB26 = {"day": "Day", "today": "today", "batch": "Log a group", "title": "Log a group", "room": "All in this room", "strain": "Same strain", "date": "Date", "feed": "Water & nutrients", "none": "None", "fed": "Fed", "water": "Water only", "feedNote": "Amount or notes", "ph": "pH", "note": "Note", "save": "Save to plants", "cancel": "Cancel", "saved": "Logged on %d plants", "saved1": "Logged on 1 plant", "pick": "Pick at least one plant.", "empty": "Add water, pH or a note.", "phbad": "pH must be between 0 and 14.", "tl": "Timelapse", "slow": "Slow", "normal": "Normal", "fast": "Fast", "close": "Close", "nostr": "No strain", "pause": "Pause or play"};
+var NB26 = {"fx": "Transition", "fx_fade": "Fade", "fx_zoom": "Zoom", "fx_slide": "Slide", "fx_none": "None", "day": "Day", "today": "today", "batch": "Log a group", "title": "Log a group", "room": "All in this room", "strain": "Same strain", "date": "Date", "feed": "Water & nutrients", "none": "None", "fed": "Fed", "water": "Water only", "feedNote": "Amount or notes", "ph": "pH", "note": "Note", "save": "Save to plants", "cancel": "Cancel", "saved": "Logged on %d plants", "saved1": "Logged on 1 plant", "pick": "Pick at least one plant.", "empty": "Add water, pH or a note.", "phbad": "pH must be between 0 and 14.", "tl": "Timelapse", "slow": "Slow", "normal": "Normal", "fast": "Fast", "close": "Close", "nostr": "No strain", "pause": "Pause or play"};
 function nb26Active(p) { return p && !p.archived && p.stage !== 'harvest'; }
 function nb26Note(p) {
   if (!nb26Active(p)) return '';
@@ -4294,42 +4302,101 @@ function nb26TlBtn(p) {
   return n >= 2 ? '<div class="nb-tlrow"><button type="button" class="btn nb-tlbtn" data-act="nb26tl" data-id="' + esc(p.id) + '">▶ ' + esc(NB26.tl) + '</button></div>' : '';
 }
 var nb26TL = null;
+/* timelapse transitions + auto-hide controls */
+var NB26FX = ['fade', 'zoom', 'slide', 'none'];
+function nb26FxGet() { var v = null; try { v = localStorage.getItem('growDiary.tlFx'); } catch (e) {} return NB26FX.indexOf(v) >= 0 ? v : 'fade'; }
+function nb26Reduced() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function nb26TlOpen(pid) {
   var p = getPlant(pid); if (!p) return;
   var list = entriesOf(pid).filter(function (e) { return e.photo; }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.created || 0) - (b.created || 0); });
   if (list.length < 2) return;
   nb26TlClose();
   var el = document.createElement('div'); el.className = 'nb-tlp'; el.setAttribute('role', 'dialog');
-  el.innerHTML = '<button type="button" class="nb-tlx" aria-label="' + esc(NB26.close) + '">✕</button><div class="nb-tlstage"><img alt="" class="nb-tlimg"></div><div class="nb-tlover"></div>' +
-    '<div class="nb-tlctl"><input type="range" min="0" max="' + (list.length - 1) + '" value="0" class="nb-tlrange" aria-label="' + esc(NB26.tl) + '"><button type="button" class="nb-tlspd"></button></div>';
+  el.innerHTML = '<button type="button" class="nb-tlx" aria-label="' + esc(NB26.close) + '">✕</button><div class="nb-tlstage"><img alt="" class="nb-tlimg a"><img alt="" class="nb-tlimg b"></div><div class="nb-tlover"></div>' +
+    '<div class="nb-tlctl"><input type="range" min="0" max="' + (list.length - 1) + '" value="0" class="nb-tlrange" aria-label="' + esc(NB26.tl) + '"><select class="nb-tlfx" aria-label="' + esc(NB26.fx) + '">' +
+    NB26FX.map(function (k) { return '<option value="' + k + '">' + esc(NB26['fx_' + k]) + '</option>'; }).join('') + '</select><button type="button" class="nb-tlspd"></button></div>';
   document.body.appendChild(el); document.body.classList.add('noscroll');
   var speeds = [[NB26.slow, 1200], [NB26.normal, 700], [NB26.fast, 350]];
-  nb26TL = { el: el, p: p, list: list, i: 0, paused: false, sp: 1, timer: 0, speeds: speeds, pre: list.map(function (e) { var im = new Image(); im.src = urlOf(e.photo); return im; }) };
+  var A = el.querySelector('.nb-tlimg.a'), B = el.querySelector('.nb-tlimg.b');
+  nb26TL = { el: el, p: p, list: list, i: 0, paused: false, sp: 1, timer: 0, hideT: 0, hideOn: false, fx: nb26FxGet(), cur: A, speeds: speeds, anims: [], pre: list.map(function (e) { var im = new Image(); im.src = urlOf(e.photo); return im; }) };
+  var fx = el.querySelector('.nb-tlfx'); fx.value = nb26TL.fx;
   el.querySelector('.nb-tlx').onclick = function (e) { e.stopPropagation(); nb26TlClose(); };
-  el.querySelector('.nb-tlstage').onclick = function () { if (!nb26TL) return; nb26TL.paused = !nb26TL.paused; nb26TlArm(); };
+  el.querySelector('.nb-tlstage').onclick = function () {
+    var T = nb26TL; if (!T) return;
+    var hidden = T.el.classList.contains('hide');
+    T.paused = !T.paused;
+    if (hidden) T.paused = true;
+    nb26TlLabel(); nb26TlArm();
+  };
   var rg = el.querySelector('.nb-tlrange');
-  rg.oninput = function () { if (!nb26TL) return; nb26TL.i = +rg.value; nb26TlShow(); nb26TlArm(); };
+  rg.oninput = function () { if (!nb26TL) return; nb26TL.i = +rg.value; nb26TlShow(true); nb26TlArm(); };
   rg.onclick = function (e) { e.stopPropagation(); };
-  el.querySelector('.nb-tlspd').onclick = function (e) { e.stopPropagation(); if (!nb26TL) return; nb26TL.sp = (nb26TL.sp + 1) % 3; nb26TlShow(); nb26TlArm(); };
-  nb26TlShow(); nb26TlArm();
+  rg.addEventListener('pointerdown', function () { nb26TlWake(); });
+  el.querySelector('.nb-tlspd').onclick = function (e) { e.stopPropagation(); if (!nb26TL) return; nb26TL.sp = (nb26TL.sp + 1) % 3; nb26TlShow(true); nb26TlArm(); };
+  fx.onclick = function (e) { e.stopPropagation(); };
+  fx.onchange = function () { var T = nb26TL; if (!T) return; T.fx = fx.value; try { localStorage.setItem('growDiary.tlFx', T.fx); } catch (e) {} nb26TlArm(); };
+  el.addEventListener('pointerdown', function () { if (nb26TL && !nb26TL.paused && !nb26TL.el.classList.contains('hide')) nb26TlHideArm(); }, true);
+  nb26TlShow(true); nb26TlArm();
 }
-function nb26TlShow() {
+function nb26TlCancel() { var T = nb26TL; if (!T) return; T.anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); T.anims = []; }
+function nb26TlShow(cut) {
   var T = nb26TL; if (!T) return;
   var e = T.list[T.i], st = STAGES[SI[stageAt(T.p, e.date)]] || STAGES[0];
-  T.el.querySelector('.nb-tlimg').src = urlOf(e.photo);
+  var from = T.cur, to = from.classList.contains('a') ? T.el.querySelector('.nb-tlimg.b') : T.el.querySelector('.nb-tlimg.a');
+  var src = urlOf(e.photo), mode = nb26Reduced() ? 'none' : T.fx;
+  var ms = T.speeds[T.sp][1], d = Math.min(500, Math.round(ms * 0.35));
+  var first = !from.classList.contains('on') && !to.classList.contains('on');
+  nb26TlCancel();
+  from.style.transform = ''; to.style.transform = '';
+  if (cut || first || mode === 'none') {
+    to.classList.remove('on'); to.style.zIndex = '';
+    from.src = src; from.classList.add('on'); from.style.zIndex = '';
+    to = from;
+  } else {
+    to.src = src; to.style.zIndex = '2'; from.style.zIndex = '1';
+    var ease = 'ease-in-out', f = from;
+    if (mode === 'slide') {
+      T.anims.push(to.animate([{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }], { duration: d, easing: ease, fill: 'both' }));
+      T.anims.push(from.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }], { duration: d, easing: ease, fill: 'both' }));
+    } else {
+      T.anims.push(to.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d, easing: ease, fill: 'both' }));
+    }
+    to.classList.add('on');
+    var last = T.anims[T.anims.length - 1];
+    last.onfinish = function () { if (nb26TL && nb26TL.cur !== f) { f.classList.remove('on'); try { last.cancel(); } catch (x) {} } if (nb26TL) { f.style.transform = ''; } };
+    T.cur = to;
+  }
+  if (mode === 'zoom' && to.animate) {
+    var z = to.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }], { duration: ms + d, easing: 'linear', fill: 'both' });
+    z.nbzoom = 1; T.anims.push(z);
+  }
   T.el.querySelector('.nb-tlover').textContent = NB26.day + ' ' + Math.max(0, plantDay(T.p, e.date)) + ' · ' + st.name + (T.paused ? '  ❚❚' : '');
   T.el.querySelector('.nb-tlrange').value = T.i;
   var s = T.speeds[T.sp]; T.el.querySelector('.nb-tlspd').textContent = s[0] + ' · ' + String(s[1] / 1000) + ' s';
 }
+function nb26TlLabel() {
+  var T = nb26TL; if (!T) return;
+  var e = T.list[T.i], st = STAGES[SI[stageAt(T.p, e.date)]] || STAGES[0];
+  T.el.querySelector('.nb-tlover').textContent = NB26.day + ' ' + Math.max(0, plantDay(T.p, e.date)) + ' · ' + st.name + (T.paused ? '  ❚❚' : '');
+}
+function nb26TlHideArm() {
+  var T = nb26TL; if (!T) return;
+  clearTimeout(T.hideT);
+  if (T.paused) return;
+  T.hideT = setTimeout(function () { if (nb26TL && !nb26TL.paused) nb26TL.el.classList.add('hide'); }, 1200);
+}
+function nb26TlWake() { var T = nb26TL; if (!T) return; T.el.classList.remove('hide'); nb26TlHideArm(); }
 function nb26TlArm() {
   var T = nb26TL; if (!T) return;
   clearTimeout(T.timer);
-  if (T.paused) return;
-  T.timer = setTimeout(function () { if (!nb26TL || nb26TL.paused) return; nb26TL.i = (nb26TL.i + 1) % nb26TL.list.length; nb26TlShow(); nb26TlArm(); }, T.speeds[T.sp][1]);
+  if (T.paused) { T.hideOn = false; clearTimeout(T.hideT); T.el.classList.remove('hide'); T.anims.forEach(function (a) { try { if (a.nbzoom) a.pause(); } catch (e) {} }); nb26TlLabel(); return; }
+  if (!T.hideOn) { T.hideOn = true; nb26TlHideArm(); }
+  T.anims.forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} });
+  T.timer = setTimeout(function () { if (!nb26TL || nb26TL.paused) return; nb26TL.i = (nb26TL.i + 1) % nb26TL.list.length; nb26TlShow(false); nb26TlArm(); }, T.speeds[T.sp][1]);
 }
 function nb26TlClose() {
   if (!nb26TL) return;
-  clearTimeout(nb26TL.timer); nb26TL.pre = null; nb26TL.el.remove(); nb26TL = null;
+  clearTimeout(nb26TL.timer); clearTimeout(nb26TL.hideT); nb26TlCancel(); nb26TL.pre = null; nb26TL.el.remove(); nb26TL = null;
   if (!sheetEl.classList.contains('open') && !ov.classList.contains('open')) document.body.classList.remove('noscroll');
 }
 document.addEventListener('click', function (ev) {
