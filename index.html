@@ -608,6 +608,32 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 /* photo-editor:css:end */
 </style>
 <style id="nb26css">
+.nb27-ico{font-size:11px;margin-right:3px;filter:none}
+.nb27-strip{display:flex;align-items:center;gap:8px;width:100%;margin:-2px 0 10px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 12.5px var(--mono);letter-spacing:.03em;text-align:left;cursor:pointer}
+.nb27-strip small{color:var(--dim);font-weight:500;margin-left:auto}
+.nb27-strip.prompt{color:var(--dim);justify-content:center}
+.nb27-v{padding:1px 6px;border-radius:6px;font-weight:700}
+.nb27-v.g{background:rgba(90,200,110,.22);color:#8fe39c}.nb27-v.y{background:rgba(240,200,60,.2);color:#f2d66a}.nb27-v.o{background:rgba(240,130,50,.22);color:#f6a35c}
+.nb27-seg{display:flex;gap:6px;margin:4px 0 12px}
+.nb27-seg button{flex:1;min-height:38px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--dim);font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.nb27-seg button.on{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.nb27-seg.sm{margin:0 0 8px;justify-content:flex-end}.nb27-seg.sm button{flex:none;min-height:28px;padding:0 10px;font-size:11px}
+.nb27-wx{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.nb27-wx button{min-height:34px;padding:0 10px;font-size:12px}
+.nb27-loc{margin:4px 0 6px;padding:8px;border:1px dashed var(--line);border-radius:10px}
+.nb27-loc .nb27-cityrow{display:flex;gap:6px}.nb27-loc input{flex:1;min-width:0}
+.nb27-res{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.nb27-res button{text-align:left;min-height:32px;font-size:12px}
+.nb27-place{font:500 11px var(--mono);color:var(--dim);margin:2px 0 6px}
+.nb27-err{color:#f6a35c;font-size:12px;margin:4px 0}
+.nb27-list{margin-top:10px}
+.nb27-list h4{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:0 0 4px}
+.nb27-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line);font:500 12px var(--mono)}
+.nb27-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nb27-row button{border:0;background:transparent;color:var(--dim);font-size:14px;padding:2px 6px;cursor:pointer}
+.nb27-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nb27-tl{margin:6px 0 10px 8px;padding:2px 0 2px 10px;border-left:2px dotted rgba(255,255,255,.18);font:500 11.5px var(--mono);color:var(--dim);letter-spacing:.02em}
+
 .nb-note{position:absolute;z-index:3;top:8px;right:8px;display:flex;flex-direction:column;gap:1px;padding:4px 6px 3px;background:#f7e58a;color:#3b2f08;font:700 10.5px/1.2 system-ui,-apple-system,sans-serif;transform:rotate(3deg);box-shadow:1px 2px 4px rgba(0,0,0,.38);border-radius:1px;pointer-events:none;white-space:nowrap}
 .nb-note .late{color:#d4620a}
 .card.notch .nb-note{right:6px;top:9px}
@@ -1154,7 +1180,7 @@ function roomSheet() {
   });
 }
 function roomNameSheet(r, back) {
-  openSheet('<h3>' + (r ? 'Rename room' : 'New room') + '</h3><label class="f">Room name<input id="rname" maxlength="32" autocomplete="off" placeholder="e.g. Tent 1" value="' + esc(r ? r.name : '') + '"></label>' +
+  openSheet(nb27TypeSeg(r) + '<h3>' + (r ? 'Rename room' : 'New room') + '</h3><label class="f">Room name<input id="rname" maxlength="32" autocomplete="off" placeholder="e.g. Tent 1" value="' + esc(r ? r.name : '') + '"></label>' +
     '<div class="row"><button class="btn" data-s="no">Cancel</button><button class="btn pri" data-s="ok">Save</button></div>',
     async function (v) {
       if (v === 'no') { if (back) roomSheet(); return; }
@@ -1163,16 +1189,17 @@ function roomNameSheet(r, back) {
       if (!name) { toast('Give the room a name.', true); return; }
       closeSheet();
       try {
-        if (r) { var q = clonePlant(r); q.name = name; delete q.auto; await putMany([], [], [q]); toast('Room renamed.'); }
+        if (r) { var q = clonePlant(r); q.name = name; delete q.auto; q.type = nb27TypeVal(); await putMany([], [], [q]); toast('Room renamed.'); }
         else {
           var mx = -1; S.rooms.forEach(function (x) { mx = Math.max(mx, x.order || 0); });
-          var nr = { id: rid('r'), name: name, order: mx + 1, created: Date.now() }; await putMany([], [], [nr]); toast('Room added.');
+          var nr = { id: rid('r'), name: name, order: mx + 1, created: Date.now(), type: nb27TypeVal() }; await putMany([], [], [nr]); toast('Room added.');
           if (!back) LS.set(KEY_ROOM, nr.id);
         }
       } catch (e) { return storeFail(e); }
       redraw(); if (back) roomSheet();
     });
   var ri = $('#rname'); ri.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('[data-s=ok]', sheetIn).click(); } });
+  nb27BindType();
   try { ri.focus(); ri.select(); } catch (_) {}
 }
 function roomDeleteSheet(r) {
@@ -1329,11 +1356,12 @@ function viewHome() {
   h += '<p class="summary">' + (cr ? esc(cr.name) + ' · ' : '') + plural(n, 'plant', 'plants') + ' · ' + plural(ne, 'entry', 'entries') + sumDay + '</p>';
   h += '<nav class="rooms" aria-label="Grow rooms"><button class="rchip' + (sel === 'all' ? ' on' : '') + '" data-act="room" data-id="all"><span>All</span><i>' + all.length + '</i></button>';
   rooms.forEach(function (r) {
-    h += '<button class="rchip' + (sel === r.id ? ' on' : '') + '" data-act="room" data-id="' + esc(r.id) + '"><span>' + esc(r.name) + '</span><i>' + plantsIn(r.id).length + '</i></button>';
+    h += '<button class="rchip' + (sel === r.id ? ' on' : '') + '" data-act="room" data-id="' + esc(r.id) + '"><span class="nb27-ico" aria-hidden="true">' + (nb27Type(r) === 'indoor' ? '💡' : '🌤') + '</span><span>' + esc(r.name) + '</span><i>' + plantsIn(r.id).length + '</i></button>';
     if (sel === r.id) h += '<button class="rchip more" data-act="roommanage" aria-label="Manage rooms">' + ico('dots') + '</button>';
   });
   if (sel === 'all') h += '<button class="rchip more" data-act="roommanage" aria-label="Manage rooms">' + ico('dots') + '</button>';
   h += '<button class="rchip add" data-act="roomadd">+ Room</button></nav>';
+  h += nb27Strip(sel);
   h += homeExtras();
   nb26Room = sel;
   h += nb26BatchBtn();
@@ -1411,12 +1439,13 @@ function viewPlant(id, tab) {
     if (!pics.length) h += '<p class="mute">No photos yet. Add one with a new entry.</p>';
     else h += '<div class="gal">' + pics.map(function (e) { return '<button' + (SEL.on ? ' class="selm"' : '') + ' data-act="photo" data-eid="' + esc(e.id) + '" data-id="' + esc(e.id) + '" aria-label="Open photo from ' + shortDate(e.date) + '"><img src="' + esc(urlOf(e.photo)) + '" alt="" loading="lazy" decoding="async"><span>' + shortDate(e.date) + '</span>' + (SEL.on ? selCk(e) : '') + '</button>'; }).join('') + '</div>';
   } else {
-    var items = es.map(function (e) { return { t: 'e', date: e.date, e: e }; });
+    var items = es.map(function (e) { return { t: 'e', date: e.date, e: e }; }).concat(nb27Timeline(p));
     STAGES.forEach(function (s) { var d = p.stageDates && p.stageDates[s.k]; if (d) items.push({ t: 's', date: d, s: s, first: d === p.start && s.k === STAGES.filter(function (x) { return p.stageDates[x.k]; })[0].k }); });
     items.sort(function (a, b) { if (a.date !== b.date) return a.date < b.date ? 1 : -1; if (a.t !== b.t) return a.t === 's' ? -1 : 1; return a.t === 'e' ? (b.e.created || 0) - (a.e.created || 0) : 0; });
     var k = 0;
     if (!items.length) h += '<p class="mute">No entries yet. Tap “+ Log entry” to start the notebook.</p>';
     items.forEach(function (it) {
+      if (it.t === 'c') { h += '<div class="nb27-tl">🌡 ' + nb27Line(it.c, it.room, true) + (it.c.source === 'weather' ? ' · ⛅' : '') + (it.c.note ? ' · ' + esc(it.c.note) : '') + '</div>'; return; }
       if (it.t === 's') { h += '<div class="mark" data-stage="' + it.s.k + '"><span>' + (it.first ? 'Started as ' : '→ ') + esc(it.s.name) + ' · ' + shortDate(it.date) + '</span></div>'; return; }
       var e = it.e, f = fmt(e.date), rot = [-2.2, 1.6, -1.1, 2.4][k++ % 4], chips = '';
       chips += '<span class="chip acc">' + dayChip(p, e.date) + '</span>';
@@ -4136,7 +4165,7 @@ async function exportAll() {
   var plants = [], entries = [], i;
   for (i = 0; i < S.plants.length; i++) { var p = S.plants[i], q = {}; for (var k in p) q[k] = p[k]; q.cover = p.cover ? (typeof p.cover === 'string' ? p.cover : await blobToDataURL(p.cover)) : null; if (p.archive) { q.archive = clonePlant(p.archive); q.archive.img = p.archive.img ? (typeof p.archive.img === 'string' ? p.archive.img : await blobToDataURL(p.archive.img)) : null; } plants.push(q); }
   for (i = 0; i < S.entries.length; i++) { var e = S.entries[i], r = {}; for (var k2 in e) r[k2] = e[k2]; r.photo = e.photo ? (typeof e.photo === 'string' ? e.photo : await blobToDataURL(e.photo)) : null; entries.push(r); }
-  var json = JSON.stringify({ app: 'grow-diary', version: 3, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), garden: gardenName(), rooms: sortedRooms(), plants: plants, entries: entries });
+  var json = JSON.stringify({ app: 'grow-diary', version: 4, exported: new Date().toISOString(), label: LS.get(KEY_LABEL), garden: gardenName(), rooms: sortedRooms(), plants: plants, entries: entries });
   var b = new Blob([json], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a');
   a.href = u; a.download = 'grow-diary-backup-' + todayStr() + '.json'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(u); }, 20000); toast('Backup exported (' + mb(json.length) + ').');
@@ -4149,6 +4178,7 @@ async function importAll(file) {
   if (Array.isArray(j.rooms)) j.rooms.forEach(function (r, i) {
     if (!r || !r.id || !r.name) return;
     rs.push({ id: cleanId(r.id), name: String(r.name).slice(0, 32), order: isFinite(+r.order) ? +r.order : i, created: +r.created || Date.now() + i });
+    nb27ImportRoom(rs[rs.length - 1], r);
   });
   var rsFirst = rs.slice().sort(function (a, b) { return a.order - b.order || a.created - b.created; })[0];
   var fallbackRoom = rsFirst ? rsFirst.id : (sortedRooms()[0] || {}).id, roomKnown = {};
@@ -4404,6 +4434,167 @@ document.addEventListener('click', function (ev) {
   ev.preventDefault();
   if (b.getAttribute('data-act') === 'nb26batch') { nb26Room = selRoom(); nb26Sheet(); } else nb26TlOpen(b.getAttribute('data-id'));
 });
+
+
+/* ---------- nb27: room type + condition readings ---------- */
+var NB27 = {"unit": "F", "indoor": "Indoor", "outdoor": "Outdoor", "rtype": "Room type", "log": "+ Log conditions", "title": "Conditions", "dt": "Date & time", "temp": "Temperature", "rh": "Humidity %", "note": "Note", "save": "Save", "cancel": "Cancel", "weather": "Get weather", "gps": "Use my location", "city": "City", "search": "Search", "recent": "Recent readings", "place": "Room location", "needplace": "Set the room location first.", "nores": "No city found.", "wfail": "Couldn't get the weather. Check your connection and try again.", "gfail": "Couldn't get your location.", "bad": "Enter a temperature and a humidity between 0 and 100.", "saved": "Conditions saved.", "deleted": "Reading deleted.", "loading": "Loading…", "wx": "weather", "del_": "Delete", "noin": "No readings yet.", "nonum": ".", "vpd": "VPD"};
+function nb27Type(r) { return r && r.type === 'indoor' ? 'indoor' : 'outdoor'; }
+function nb27Reads(r) { return (r && Array.isArray(r.reads)) ? r.reads : []; }
+function nb27Sorted(r) { return nb27Reads(r).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); }
+function nb27Unit() { var v = null; try { v = localStorage.getItem('growDiary.tempUnit'); } catch (e) {} return v === 'C' || v === 'F' ? v : NB27.unit; }
+function nb27Num(x, d) { var s = Number(x).toFixed(d == null ? 1 : d); if (/\.0$/.test(s)) s = s.slice(0, -2); return s.replace('.', NB27.nonum); }
+function nb27TempOut(c) { var u = nb27Unit(); return nb27Num(u === 'F' ? c * 9 / 5 + 32 : c) + '°' + u; }
+function nb27Vpd(t, rh) { return 0.6108 * Math.exp(17.27 * t / (t + 237.3)) * (1 - rh / 100); }
+var NB27R = { seedling: [0.4, 0.8], veg: [0.8, 1.2], flower: [1.2, 1.6] };
+function nb27Stage(roomId) {
+  var cnt = {}, best = 'veg', bn = 0;
+  S.plants.forEach(function (p) { if (p.room !== roomId || !nb26Active(p)) return; var k = p.stage === 'germination' || p.stage === 'seedling' ? 'seedling' : p.stage === 'flower' ? 'flower' : 'veg'; cnt[k] = (cnt[k] || 0) + 1; });
+  ['seedling', 'veg', 'flower'].forEach(function (k) { if ((cnt[k] || 0) > bn) { bn = cnt[k]; best = k; } });
+  return best;
+}
+function nb27VpdClass(v, roomId) { var r = NB27R[nb27Stage(roomId)] || NB27R.veg; if (v >= r[0] && v <= r[1]) return 'g'; if (v >= r[0] - 0.2 && v <= r[1] + 0.2) return 'y'; return 'o'; }
+function nb27Line(x, roomId, withDate) {
+  var v = nb27Vpd(x.temp, x.rh);
+  return (withDate ? esc(nb27When(x.date)) + ' · ' : '') + esc(nb27TempOut(x.temp)) + ' · ' + esc(nb27Num(x.rh, 0)) + '% · <span class="nb27-v ' + nb27VpdClass(v, roomId) + '">' + NB27.vpd + ' ' + esc(nb27Num(v)) + '</span>';
+}
+function nb27When(d) { var s = String(d), day = s.slice(0, 10), tm = s.length > 10 ? s.slice(11, 16) : ''; return shortDate(day) + (tm ? ' ' + tm : ''); }
+function nb27Strip(sel) {
+  if (sel === 'all') return '';
+  var r = getRoom(sel); if (!r) return '';
+  var list = nb27Sorted(r);
+  if (!list.length) return '<button type="button" class="nb27-strip prompt" data-act="nb27log" data-id="' + esc(r.id) + '">' + esc(NB27.log) + '</button>';
+  var x = list[0];
+  return '<button type="button" class="nb27-strip" data-act="nb27log" data-id="' + esc(r.id) + '">' + nb27Line(x, r.id) + '<small>' + esc(nb27When(x.date)) + '</small></button>';
+}
+function nb27NowLocal() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); }
+function nb27TypeSeg(r) {
+  var t = r ? nb27Type(r) : 'outdoor';
+  return '<div class="nb27-seg" id="nb27Type" data-v="' + t + '" role="group" aria-label="' + esc(NB27.rtype) + '"><button type="button" data-t="outdoor" class="' + (t === 'outdoor' ? 'on' : '') + '">🌤 ' + esc(NB27.outdoor) + '</button><button type="button" data-t="indoor" class="' + (t === 'indoor' ? 'on' : '') + '">💡 ' + esc(NB27.indoor) + '</button></div>';
+}
+function nb27BindType() {
+  var seg = document.getElementById('nb27Type'); if (!seg) return;
+  seg.onclick = function (ev) { var b = ev.target.closest('[data-t]'); if (!b) return; seg.setAttribute('data-v', b.getAttribute('data-t')); seg.querySelectorAll('[data-t]').forEach(function (x) { x.classList.toggle('on', x === b); }); };
+}
+function nb27TypeVal() { var seg = document.getElementById('nb27Type'); return seg && seg.getAttribute('data-v') === 'indoor' ? 'indoor' : 'outdoor'; }
+var nb27Room = null, nb27Src = 'manual';
+function nb27Sheet(roomId) {
+  var r = getRoom(roomId); if (!r) return;
+  nb27Room = roomId; nb27Src = 'manual';
+  var u = nb27Unit(), out = nb27Type(r) === 'outdoor', list = nb27Sorted(r).slice(0, 5);
+  var h = '<h3>' + esc(NB27.title) + ' · ' + esc(r.name) + '</h3>';
+  h += '<div class="nb27-seg sm" id="nb27Unit"><button type="button" data-u="C" class="' + (u === 'C' ? 'on' : '') + '">°C</button><button type="button" data-u="F" class="' + (u === 'F' ? 'on' : '') + '">°F</button></div>';
+  h += '<label class="f">' + esc(NB27.dt) + '<input type="datetime-local" id="nb27Dt" value="' + nb27NowLocal() + '"></label>';
+  h += '<div class="nb27-two"><label class="f"><span id="nb27TL">' + esc(NB27.temp) + ' °' + u + '</span><input id="nb27T" inputmode="decimal" autocomplete="off"></label>' +
+    '<label class="f">' + esc(NB27.rh) + '<input id="nb27H" inputmode="decimal" autocomplete="off"></label></div>';
+  if (out) {
+    h += '<div class="nb27-wx"><button type="button" class="btn" data-c="wx">⛅ ' + esc(NB27.weather) + '</button>' +
+      (r.loc && r.loc.place ? '<button type="button" class="btn" data-c="loc">📍 ' + esc(r.loc.place) + '</button>' : '') + '</div>';
+    h += '<div class="nb27-loc" id="nb27Loc"' + (r.loc ? ' hidden' : '') + '><div class="nb27-place">' + esc(NB27.place) + '</div><div class="nb27-cityrow"><input id="nb27City" maxlength="60" autocomplete="off" placeholder="' + esc(NB27.city) + '"><button type="button" class="btn" data-c="city">' + esc(NB27.search) + '</button></div>' +
+      '<div class="nb27-wx"><button type="button" class="btn" data-c="gps">📍 ' + esc(NB27.gps) + '</button></div><div class="nb27-res" id="nb27Res"></div></div>';
+  }
+  h += '<div class="nb27-err" id="nb27Err" hidden></div>';
+  h += '<label class="f">' + esc(NB27.note) + '<input id="nb27N" maxlength="120" autocomplete="off"></label>';
+  if (list.length) h += '<div class="nb27-list"><h4>' + esc(NB27.recent) + '</h4>' + list.map(function (x) {
+    return '<div class="nb27-row"><span>' + nb27Line(x, r.id, true) + (x.source === 'weather' ? ' · ⛅' : '') + (x.note ? ' · ' + esc(x.note) : '') + '</span><button type="button" data-c="del" data-id="' + esc(x.id) + '" aria-label="' + esc(NB27.del_) + '">✕</button></div>';
+  }).join('') + '</div>';
+  h += '<div class="nb-acts"><button type="button" class="btn" data-c="cancel">' + esc(NB27.cancel) + '</button><button type="button" class="btn pri" data-c="save">' + esc(NB27.save) + '</button></div>';
+  openSheet(h);
+  sheetIn.onclick = nb27Click;
+  var us = document.getElementById('nb27Unit');
+  us.onclick = function (ev) {
+    var b = ev.target.closest('[data-u]'); if (!b) return;
+    var nu = b.getAttribute('data-u'), ou = nb27Unit(); if (nu === ou) return;
+    var inp = document.getElementById('nb27T'), v = parseFloat(String(inp.value).replace(',', '.'));
+    if (isFinite(v)) { var c = ou === 'F' ? (v - 32) * 5 / 9 : v; inp.value = nb27Num(nu === 'F' ? c * 9 / 5 + 32 : c); }
+    try { localStorage.setItem('growDiary.tempUnit', nu); } catch (e) {}
+    us.querySelectorAll('[data-u]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    document.getElementById('nb27TL').textContent = NB27.temp + ' °' + nu;
+  };
+}
+function nb27Err(msg) { var e = document.getElementById('nb27Err'); if (!e) return; e.textContent = msg || ''; e.hidden = !msg; }
+async function nb27SaveLoc(loc) {
+  var r = getRoom(nb27Room); if (!r) return;
+  var q = clonePlant(r); q.loc = loc;
+  try { await putMany([], [], [q]); } catch (e) { return storeFail(e); }
+  var box = document.getElementById('nb27Loc'); if (box) box.hidden = true;
+  nb27Weather();
+}
+async function nb27Weather() {
+  var r = getRoom(nb27Room); if (!r) return;
+  if (!r.loc || !isFinite(r.loc.lat)) { var box = document.getElementById('nb27Loc'); if (box) box.hidden = false; nb27Err(NB27.needplace); return; }
+  nb27Err(NB27.loading);
+  try {
+    var res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(r.loc.lat) + '&longitude=' + encodeURIComponent(r.loc.lon) + '&current=temperature_2m,relative_humidity_2m');
+    if (!res.ok) throw new Error('http');
+    var j = await res.json(), c = j && j.current; if (!c || !isFinite(c.temperature_2m) || !isFinite(c.relative_humidity_2m)) throw new Error('data');
+    if (nb27Room !== r.id || !document.getElementById('nb27T')) return;
+    var u = nb27Unit();
+    document.getElementById('nb27T').value = nb27Num(u === 'F' ? c.temperature_2m * 9 / 5 + 32 : c.temperature_2m);
+    document.getElementById('nb27H').value = nb27Num(c.relative_humidity_2m, 0);
+    nb27Src = 'weather'; nb27Err('');
+  } catch (e) { nb27Err(NB27.wfail); }
+}
+async function nb27Click(ev) {
+  var b = ev.target.closest('[data-c]'); if (!b) return;
+  var a = b.getAttribute('data-c'), r = getRoom(nb27Room); if (!r) return;
+  if (a === 'cancel') { closeSheet(); return; }
+  if (a === 'loc') { var box = document.getElementById('nb27Loc'); box.hidden = !box.hidden; return; }
+  if (a === 'wx') { nb27Weather(); return; }
+  if (a === 'city') {
+    var name = (document.getElementById('nb27City').value || '').trim(); if (!name) return;
+    nb27Err(NB27.loading);
+    try {
+      var res = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=5');
+      var j = await res.json(), rs = (j && j.results) || [];
+      var el = document.getElementById('nb27Res'); if (!el) return;
+      if (!rs.length) { el.innerHTML = ''; nb27Err(NB27.nores); return; }
+      nb27Err('');
+      el.innerHTML = rs.map(function (g) { var label = [g.name, g.admin1, g.country].filter(Boolean).join(', '); return '<button type="button" class="btn" data-c="pick" data-lat="' + (+g.latitude) + '" data-lon="' + (+g.longitude) + '" data-pl="' + esc(label) + '">' + esc(label) + '</button>'; }).join('');
+    } catch (e) { nb27Err(NB27.wfail); }
+    return;
+  }
+  if (a === 'pick') { nb27SaveLoc({ lat: +b.getAttribute('data-lat'), lon: +b.getAttribute('data-lon'), place: b.getAttribute('data-pl') }); return; }
+  if (a === 'gps') {
+    if (!navigator.geolocation) { nb27Err(NB27.gfail); return; }
+    nb27Err(NB27.loading);
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var la = Math.round(pos.coords.latitude * 1000) / 1000, lo = Math.round(pos.coords.longitude * 1000) / 1000;
+      nb27SaveLoc({ lat: la, lon: lo, place: la + ', ' + lo });
+    }, function () { nb27Err(NB27.gfail); }, { timeout: 12000, maximumAge: 600000 });
+    return;
+  }
+  if (a === 'del') {
+    var q = clonePlant(r); q.reads = nb27Reads(r).filter(function (x) { return x.id !== b.getAttribute('data-id'); });
+    try { await putMany([], [], [q]); } catch (e) { return storeFail(e); }
+    nb27Sheet(r.id); redraw(); toast(NB27.deleted); return;
+  }
+  if (a === 'save') {
+    var t = parseFloat(String(document.getElementById('nb27T').value).replace(',', '.')), h = parseFloat(String(document.getElementById('nb27H').value).replace(',', '.'));
+    var c = nb27Unit() === 'F' ? (t - 32) * 5 / 9 : t;
+    if (!isFinite(t) || !isFinite(h) || h < 0 || h > 100 || c < -60 || c > 70) { nb27Err(NB27.bad); return; }
+    var dt = document.getElementById('nb27Dt').value || nb27NowLocal();
+    var x = { id: rid('c'), roomId: r.id, date: dt.slice(0, 16), temp: Math.round(c * 10) / 10, rh: Math.round(h), note: (document.getElementById('nb27N').value || '').trim().slice(0, 120), source: nb27Src };
+    var q2 = clonePlant(r); q2.reads = nb27Reads(r).concat([x]);
+    try { await putMany([], [], [q2]); } catch (e) { return storeFail(e); }
+    closeSheet(); redraw(); toast(NB27.saved);
+  }
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-act="nb27log"]'); if (!b) return;
+  ev.preventDefault(); nb27Sheet(b.getAttribute('data-id'));
+});
+function nb27ImportRoom(dst, src) {
+  if (src.type === 'indoor' || src.type === 'outdoor') dst.type = src.type;
+  if (src.loc && isFinite(+src.loc.lat) && isFinite(+src.loc.lon)) dst.loc = { lat: +src.loc.lat, lon: +src.loc.lon, place: String(src.loc.place || '').slice(0, 80) };
+  if (Array.isArray(src.reads)) dst.reads = src.reads.filter(function (x) { return x && isFinite(+x.temp) && isFinite(+x.rh) && x.date; }).map(function (x, i) {
+    return { id: x.id ? cleanId(x.id) : rid('c') + i, roomId: dst.id, date: String(x.date).slice(0, 16), temp: +x.temp, rh: +x.rh, note: String(x.note || '').slice(0, 120), source: x.source === 'weather' ? 'weather' : 'manual' };
+  });
+}
+function nb27Timeline(p) {
+  var rm = roomOf(p), reads = nb27Sorted(rm).slice();
+  if (!reads.length) return [];
+  return reads.map(function (x) { return { t: 'c', date: String(x.date).slice(0, 10), c: x, room: rm.id }; });
+}
 
 boot();
 })();
