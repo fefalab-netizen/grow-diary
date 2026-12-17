@@ -608,6 +608,16 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 /* photo-editor:css:end */
 </style>
 <style id="nb26css">
+.nb28-card .nb28-ico{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:12px;background:rgba(var(--acrgb),.12)}
+.nb28-tbl{width:100%;border-collapse:collapse;font:500 12.5px/1.35 var(--sans);margin:4px 0 6px}
+.nb28-tbl th{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:left;padding:4px 5px}
+.nb28-tbl td{padding:6px 5px;border-top:1px solid var(--line);vertical-align:top}
+.nb28-tbl td.v{white-space:nowrap}
+.nb28-grid td,.nb28-grid th{text-align:center;font-family:var(--mono)}
+.nb28-grid td.c{border-radius:6px;font-weight:700;border-top:2px solid transparent}
+.nb28-g{background:rgba(90,200,110,.24);color:#8fe39c}.nb28-y{background:rgba(240,200,60,.22);color:#f2d66a}.nb28-o{background:rgba(240,130,50,.24);color:#f6a35c}
+.nb28-ul{margin:0;padding-left:20px}.nb28-ul li{margin:0 0 8px;font:400 15px/1.5 var(--sans)}
+
 .nb27-ico{font-size:11px;margin-right:3px;filter:none}
 .nb27-strip{display:flex;align-items:center;gap:8px;width:100%;margin:-2px 0 10px;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:600 12.5px var(--mono);letter-spacing:.03em;text-align:left;cursor:pointer}
 .nb27-strip small{color:var(--dim);font-weight:500;margin-left:auto}
@@ -2750,6 +2760,7 @@ function viewRef(k) {
   document.body.removeAttribute('data-stage');
   var h = '';
   if (k) {
+    if (k === 'vpd') return nb28Page();
     var r = refOf(k); if (!r) return false;
     h += '<div class="topbar"><a class="iconbtn round" href="#/ref" data-act="back" data-fb="#/ref" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
     h += '<header class="refhd">' + sprHTML(k, 'lg') + '<div><span class="badge line">' + esc(TX2.cat[r.cat]) + '</span><h1 class="ftitle">' + esc(r.name) + '</h1>' + (r.aka ? '<p class="pmeta">' + esc(r.aka) + '</p>' : '') + '</div></header>';
@@ -2763,7 +2774,7 @@ function viewRef(k) {
     h += '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
     h += '<h1 class="ftitle">' + esc(TX2.refTitle) + '</h1><p class="hint">' + esc(TX2.refIntro) + '</p><label class="f"><span class="sr">' + esc(TX2.search) + '</span><input type="search" id="refq" placeholder="' + esc(TX2.searchPh) + '" autocomplete="off"></label>';
     h += '<div class="seg refcats" id="refcats">' + ['all'].concat(ISS_CATS).map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === refCat ? 'on' : '') + '">' + esc(c === 'all' ? TX2.allCats : TX2.catShort[c]) + '</button>'; }).join('') + '</div>';
-    h += '<ul class="reflist" id="reflist">' + REF.map(function (r) { return '<li data-cat="' + r.cat + '" data-text="' + esc(refText(r)) + '"><a href="#/ref/' + esc(r.k) + '">' + sprHTML(r.k, 'md', true) + '<span><b>' + esc(r.name) + '</b><small>' + esc(TX2.cat[r.cat]) + '</small></span></a></li>'; }).join('') + '</ul><p class="mute" id="refnone" hidden>' + esc(TX2.noMatch) + '</p><p class="legal">' + esc(TX2.refLegal) + '</p>';
+    h += '<ul class="reflist" id="reflist">' + nb28Card() + REF.map(function (r) { return '<li data-cat="' + r.cat + '" data-text="' + esc(refText(r)) + '"><a href="#/ref/' + esc(r.k) + '">' + sprHTML(r.k, 'md', true) + '<span><b>' + esc(r.name) + '</b><small>' + esc(TX2.cat[r.cat]) + '</small></span></a></li>'; }).join('') + '</ul><p class="mute" id="refnone" hidden>' + esc(TX2.noMatch) + '</p><p class="legal">' + esc(TX2.refLegal) + '</p>';
   }
   app.innerHTML = h; sprPaint();
   if (!k) {
@@ -4594,6 +4605,30 @@ function nb27Timeline(p) {
   var rm = roomOf(p), reads = nb27Sorted(rm).slice();
   if (!reads.length) return [];
   return reads.map(function (x) { return { t: 'c', date: String(x.date).slice(0, 10), c: x, room: rm.id }; });
+}
+
+
+/* nb28: VPD guide in Reference */
+var NB28 = {"title": "🌡 VPD: what it is and how to use it", "short": "Environment · guide", "what": "What it is", "whatP": "VPD (vapor pressure deficit) measures how \"thirsty\" the air is. It combines temperature and humidity into one number in kPa. Low VPD means damp air, so plants drink and transpire slowly. High VPD means dry air pulls water out of the leaves fast. In the right range, plants take up water and nutrients steadily without stressing.", "why": "Why it matters", "low": "Too low", "lowP": "slow growth, weak nutrient uptake, and a higher risk of mold and bud rot, especially in flower.", "high": "Too high", "highP": "plants close their pores to save water, so growth stalls. You may see leaves curling up, crispy tips, or plants that seem thirsty all the time.", "aim": "What to aim for", "cStage": "Stage", "cVpd": "VPD", "cTemp": "Temp", "cRh": "RH", "stages": [["🌱 Seedling / clone", "0.4–0.8 kPa", "72–79°F (22–26°C)", "65–80%"], ["🌿 Vegetative", "0.8–1.2 kPa", "72–82°F (22–28°C)", "55–70%"], ["🌸 Flowering", "1.2–1.6 kPa", "68–79°F (20–26°C)", "40–55%"], ["💧 Flush / last weeks", "1.2–1.6 kPa", "64–75°F (18–24°C)", "35–50%"]], "look": "Quick lookup", "lookP": "Air VPD in kPa. Green is close to 0.8–1.6.", "tempH": "Temp", "rows": ["68°F (20°C)", "77°F (25°C)", "86°F (30°C)"], "indoor": "How to change it indoors", "indoorL": ["<b>To raise VPD</b> (drier air): lower the humidity with a dehumidifier or more exhaust, or raise the temperature slightly.", "<b>To lower VPD</b> (more humid air): add a humidifier, lower the temperature, or use more plants or wet surfaces in a small tent.", "Change one thing at a time and give it a day before judging."], "outdoor": "How to work with it outdoors", "outdoorL": ["You can't control the weather, but you can soften it. On hot, dry days with high VPD, water early in the morning, mulch the soil, and use shade cloth during peak heat.", "On cool, wet days with low VPD, prune for airflow, avoid wetting the buds, and watch closely for mold in late flower.", "Logging readings helps you spot patterns, like dry afternoons or foggy mornings."], "tip": "Tip", "tipP": "The diary shows air VPD. Leaves are usually 2–4°F (1–2°C) cooler than the air, so the real leaf VPD runs a bit lower. Use these numbers as a guide, not a strict rule, and let how the plants look have the final say."};
+var NB28G = [[1.4, 1.2, 0.9, 0.7], [1.9, 1.6, 1.3, 1.0], [2.5, 2.1, 1.7, 1.3]];
+function nb28Cls(v) { if (v >= 0.8 && v <= 1.6) return 'nb28-g'; if (v >= 0.6 && v <= 1.8) return 'nb28-y'; return 'nb28-o'; }
+function nb28Card() {
+  return '<li class="nb28-card" data-cat="env" data-text="' + esc((NB28.title + ' vpd humedad humidity temperatura temperature').toLowerCase()) + '"><a href="#/ref/vpd"><span class="nb28-ico" aria-hidden="true">🌡</span><span><b>' + esc(NB28.title) + '</b><small>' + esc(NB28.short) + '</small></span></a></li>';
+}
+function nb28Page() {
+  var h = '<div class="topbar"><a class="iconbtn round" href="#/ref" data-act="back" data-fb="#/ref" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
+  h += '<header class="refhd"><span class="nb28-ico" aria-hidden="true">🌡</span><div><span class="badge line">' + esc(TX2.cat.env) + '</span><h1 class="ftitle">' + esc(NB28.title) + '</h1></div></header>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB28.what) + '</h2><p>' + esc(NB28.whatP) + '</p></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB28.why) + '</h2><ul class="nb28-ul"><li><b>' + esc(NB28.low) + ':</b> ' + esc(NB28.lowP) + '</li><li><b>' + esc(NB28.high) + ':</b> ' + esc(NB28.highP) + '</li></ul></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB28.aim) + '</h2><table class="nb28-tbl"><thead><tr><th>' + esc(NB28.cStage) + '</th><th>' + esc(NB28.cVpd) + '</th><th>' + esc(NB28.cTemp) + '</th><th>' + esc(NB28.cRh) + '</th></tr></thead><tbody>' +
+    NB28.stages.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="v"><span class="nb27-v g">' + esc(r[1]) + '</span></td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td></tr>'; }).join('') + '</tbody></table></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB28.look) + '</h2><p class="hint">' + esc(NB28.lookP) + '</p><table class="nb28-tbl nb28-grid"><thead><tr><th>' + esc(NB28.tempH) + '</th><th>40%</th><th>50%</th><th>60%</th><th>70%</th></tr></thead><tbody>' +
+    NB28G.map(function (row, i) { return '<tr><td>' + esc(NB28.rows[i]) + '</td>' + row.map(function (v) { return '<td class="c ' + nb28Cls(v) + '">' + esc(NB28.fmt ? v.toFixed(1).replace('.', ',') : v.toFixed(1)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB28.indoor) + '</h2><ul class="nb28-ul">' + NB28.indoorL.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB28.outdoor) + '</h2><ul class="nb28-ul">' + NB28.outdoorL.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
+  h += '<p class="warnbox"><b>' + esc(NB28.tip) + ':</b> ' + esc(NB28.tipP) + '</p>';
+  app.innerHTML = h;
+  return true;
 }
 
 boot();
