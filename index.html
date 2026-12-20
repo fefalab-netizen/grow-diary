@@ -6638,5 +6638,316 @@ apply();
 })();
 
 </script>
+<style id="nb34css">
+#nb34{position:fixed;inset:0;height:100dvh;max-height:100%;display:flex;flex-direction:column;overflow:hidden;z-index:1;background:#0d1511;color:#e8f0ea;font:400 14px/1.4 system-ui,-apple-system,sans-serif;padding:0;box-sizing:border-box}
+#nb34 *{box-sizing:border-box}
+#nb34 .hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin:0;padding:calc(12px + env(safe-area-inset-top)) 12px 10px}
+#nb34 .nb34-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:4px 12px calc(72px + env(safe-area-inset-bottom))}
+#nb34 .hd h1{font-size:19px;margin:0;flex:1}
+#nb34 button,#nb34 input{font:inherit;color:inherit}
+#nb34 button{background:#1b2a22;border:1px solid #34503f;border-radius:10px;padding:6px 9px;cursor:pointer}
+#nb34 button.on{background:#d8b43a;color:#1b1420;border-color:#d8b43a;font-weight:700}
+#nb34 input{background:#14201a;border:1px solid #34503f;border-radius:10px;padding:6px 8px;min-width:0}
+#nb34 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#nb34 .lbl{font-size:12px;color:#9fb3a6}
+#nb34 .cvwrap{position:relative;width:min(72vw,250px);max-width:250px;margin:6px auto}
+#nb34 .tbadge{position:absolute;top:5px;right:5px;background:rgba(6,10,8,.82);color:#fff6c8;font:700 12px/1 system-ui,-apple-system,sans-serif;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.28);pointer-events:none;letter-spacing:.3px;z-index:2}
+#nb34 canvas{width:100%;aspect-ratio:1;display:block;margin:0;touch-action:none;user-select:none;-webkit-user-select:none;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:8px;background:#16211b}
+body.nb34-on #app{display:none}
+#nb34 .help{position:relative;background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 34px 8px 10px;margin:4px 0 6px;font-size:13px}
+#nb34 .help ol{margin:2px 0 0;padding-left:20px}#nb34 .help li{margin:2px 0}
+#nb34 .help .hx{position:absolute;top:4px;right:4px;padding:2px 8px}
+#nb34 .info{text-align:center;font-size:13px;margin:4px 0}
+#nb34 .sum{background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
+#nb34 input[type=range]{flex:1;min-width:140px;padding:0}
+#nb34 input[type=number]{width:90px}
+.nb34btn{margin-left:6px}
+</style>
+<div id="nb34" hidden></div>
+<script id="nb34js">
+(function () {
+'use strict';
+var KEY = 'growDiary.gardenSun', N = 20, RAD = Math.PI / 180;
+var S = { g: null, scale: 1, north: 0, lat: 42.44, city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 20, help: true };
+function blank() { var a = []; for (var i = 0; i < N * N; i++) a.push(0); return a; }
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function load() {
+  try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && Array.isArray(o.g)) {
+      var on = o.n || Math.round(Math.sqrt(o.g.length));
+      if ([10, 16, 20, 24].indexOf(on) >= 0 && o.g.length === on * on) { for (var k in o) S[k] = o[k]; S.n = on; N = on; }
+      if (!o.nb34v2) { if (N !== 20) resize(20); S.nb34v2 = 1; }
+    } } catch (_) {}
+  if (!S.g) { S.g = blank(); example(); }
+  if (!S.date) S.date = today();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+function resize(n2) {
+  var old = S.g, oN = N, ng = [], off = Math.round((n2 - oN) / 2);
+  for (var i = 0; i < n2 * n2; i++) ng.push(0);
+  for (var r = 0; r < oN; r++) for (var c = 0; c < oN; c++) {
+    var rr = r + off, cc = c + off;
+    if (rr >= 0 && cc >= 0 && rr < n2 && cc < n2) ng[rr * n2 + cc] = old[r * oN + c];
+  }
+  N = n2; S.n = n2; S.g = ng;
+}
+function cvPx() { return N * 10; }
+function example() {
+  S.g = blank();
+  /* 2 garden squares side by side, a 3 m wall two rows south of them (one gap row) (top = north) */
+  var m = N / 2; /* centered: plots on row m-1, cols m-1 & m; 3 m wall on row m+1, cols m-2..m+1 */
+  S.g[(m - 1) * N + (m - 1)] = 1; S.g[(m - 1) * N + m] = 1;
+  for (var c = m - 2; c <= m + 1; c++) S.g[(m + 1) * N + c] = 3;
+  S.north = 0;
+}
+/* ---- solar position ---- */
+function dayOfYear(ds) { var p = ds.split('-').map(Number); var d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return Math.round((d - Date.UTC(p[0], 0, 1)) / 86400000) + 1; }
+function decl(n) { return 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365); }
+function sunPos(lat, ds, hour) {
+  var phi = lat * RAD, dl = decl(dayOfYear(ds)) * RAD, H = 15 * (hour - 12) * RAD;
+  var s = Math.sin(phi) * Math.sin(dl) + Math.cos(phi) * Math.cos(dl) * Math.cos(H);
+  var el = Math.asin(Math.max(-1, Math.min(1, s)));
+  var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dl) * Math.cos(phi)) / RAD + 180;
+  az = (az % 360 + 360) % 360;
+  return { el: el / RAD, az: az };
+}
+/* direction toward the sun on the canvas: x right, y down; S.north = compass bearing the top of the grid points to */
+function sunVec(az) { var r = (az - S.north) * RAD; return { x: Math.sin(r), y: -Math.cos(r) }; }
+function height(v) { return v >= 100 ? v - 100 : v >= 2 ? v : 0; }
+/* cell at (cx, cy) in cell units; returns code */
+function cellAt(cx, cy) { var c = Math.floor(cx), r = Math.floor(cy); if (c < 0 || r < 0 || c >= N || r >= N) return 0; return S.g[r * N + c]; }
+function shaded(idx, sun) {
+  if (sun.el <= 0) return true;
+  var v = sunVec(sun.az), tEl = Math.tan(sun.el * RAD), sc = S.scale;
+  var px = (idx % N) + 0.5, py = Math.floor(idx / N) + 0.5, step = 0.1;
+  for (var d = 0.5; d < N * 1.5; d += step) {
+    var h = height(cellAt(px + v.x * d, py + v.y * d));
+    if (h > 0 && h / (d * sc) >= tEl) return true;
+  }
+  return false;
+}
+function dayHours(sun0) {
+  var hrs = [], plots = [];
+  for (var i = 0; i < N * N; i++) if (S.g[i] === 1) plots.push(i);
+  var res = {}; plots.forEach(function (p) { res[p] = 0; });
+  for (var k = 0; k < 32; k++) {
+    var t = 5 + k * 0.5 + 0.25, sp = sunPos(S.lat, S.date, t);
+    if (sp.el <= 0) continue;
+    plots.forEach(function (p) { if (!shaded(p, sp)) res[p] += 0.5; });
+  }
+  return res;
+}
+window.NB34 = { S: S, sunPos: sunPos, shaded: shaded, dayHours: dayHours, example: example, load: load };
+
+/* ---- UI ---- */
+var root = document.getElementById('nb34'), cv, ctx, playT = null, painting = false, lastPaint = -1;
+var TOOLS = [['plot', '🌱 Garden'], ['wall', '🧱 Wall'], ['tree', '🌳 Tree 4m'], ['erase', '🧹 Erase']];
+var WH = [2, 3, 5, 6, 8];
+var COMP = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]];
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '\u0026amp;', '<': '\u0026lt;', '>': '\u0026gt;', '"': '\u0026quot;' }[c]; }); }
+function fmtT(t) { var h = Math.floor(t), m = Math.round((t - h) * 60); return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'); }
+function build() {
+  var h = '<div class="hd"><button type="button" data-s="back">← Back</button><h1>☀️ Sun Map</h1><button type="button" data-s="help" aria-label="How to use">?</button></div>';
+  h += '<div class="help" id="s-help"><button type="button" class="hx" data-s="help" aria-label="Hide help">✕</button><b>How to use</b><ol><li><b>Draw your yard:</b> pick 🌱 Garden, 🧱 Wall (with a height) or 🌳 Tree, then tap or drag on the grid.</li><li><b>Place the sun:</b> mark where <b>North</b> is and find your <b>city</b> (or enter the latitude).</li><li><b>Try the day and the year:</b> move the time or tap <b>Summer / Winter</b> to see shadows and direct sun hours.</li></ol></div>';
+  h += '<p class="lbl" style="margin:0 0 4px">Pick a tool and tap or drag on the grid. Sun and shadows are calculated from your latitude, the date, the time and which way north points.</p>';
+  h += '<div class="row" id="s-tools">' + TOOLS.map(function (t) { return '<button type="button" data-tool="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '<button type="button" data-s="clear">🗑 Clear</button><button type="button" data-s="example">Example (2 squares)</button></div>';
+  h += '<div class="row" id="s-wh"><span class="lbl">Wall height:</span>' + WH.map(function (w) { return '<button type="button" data-wh="' + w + '">' + w + ' m</button>'; }).join('') + '<span class="lbl">Scale:</span><button type="button" data-scale="1">1 square = 1 m</button><button type="button" data-scale="2">1 square = 2 m</button><span class="lbl">Size:</span><button type="button" data-n="16">16×16</button><button type="button" data-n="20">20×20</button><button type="button" data-n="24">24×24</button></div>';
+  h += '<div class="cvwrap"><canvas id="s-cv" width="200" height="200" aria-label="Garden grid"></canvas><span class="tbadge" id="s-tbadge">12:00</span></div>';
+  h += '<div class="row"><span class="lbl">North points to (top of the grid):</span>' + COMP.map(function (c) { return '<button type="button" data-north="' + c[1] + '">' + c[0] + '</button>'; }).join('') + '</div>';
+  h += '<div class="row"><input type="range" id="s-north" min="0" max="359" step="1" aria-label="North degrees"><span class="lbl" id="s-northv"></span></div>';
+  h += '<div class="row"><input type="text" id="s-city" placeholder="City" aria-label="City"><button type="button" data-s="find">Search</button><span class="lbl">Latitude</span><input type="number" id="s-lat" step="0.01" min="-90" max="90" aria-label="Latitud"></div>';
+  h += '<div class="row"><input type="date" id="s-date" aria-label="Fecha"><button type="button" data-day="hoy">Today</button><button type="button" data-day="verano">Summer</button><button type="button" data-day="invierno">Winter</button><button type="button" data-day="equi">Equinox</button></div>';
+  h += '<div class="row"><span class="lbl" id="s-tv"></span><input type="range" id="s-time" min="5" max="21" step="0.25" aria-label="Time"><button type="button" data-s="play">▶ Simulate day</button></div>';
+  h += '<div class="info" id="s-info"></div>';
+  h += '<div class="row"><button type="button" data-s="nums">🔢 Sun hours on each square</button></div>';
+  h += '<div class="sum" id="s-sum"></div>';
+  root.innerHTML = h;
+  nb34Split();
+  cv = document.getElementById('s-cv'); ctx = cv.getContext('2d');
+  bind();
+  syncInputs();
+}
+function syncInputs() {
+  document.getElementById('s-city').value = S.city || '';
+  document.getElementById('s-lat').value = S.lat;
+  document.getElementById('s-date').value = S.date;
+  document.getElementById('s-time').value = S.time;
+  document.getElementById('s-north').value = S.north;
+  root.querySelectorAll('[data-tool]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tool') === S.tool); });
+  root.querySelectorAll('[data-wh]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-wh') === S.wh); });
+  root.querySelectorAll('[data-scale]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-scale') === S.scale); });
+  root.querySelectorAll('[data-north]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-north') === S.north); });
+  document.getElementById('s-northv').textContent = Math.round(S.north) + '°';
+  root.querySelector('[data-s="nums"]').classList.toggle('on', !!S.nums);
+  root.querySelectorAll('[data-n]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-n') === N); });
+  document.getElementById('s-help').hidden = !S.help;
+  root.querySelector('.hd [data-s="help"]').classList.toggle('on', !!S.help);
+}
+function draw() {
+  var W = cvPx(); if (cv.width !== W) { cv.width = W; cv.height = W; } var cs = W / N, sun = sunPos(S.lat, S.date, S.time), v = sunVec(sun.az), hrs = dayHours();
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#1a261f'; ctx.fillRect(0, 0, W, W);
+  /* shadows: each obstacle cell projected opposite the sun */
+  if (sun.el > 0.5) {
+    var L0 = 1 / Math.tan(sun.el * RAD) / S.scale;
+    ctx.fillStyle = 'rgba(0,0,20,.38)';
+    for (var i = 0; i < N * N; i++) {
+      var hh = height(S.g[i]); if (!hh) continue;
+      var L = Math.min(N * 1.5, hh * L0), c = i % N, r = Math.floor(i / N);
+      var x0 = c * cs, y0 = r * cs, x1 = x0 + cs, y1 = y0 + cs, ox = -v.x * L * cs, oy = -v.y * L * cs;
+      ctx.beginPath();
+      var pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+      /* convex hull of square + shifted square: draw as polygon via monotone chain */
+      var all = pts.concat(pts.map(function (p) { return [p[0] + ox, p[1] + oy]; }));
+      hull(all).forEach(function (p, k) { if (k) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
+      ctx.closePath(); ctx.fill();
+    }
+  } else { ctx.fillStyle = 'rgba(0,0,30,.45)'; ctx.fillRect(0, 0, W, W); }
+  ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (var j = 0; j < N * N; j++) {
+    var g = S.g[j], x = (j % N) * cs, y = Math.floor(j / N) * cs;
+    if (g === 1) {
+      var sh = shaded(j, sun);
+      ctx.fillStyle = sh ? '#2f5a38' : '#5fd36a'; ctx.fillRect(x + 1, y + 1, cs - 2, cs - 2);
+      if (S.nums) { ctx.fillStyle = sh ? '#cfe8d2' : '#0d2a12'; ctx.fillText(hrs[j].toFixed(1), x + cs / 2, y + cs / 2); }
+      else { ctx.font = '10px sans-serif'; ctx.fillText('🌱', x + cs / 2, y + cs / 2); ctx.font = 'bold 7px monospace'; }
+    } else if (g >= 2 && g < 100) {
+      ctx.fillStyle = '#8a8f98'; ctx.fillRect(x + 1, y + 1, cs - 2, cs - 2);
+      ctx.fillStyle = '#111'; ctx.fillText(g + 'm', x + cs / 2, y + cs / 2);
+    } else if (g >= 100) {
+      ctx.fillStyle = '#2e7d3a'; ctx.beginPath(); ctx.arc(x + cs / 2, y + cs / 2, cs / 2 - 2, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.fillText((g - 100) + 'm', x + cs / 2, y + cs / 2);
+    }
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
+  for (var k = 0; k <= N; k++) { ctx.beginPath(); ctx.moveTo(k * cs + .5, 0); ctx.lineTo(k * cs + .5, W); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, k * cs + .5); ctx.lineTo(W, k * cs + .5); ctx.stroke(); }
+  /* north arrow */
+  var nr = -S.north * RAD, nx = Math.sin(nr), ny = -Math.cos(nr), bx = 16, by = 16;
+  ctx.strokeStyle = '#ff5252'; ctx.fillStyle = '#ff5252'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(bx - nx * 9, by - ny * 9); ctx.lineTo(bx + nx * 9, by + ny * 9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx + nx * 12, by + ny * 12); ctx.lineTo(bx + nx * 5 - ny * 4, by + ny * 5 + nx * 4); ctx.lineTo(bx + nx * 5 + ny * 4, by + ny * 5 - nx * 4); ctx.fill();
+  ctx.font = 'bold 8px sans-serif'; ctx.fillText('N', bx - nx * 9 - ny * 0 + (nx > 0 ? -5 : 5) * 0, by - ny * 9 + 0);
+  /* sun marker on edge */
+  if (sun.el > 0) {
+    var m = Math.max(Math.abs(v.x), Math.abs(v.y)) || 1, sx = W / 2 + v.x / m * (W / 2 - 8), sy = W / 2 + v.y / m * (W / 2 - 8);
+    ctx.fillStyle = '#ffd83a'; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, 7); ctx.fill();
+  }
+  /* info */
+  var night = sun.el <= 0;
+  document.getElementById('s-tv').textContent = fmtT(S.time);
+  var tbg = document.getElementById('s-tbadge'); if (tbg) tbg.textContent = fmtT(S.time);
+  document.getElementById('s-info').textContent = night ? '🌙 Night · the sun is below the horizon (' + sun.el.toFixed(1) + '°)' :
+    '☀️ Sun: elevation ' + sun.el.toFixed(1) + '° · azimuth ' + Math.round(sun.az) + '° from north · shadow ≈ ' + (1 / Math.tan(sun.el * RAD)).toFixed(1) + ' m per 1 m of height';
+  summary(hrs);
+}
+function hull(p) {
+  p = p.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+  function cr(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+  var lo = [], up = [];
+  p.forEach(function (q) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); });
+  for (var i = p.length - 1; i >= 0; i--) { var q = p[i]; while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  lo.pop(); up.pop(); return lo.concat(up);
+}
+function summary(hrs) {
+  var vals = Object.keys(hrs).map(function (k) { return hrs[k]; }), el = document.getElementById('s-sum');
+  if (!vals.length) { el.innerHTML = '<b>Direct sun hours</b><br>Mark squares with 🌱 Garden to see how many hours of direct sun they get.'; return; }
+  var avg = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length, mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  var f = function (x) { return x.toFixed(1); };
+  var take = avg >= 6 ? '6+ h = full flowering 🌸' : avg >= 4 ? '4–6 h = veg / light flowering 🌿' : 'under 4 h = shade 🌑';
+  el.innerHTML = '<b>Direct sun hours (' + esc(S.date) + ', ' + vals.length + ' garden squares)</b><br>Average <b>' + f(avg) + ' h</b> · minimum ' + f(mn) + ' h · maximum ' + f(mx) + ' h<br>👉 ' + take;
+}
+function paint(e) {
+  var rc = cv.getBoundingClientRect(), cx = (e.clientX - rc.left) / rc.width * N, cy = (e.clientY - rc.top) / rc.height * N;
+  var c = Math.floor(cx), r = Math.floor(cy); if (c < 0 || r < 0 || c >= N || r >= N) return;
+  var i = r * N + c; if (i === lastPaint) return; lastPaint = i;
+  var val = S.tool === 'plot' ? 1 : S.tool === 'wall' ? S.wh : S.tool === 'tree' ? 104 : 0;
+  if (S.g[i] === val && S.tool !== 'erase') val = 0; else if (S.tool === 'erase') val = 0;
+  S.g[i] = painting === 'eraseforce' ? 0 : val;
+  if (painting !== 'eraseforce') painting = val === 0 ? 'eraseforce' : 'set';
+  draw();
+}
+function stopPlay() { if (playT) { clearInterval(playT); playT = null; } var b = root.querySelector('[data-s="play"]'); if (b) b.textContent = '▶ Simulate day'; }
+function bind() {
+  var touchPaint = false;
+  cv.addEventListener('touchstart', function (e) { if (!e.touches.length) return; e.preventDefault(); touchPaint = true; painting = true; lastPaint = -1; paint(e.touches[0]); }, { passive: false });
+  cv.addEventListener('touchmove', function (e) { if (!touchPaint || !e.touches.length) return; e.preventDefault(); paint(e.touches[0]); }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(function (t) { cv.addEventListener(t, function () { if (touchPaint) { touchPaint = false; painting = false; save(); } }); });
+  cv.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') return; e.preventDefault(); painting = true; lastPaint = -1; try { cv.setPointerCapture(e.pointerId); } catch (_) {} paint(e); });
+  cv.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; if (painting) { e.preventDefault(); paint(e); } });
+  ['pointerup', 'pointercancel'].forEach(function (t) { cv.addEventListener(t, function () { if (painting) { painting = false; save(); } }); });
+  root.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-tool')) S.tool = b.getAttribute('data-tool');
+    else if (b.hasAttribute('data-wh')) { S.wh = +b.getAttribute('data-wh'); S.tool = 'wall'; }
+    else if (b.hasAttribute('data-scale')) S.scale = +b.getAttribute('data-scale');
+    else if (b.hasAttribute('data-n')) { var n2 = +b.getAttribute('data-n'); if (n2 !== N) resize(n2); }
+    else if (b.getAttribute('data-s') === 'help') S.help = !S.help;
+    else if (b.hasAttribute('data-north')) S.north = +b.getAttribute('data-north');
+    else if (b.hasAttribute('data-day')) {
+      var d = b.getAttribute('data-day'), y = new Date().getFullYear(), south = S.lat < 0;
+      if (d === 'hoy') S.date = today();
+      else if (d === 'verano') S.date = y + (south ? '-12-21' : '-06-21');
+      else if (d === 'invierno') S.date = y + (south ? '-06-21' : '-12-21');
+      else S.date = y + '-03-20';
+    } else {
+      var s = b.getAttribute('data-s');
+      if (s === 'back') { stopPlay(); location.hash = '#/'; return; }
+      if (s === 'clear') { if (confirm('Clear the whole grid?')) S.g = blank(); }
+      if (s === 'example') example();
+      if (s === 'nums') S.nums = !S.nums;
+      if (s === 'play') {
+        if (playT) { stopPlay(); save(); } else { b.textContent = '⏸ Stop'; if (S.time >= 21) S.time = 5; playT = setInterval(function () { S.time = Math.round((S.time + 0.25) * 4) / 4; if (S.time > 21) S.time = 5; document.getElementById('s-time').value = S.time; draw(); }, 125); }
+        return;
+      }
+      if (s === 'find') { find(); return; }
+    }
+    save(); syncInputs(); draw();
+  });
+  root.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.id === 's-time') { S.time = +t.value; stopPlay(); }
+    else if (t.id === 's-north') S.north = +t.value;
+    else if (t.id === 's-lat') { var v = parseFloat(t.value); if (isFinite(v) && v >= -90 && v <= 90) S.lat = v; else return; }
+    else if (t.id === 's-date') { if (t.value) S.date = t.value; else return; }
+    else return;
+    save(); syncInputs(); draw();
+  });
+}
+function depthOk() { try { return history.state && history.state.d > 0; } catch (_) { return false; } }
+function find() {
+  var q = document.getElementById('s-city').value.trim(); if (!q) return;
+  fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=1&language=en')
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      var g = j && j.results && j.results[0]; if (!g) { alert('City not found. You can type the latitude by hand.'); return; }
+      S.lat = Math.round(g.latitude * 100) / 100; S.city = g.name + (g.admin1 ? ', ' + g.admin1 : '') + (g.country ? ', ' + g.country : '');
+      save(); syncInputs(); draw();
+    }).catch(function () { alert('Could not search for the city (offline?). You can type the latitude by hand.'); });
+}
+/* ---- routing ---- */
+function nb34Top() { var sc = root.querySelector('.nb34-scroll'); (sc || root).scrollTop = 0; }
+function nb34Split() { var hd = root.querySelector(':scope > .hd'); if (!hd || root.querySelector(':scope > .nb34-scroll')) return; var sc = document.createElement('div'); sc.className = 'nb34-scroll'; Array.prototype.slice.call(root.childNodes).forEach(function (n) { if (n !== hd) sc.appendChild(n); }); root.appendChild(sc); }
+function isSol() { return /^#\/sol\/?$/.test(location.hash); }
+function show() {
+  if (!root.firstChild) { load(); build(); }
+  root.hidden = false; document.body.classList.add('nb34-on'); nb34Top(); requestAnimationFrame(function () { nb34Top(); }); setTimeout(function () { if (isSol()) nb34Top(); }, 80); syncInputs(); draw();
+}
+function hide() { if (!root.hidden) { stopPlay(); root.hidden = true; document.body.classList.remove('nb34-on'); } }
+function check() { if (isSol()) setTimeout(show, 0); else hide(); }
+window.addEventListener('hashchange', check);
+window.addEventListener('load', check);
+check();
+/* entry button on the home top bar */
+function addBtn() {
+  if (!/^#\/?$/.test(location.hash || '#/')) return;
+  var tb = document.querySelector('#app .topbar'); if (!tb || tb.querySelector('.nb34btn')) return;
+  var a = document.createElement('a'); a.className = 'nb34btn iconbtn'; a.href = '#/sol'; a.textContent = '☀️ Sun'; a.setAttribute('aria-label', 'Sun Map');
+  a.style.cssText = 'display:inline-flex;align-items:center;text-decoration:none;font-size:13px;white-space:nowrap;padding:0 8px;width:auto';
+  var bug = tb.querySelector('.bugbtn'); if (bug) bug.before(a); else tb.appendChild(a);
+}
+new MutationObserver(addBtn).observe(document.getElementById('app'), { childList: true, subtree: true });
+window.addEventListener('hashchange', function () { setTimeout(addBtn, 0); });
+addBtn();
+})();
+</script>
 </body>
 </html>
