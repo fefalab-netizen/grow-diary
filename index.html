@@ -25,7 +25,7 @@
 [data-stage=flower]{--ac:#a77bff;--acrgb:167,123,255;--on:#0d0620}
 [data-stage=harvest]{--ac:#ffb23e;--acrgb:255,178,62;--on:#1b0f00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{height:100%;overflow:hidden;background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;color:var(--ink);font:16px/1.4 var(--sans);min-height:100vh;min-height:100dvh;overflow:hidden}
 body::before{content:"";position:fixed;inset:-8%;z-index:-3;pointer-events:none;
   background:
@@ -124,7 +124,7 @@ h1,h2,h3,p{margin:0}
 .dock .newp{margin-left:auto;min-height:50px;padding:0 24px;border-radius:12px;border:0;background:var(--ac);color:var(--on);font:700 16px var(--mono);display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
 
 /* plant hero */
-.hero{position:relative;margin:-66px -18px 0;min-height:372px;padding:0 18px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
+.hero{position:relative;margin:0 -18px 0;min-height:372px;padding:0 18px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;isolation:isolate}
 .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;-webkit-mask-image:linear-gradient(#000 52%,transparent 96%);mask-image:linear-gradient(#000 52%,transparent 96%)}
 .hero-img.ph{display:flex;align-items:center;justify-content:center;color:rgba(var(--acrgb),.4);background:radial-gradient(70% 60% at 60% 30%,rgba(var(--acrgb),.28),transparent 70%)}
 .hero-img.ph .ico{width:150px;height:150px;stroke-width:.9}
@@ -606,6 +606,13 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .phe-rs{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ac);font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:underline;text-underline-offset:3px}
 @media (max-height:600px){.phe-top{height:48px}.phe-panel{padding-top:8px}.phe-tool{margin-top:6px;min-height:44px}.phe-info{margin-top:4px}}
 /* photo-editor:css:end */
+
+/* nb37: header outside the scroll area */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#app>.topbar{flex:0 0 auto;position:relative;top:auto;margin:0;z-index:12}
+#app>.app-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:12px 18px calc(132px + env(safe-area-inset-bottom))}
+#app>.app-scroll>.hero{margin-top:0}
 </style>
 <style id="nb26css">
 .nb33-card .nb28-ico{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:12px;background:rgba(var(--acrgb),.12)}
@@ -1154,10 +1161,10 @@ function selectRoom(id) {
   nav = $('.rooms'); if (nav) { nav.scrollLeft = sx; var on = $('.rchip.on', nav); if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
 }
 function redraw() {
-  var nav = $('.rooms'), sx = nav ? nav.scrollLeft : 0, y = (app.scrollTop || 0);
+  var nav = $('.rooms'), sx = nav ? nav.scrollLeft : 0, y = (appScroll().scrollTop || 0);
   renderBase(curBase || 'home', false);
   nav = $('.rooms'); if (nav) nav.scrollLeft = sx;
-  app.scrollTop = y;
+  appScroll().scrollTop = y;
   if (sheetEl.classList.contains('open')) document.body.classList.add('noscroll');
 }
 function gardenSheet() {
@@ -1328,10 +1335,26 @@ function route() {
   closeOverlay(true);
   var key = a === 'plant' ? 'plant:' + id + ':' + (parts[2] === 'gallery' ? 'gallery' : 'diary') : a === 'new' ? 'new' : a === 'edit' ? 'edit:' + id : a === 'log' ? 'log:' + id : a === 'archive' ? 'archive' : a === 'inbox' ? 'inbox' : a === 'ref' ? 'ref:' + id : 'home';
   if (key === curKey) return;
-  scrollMem[curKey] = (app.scrollTop || 0);
+  scrollMem[curKey] = (appScroll().scrollTop || 0);
   var prev = curKey; curKey = key;
-  var go = function () { renderBase(key, true); var sy = scrollMem[key] || 0; app.scrollTop = sy; requestAnimationFrame(function () { app.scrollTop = sy; }); setTimeout(function () { app.scrollTop = sy; }, 80); }; /* nb35: re-assert scroll after iOS settles */
+  var go = function () { renderBase(key, true); var sy = scrollMem[key] || 0; appScroll().scrollTop = sy; requestAnimationFrame(function () { appScroll().scrollTop = sy; }); setTimeout(function () { appScroll().scrollTop = sy; }, 80); }; /* nb35: re-assert scroll after iOS settles */
   if (prev) swap(go); else go();
+}
+
+/* nb37: keep .topbar physically above a separate .app-scroll container */
+function appScroll() { return (app && app.querySelector(':scope > .app-scroll')) || app; }
+function nb37Split() {
+  if (!app) return;
+  var kids = Array.prototype.slice.call(app.children), tb = null, host = null;
+  for (var i = 0; i < kids.length; i++) {
+    var k = kids[i];
+    if (k.classList.contains('topbar')) { tb = k; break; }
+    if (k.classList.contains('nb33-page')) { var t2 = k.querySelector(':scope > .topbar'); if (t2) { tb = t2; host = k; } break; }
+  }
+  if (tb && host) app.insertBefore(tb, host);
+  var sc = document.createElement('div'); sc.className = 'app-scroll';
+  Array.prototype.slice.call(app.childNodes).forEach(function (n) { if (n !== tb) sc.appendChild(n); });
+  app.appendChild(sc);
 }
 function renderBase(key, animate) {
   curBase = key;
@@ -1348,8 +1371,9 @@ function renderBase(key, animate) {
   else if (p[0] === 'ref') ok = viewRef(p[1]);
   if (ok === false) { toast('That plant was not found.', true); curKey = ''; goReplace('#/'); return; }
   app.className = animate ? 'anim' : '';
+  nb37Split();
 }
-function refresh() { var y = (app.scrollTop || 0); renderBase(curBase || 'home', false); app.scrollTop = y; }
+function refresh() { var y = (appScroll().scrollTop || 0); renderBase(curBase || 'home', false); appScroll().scrollTop = y; }
 window.addEventListener('hashchange', route);
 
 /* ---------- views: home ---------- */
@@ -3049,7 +3073,7 @@ var GAME = window.GAME = (function () {
     if (!built) build();
     if (isOpen) return;
     focusBack = document.activeElement;
-    scroll0 = (app.scrollTop || 0) || 0; ovf0 = document.documentElement.style.overflow;
+    scroll0 = (appScroll().scrollTop || 0) || 0; ovf0 = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     isOpen = true; window.GAME_ON = true; root.classList.add('open'); fxNotify();
     paused = false; st = 'start'; plants = []; pests = []; parts = []; pops = []; nugs = []; newJar = null; rooms = [null]; queue = [];
@@ -3060,7 +3084,7 @@ var GAME = window.GAME = (function () {
     if (!isOpen) return;
     isOpen = false; stop(); root.classList.remove('open'); paused = false;
     pests = []; parts = []; pops = []; nugs = []; plants = []; st = 'start'; armed = null; trayCache = ''; if (trayEl) trayEl.classList.remove('show');
-    document.documentElement.style.overflow = ovf0; app.scrollTop = scroll0;
+    document.documentElement.style.overflow = ovf0; appScroll().scrollTop = scroll0;
     window.GAME_ON = false; fxNotify();
     if (focusBack && focusBack.focus && focusBack.isConnected) try { focusBack.focus({ preventScroll: true }); } catch (e) {}
   }
@@ -6242,7 +6266,7 @@ var NEON = [[255, 48, 200], [0, 230, 255], [180, 70, 255], [180, 255, 40], [255,
 var NSV = 'http://www.w3.org/2000/svg';
 
 /* ---------- page-wide passive input bus ---------- */
-var subs = [], lastX = innerWidth / 2, lastY = innerHeight / 2, lastSY = (app.scrollTop || 0) || 0, lastTouchT = 0, o = { passive: true, capture: true };
+var subs = [], lastX = innerWidth / 2, lastY = innerHeight / 2, lastSY = ((document.querySelector('.app-scroll') || document.getElementById('app')).scrollTop || 0) || 0, lastTouchT = 0, o = { passive: true, capture: true };
 function emit(e) { if (window.GAME_ON) return; for (var i = 0; i < subs.length; i++) { try { subs[i](e); } catch (_) {} } }
 addEventListener('pointerdown', function (e) { lastX = e.clientX; lastY = e.clientY; emit({ type: 'down', x: lastX, y: lastY, dx: 0, dy: 0 }); }, o);
 addEventListener('pointermove', function (e) {
@@ -6258,7 +6282,7 @@ addEventListener('touchmove', function (e) {
   emit({ type: 'move', x: lastX, y: lastY, dx: dx, dy: dy });
 }, o);
 addEventListener('scroll', function () {
-  var d = ((app.scrollTop || 0) || 0) - lastSY; lastSY = (app.scrollTop || 0) || 0; if (!d) return;
+  var d = (((document.querySelector('.app-scroll') || document.getElementById('app')).scrollTop || 0) || 0) - lastSY; lastSY = ((document.querySelector('.app-scroll') || document.getElementById('app')).scrollTop || 0) || 0; if (!d) return;
   if (performance.now() - lastTouchT < 80) return;
   emit({ type: 'scroll', x: lastX, y: lastY, dx: 0, dy: -d });
 }, o);
