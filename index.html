@@ -6672,7 +6672,7 @@ body.nb34-on #app{display:none}
 (function () {
 'use strict';
 var KEY = 'growDiary.gardenSun', N = 20, RAD = Math.PI / 180;
-var S = { g: null, scale: 1, north: 0, lat: 42.44, city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 20, help: true };
+var S = { g: null, scale: 1, north: 0, lat: 42.44, lon: -123.33, tz: 'America/Los_Angeles', city: 'Grants Pass, OR', date: '', time: 12, tool: 'plot', wh: 3, nums: true, n: 20, help: true };
 function blank() { var a = []; for (var i = 0; i < N * N; i++) a.push(0); return a; }
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function load() {
@@ -6683,6 +6683,7 @@ function load() {
     } } catch (_) {}
   if (!S.g) { S.g = blank(); example(); }
   if (!S.date) S.date = today();
+  if (S.lon === undefined || S.tz === undefined) { if (S.lat === 42.44 && (!S.city || S.city === 'Grants Pass, OR')) { S.lon = -123.33; S.tz = 'America/Los_Angeles'; } else { S.lon = null; S.tz = ''; } }
 }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
 function resize(n2) {
@@ -6706,8 +6707,28 @@ function example() {
 /* ---- solar position ---- */
 function dayOfYear(ds) { var p = ds.split('-').map(Number); var d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return Math.round((d - Date.UTC(p[0], 0, 1)) / 86400000) + 1; }
 function decl(n) { return 23.44 * Math.sin(2 * Math.PI * (284 + n) / 365); }
-function sunPos(lat, ds, hour) {
-  var phi = lat * RAD, dl = decl(dayOfYear(ds)) * RAD, H = 15 * (hour - 12) * RAD;
+function tzOffsetMin(tz, ds) {
+  if (!tz) return null;
+  try {
+    var p = ds.split('-').map(Number);
+    var probe = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12, 0, 0));
+    var parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(probe);
+    var m = {}; parts.forEach(function (x) { m[x.type] = +x.value; });
+    var localUtc = Date.UTC(m.year, m.month - 1, m.day, m.hour, m.minute);
+    return Math.round((localUtc - probe.getTime()) / 60000);
+  } catch (_) { return null; }
+}
+function sunPos(lat, ds, hour, lon, tz) {
+  var phi = lat * RAD, n = dayOfYear(ds);
+  var gamma = (2 * Math.PI / 365) * (n - 1 + (hour - 12) / 24);
+  var eqtime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma) - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+  var dl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma) - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma) - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+  var tzMin = (lon != null && tz) ? tzOffsetMin(tz, ds) : null, H;
+  if (tzMin != null) { var tst = hour * 60 + eqtime + 4 * lon - tzMin; H = (tst / 4 - 180) * RAD; }
+  else H = 15 * (hour - 12) * RAD;
   var s = Math.sin(phi) * Math.sin(dl) + Math.cos(phi) * Math.cos(dl) * Math.cos(H);
   var el = Math.asin(Math.max(-1, Math.min(1, s)));
   var az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dl) * Math.cos(phi)) / RAD + 180;
@@ -6733,8 +6754,8 @@ function dayHours(sun0) {
   var hrs = [], plots = [];
   for (var i = 0; i < N * N; i++) if (S.g[i] === 1) plots.push(i);
   var res = {}; plots.forEach(function (p) { res[p] = 0; });
-  for (var k = 0; k < 32; k++) {
-    var t = 5 + k * 0.5 + 0.25, sp = sunPos(S.lat, S.date, t);
+  for (var k = 0; k < 37; k++) {
+    var t = 4 + k * 0.5 + 0.25, sp = sunPos(S.lat, S.date, t, S.lon, S.tz);
     if (sp.el <= 0) continue;
     plots.forEach(function (p) { if (!shaded(p, sp)) res[p] += 0.5; });
   }
@@ -6760,7 +6781,7 @@ function build() {
   h += '<div class="row"><input type="range" id="s-north" min="0" max="359" step="1" aria-label="North degrees"><span class="lbl" id="s-northv"></span></div>';
   h += '<div class="row"><input type="text" id="s-city" placeholder="City" aria-label="City"><button type="button" data-s="find">Search</button><span class="lbl">Latitude</span><input type="number" id="s-lat" step="0.01" min="-90" max="90" aria-label="Latitud"></div>';
   h += '<div class="row"><input type="date" id="s-date" aria-label="Fecha"><button type="button" data-day="hoy">Today</button><button type="button" data-day="verano">Summer</button><button type="button" data-day="invierno">Winter</button><button type="button" data-day="equi">Equinox</button></div>';
-  h += '<div class="row"><span class="lbl" id="s-tv"></span><input type="range" id="s-time" min="5" max="21" step="0.25" aria-label="Time"><button type="button" data-s="play">▶ Simulate day</button></div>';
+  h += '<div class="row"><span class="lbl" id="s-tv"></span><input type="range" id="s-time" min="4" max="22" step="0.25" aria-label="Time"><button type="button" data-s="play">▶ Simulate day</button></div>';
   h += '<div class="info" id="s-info"></div>';
   h += '<div class="row"><button type="button" data-s="nums">🔢 Sun hours on each square</button></div>';
   h += '<div class="sum" id="s-sum"></div>';
@@ -6787,7 +6808,7 @@ function syncInputs() {
   root.querySelector('.hd [data-s="help"]').classList.toggle('on', !!S.help);
 }
 function draw() {
-  var W = cvPx(); if (cv.width !== W) { cv.width = W; cv.height = W; } var cs = W / N, sun = sunPos(S.lat, S.date, S.time), v = sunVec(sun.az), hrs = dayHours();
+  var W = cvPx(); if (cv.width !== W) { cv.width = W; cv.height = W; } var cs = W / N, sun = sunPos(S.lat, S.date, S.time, S.lon, S.tz), v = sunVec(sun.az), hrs = dayHours();
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = '#1a261f'; ctx.fillRect(0, 0, W, W);
   /* shadows: each obstacle cell projected opposite the sun */
@@ -6899,7 +6920,7 @@ function bind() {
       if (s === 'example') example();
       if (s === 'nums') S.nums = !S.nums;
       if (s === 'play') {
-        if (playT) { stopPlay(); save(); } else { b.textContent = '⏸ Stop'; if (S.time >= 21) S.time = 5; playT = setInterval(function () { S.time = Math.round((S.time + 0.25) * 4) / 4; if (S.time > 21) S.time = 5; document.getElementById('s-time').value = S.time; draw(); }, 125); }
+        if (playT) { stopPlay(); save(); } else { b.textContent = '⏸ Stop'; if (S.time >= 22 || S.time < 4) S.time = 4; playT = setInterval(function () { S.time = Math.round((S.time + 0.25) * 4) / 4; if (S.time > 22) S.time = 4; document.getElementById('s-time').value = S.time; draw(); }, 125); }
         return;
       }
       if (s === 'find') { find(); return; }
@@ -6910,7 +6931,7 @@ function bind() {
     var t = e.target;
     if (t.id === 's-time') { S.time = +t.value; stopPlay(); }
     else if (t.id === 's-north') S.north = +t.value;
-    else if (t.id === 's-lat') { var v = parseFloat(t.value); if (isFinite(v) && v >= -90 && v <= 90) S.lat = v; else return; }
+    else if (t.id === 's-lat') { var v = parseFloat(t.value); if (isFinite(v) && v >= -90 && v <= 90) { S.lat = v; S.lon = null; S.tz = ''; S.city = ''; } else return; }
     else if (t.id === 's-date') { if (t.value) S.date = t.value; else return; }
     else return;
     save(); syncInputs(); draw();
@@ -6923,7 +6944,7 @@ function find() {
     .then(function (r) { return r.json(); })
     .then(function (j) {
       var g = j && j.results && j.results[0]; if (!g) { alert('City not found. You can type the latitude by hand.'); return; }
-      S.lat = Math.round(g.latitude * 100) / 100; S.city = g.name + (g.admin1 ? ', ' + g.admin1 : '') + (g.country ? ', ' + g.country : '');
+      S.lat = Math.round(g.latitude * 100) / 100; S.lon = isFinite(g.longitude) ? Math.round(g.longitude * 1000) / 1000 : null; S.tz = g.timezone || ''; S.city = g.name + (g.admin1 ? ', ' + g.admin1 : '') + (g.country ? ', ' + g.country : '');
       save(); syncInputs(); draw();
     }).catch(function () { alert('Could not search for the city (offline?). You can type the latitude by hand.'); });
 }
