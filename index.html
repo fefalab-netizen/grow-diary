@@ -608,6 +608,15 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 /* photo-editor:css:end */
 </style>
 <style id="nb26css">
+.nb33-card .nb28-ico{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:12px;background:rgba(var(--acrgb),.12)}
+.nb33-list{display:flex;flex-direction:column;gap:8px;margin:4px 0 6px}
+.nb33-row{border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.nb33-row b{display:block;font:600 14px/1.35 var(--sans);margin-bottom:5px}
+.nb33-nums{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:5px}
+.nb33-nums span{font:600 12px/1.3 var(--mono);padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.06)}
+.nb33-nums span.p{background:rgba(240,200,60,.18);color:#f2d66a}
+.nb33-row p{margin:0;font:400 13.5px/1.45 var(--sans);color:var(--dim)}
+
 .nb28-card .nb28-ico{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-size:30px;border-radius:12px;background:rgba(var(--acrgb),.12)}
 .nb28-tbl{width:100%;border-collapse:collapse;font:500 12.5px/1.35 var(--sans);margin:4px 0 6px}
 .nb28-tbl th{font:700 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:left;padding:4px 5px}
@@ -2761,6 +2770,7 @@ function viewRef(k) {
   var h = '';
   if (k) {
     if (k === 'vpd') return nb28Page();
+    if (k === 'light') return nb33Page();
     var r = refOf(k); if (!r) return false;
     h += '<div class="topbar"><a class="iconbtn round" href="#/ref" data-act="back" data-fb="#/ref" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
     h += '<header class="refhd">' + sprHTML(k, 'lg') + '<div><span class="badge line">' + esc(TX2.cat[r.cat]) + '</span><h1 class="ftitle">' + esc(r.name) + '</h1>' + (r.aka ? '<p class="pmeta">' + esc(r.aka) + '</p>' : '') + '</div></header>';
@@ -2774,7 +2784,7 @@ function viewRef(k) {
     h += '<div class="topbar"><a class="iconbtn round" href="#/" data-act="back" data-fb="#/" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
     h += '<h1 class="ftitle">' + esc(TX2.refTitle) + '</h1><p class="hint">' + esc(TX2.refIntro) + '</p><label class="f"><span class="sr">' + esc(TX2.search) + '</span><input type="search" id="refq" placeholder="' + esc(TX2.searchPh) + '" autocomplete="off"></label>';
     h += '<div class="seg refcats" id="refcats">' + ['all'].concat(ISS_CATS).map(function (c) { return '<button type="button" data-c="' + c + '" class="' + (c === refCat ? 'on' : '') + '">' + esc(c === 'all' ? TX2.allCats : TX2.catShort[c]) + '</button>'; }).join('') + '</div>';
-    h += '<ul class="reflist" id="reflist">' + nb28Card() + REF.map(function (r) { return '<li data-cat="' + r.cat + '" data-text="' + esc(refText(r)) + '"><a href="#/ref/' + esc(r.k) + '">' + sprHTML(r.k, 'md', true) + '<span><b>' + esc(r.name) + '</b><small>' + esc(TX2.cat[r.cat]) + '</small></span></a></li>'; }).join('') + '</ul><p class="mute" id="refnone" hidden>' + esc(TX2.noMatch) + '</p><p class="legal">' + esc(TX2.refLegal) + '</p>';
+    h += '<ul class="reflist" id="reflist">' + nb28Card() + nb33Card() + REF.map(function (r) { return '<li data-cat="' + r.cat + '" data-text="' + esc(refText(r)) + '"><a href="#/ref/' + esc(r.k) + '">' + sprHTML(r.k, 'md', true) + '<span><b>' + esc(r.name) + '</b><small>' + esc(TX2.cat[r.cat]) + '</small></span></a></li>'; }).join('') + '</ul><p class="mute" id="refnone" hidden>' + esc(TX2.noMatch) + '</p><p class="legal">' + esc(TX2.refLegal) + '</p>';
   }
   app.innerHTML = h; sprPaint();
   if (!k) {
@@ -4627,6 +4637,27 @@ function nb28Page() {
   h += '<section class="refsec"><h2 class="sec">' + esc(NB28.indoor) + '</h2><ul class="nb28-ul">' + NB28.indoorL.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></section>';
   h += '<section class="refsec"><h2 class="sec">' + esc(NB28.outdoor) + '</h2><ul class="nb28-ul">' + NB28.outdoorL.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>';
   h += '<p class="warnbox"><b>' + esc(NB28.tip) + ':</b> ' + esc(NB28.tipP) + '</p>';
+  app.innerHTML = h;
+  return true;
+}
+
+
+/* nb33: Light (Lux, PPFD & DLI) guide in Reference */
+var NB33 = {"title": "Light: Lux, PPFD & DLI", "short": "Environment · guide", "kw": "light luz lux ppfd dli par sun sunlight led hps bugbee", "why": "Why plants need usable light", "whyP": ["Plants only use light in the 400–700 nm range (PAR), the wavelengths that drive photosynthesis. <b>PPFD</b> (µmol/m²/s) counts how many of those light particles reach each square meter of leaves every second. Think of it as how fast light \"rains\" on the leaves.", "<b>Lux</b> measures brightness as human eyes see it. Our eyes are most sensitive to yellow-green light, which plants use less, so a lux reading from a phone app can be misleading, especially under HPS or colored LEDs.", "<b>DLI</b> (daily light integral, mol/m²/day) is the total daily \"rain\": <b>DLI = PPFD × hours of light × 0.0036</b>. For example, 600 PPFD for 12 hours gives a DLI of about 26."], "credit": "These practical ways of measuring light for plants come largely from the work of <b>Dr. Bruce Bugbee</b> (Crop Physiology Lab, Utah State University) and <b>Apogee Instruments</b>.", "cmp": "Light sources compared", "cSrc": "Source", "cLux": "Lux", "cPpfd": "PPFD", "cUse": "Good for", "rows": [["Direct sunlight (midday)", "80,000–100,000+", "1,500–2,000", "Full outdoor growth and heavy flowering (summer DLI up to ~60)"], ["Outdoor wall / building shade (open sky)", "10,000–25,000", "185–460", "Seedlings and moderate veg; light for dense buds"], ["Outdoor tree shade (under foliage)", "2,000–10,000", "35–185", "Too weak for flowering: the tree leaves already absorbed the red/blue PAR light"], ["Indoor indirect light (bright room)", "200–2,000", "4–35", "Survival only; won't grow strong plants. A bright windowsill reaches ~5,000–15,000 lux / 90–280 PPFD"], ["30 W LED (~30 cm / 12 in, 1 small plant)", "10,000–20,000", "150–300", "Clones and seedlings; underpowered for veg/flower"], ["40 W LED (~30 cm / 12 in, 1 small plant)", "14,000–27,000", "200–400", "Seedlings and early veg; light for full flowering"], ["400 W HPS (~45 cm / 18 in, ~1×1 m tent)", "35,000–55,000", "450–700", "Solid veg and flowering"]], "conv": "Lux to PPFD", "convP": "To estimate PPFD from a lux reading, divide lux by these Apogee conversion factors:", "convL": ["<b>Sunlight:</b> divide by 54", "<b>White LED:</b> divide by ~67", "<b>HPS:</b> divide by ~82. HPS looks brighter in lux because it is heavy on yellow."], "convEx": "Example: 30,000 lux of sunlight ≈ 555 PPFD (30,000 ÷ 54).", "aim": "PPFD targets by stage", "stages": [["🌱 Seedlings / clones", "100–300 PPFD", "y"], ["🌿 Vegetative", "400–600 PPFD", "g"], ["🌸 Flowering", "600–1,000+ PPFD", "g"]], "aimP": "Go above 1,000 PPFD in flower only when water, nutrients, and CO₂ are dialed in.", "tip": "Tip", "tipP": "Measure at the top of the canopy, where the newest leaves are. Use these numbers as a guide and let how the plants look have the final say."};
+function nb33Card() {
+  return '<li class="nb33-card" data-cat="env" data-text="' + esc((NB33.title + ' ' + NB33.kw).toLowerCase()) + '"><a href="#/ref/light"><span class="nb28-ico" aria-hidden="true">☀️</span><span><b>' + esc(NB33.title) + '</b><small>' + esc(NB33.short) + '</small></span></a></li>';
+}
+function nb33Page() {
+  var h = '<div class="topbar"><a class="iconbtn round" href="#/ref" data-act="back" data-fb="#/ref" aria-label="' + esc(TX.back) + '">' + ico('back') + '</a><span class="eyebrow">' + esc(TX2.reference) + '</span><span style="width:46px"></span></div>';
+  h += '<header class="refhd"><span class="nb28-ico" aria-hidden="true">☀️</span><div><span class="badge line">' + esc(TX2.cat.env) + '</span><h1 class="ftitle">' + esc(NB33.title) + '</h1></div></header>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB33.why) + '</h2>' + NB33.whyP.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '<p class="hint">' + NB33.credit + '</p></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB33.cmp) + '</h2><div class="nb33-list" role="table">' + NB33.rows.map(function (r) {
+    return '<div class="nb33-row" role="row"><b>' + esc(r[0]) + '</b><div class="nb33-nums"><span>' + esc(NB33.cLux) + ' ' + esc(r[1]) + '</span><span class="p">' + esc(r[2]) + ' ' + esc(NB33.cPpfd) + '</span></div><p>' + esc(r[3]) + '</p></div>';
+  }).join('') + '</div></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB33.conv) + '</h2><p>' + esc(NB33.convP) + '</p><ul class="nb28-ul">' + NB33.convL.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul><p class="hint">' + esc(NB33.convEx) + '</p></section>';
+  h += '<section class="refsec"><h2 class="sec">' + esc(NB33.aim) + '</h2><table class="nb28-tbl"><tbody>' +
+    NB33.stages.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td class="v"><span class="nb27-v ' + r[2] + '">' + esc(r[1]) + '</span></td></tr>'; }).join('') + '</tbody></table><p class="hint">' + esc(NB33.aimP) + '</p></section>';
+  h += '<p class="warnbox"><b>' + esc(NB33.tip) + ':</b> ' + esc(NB33.tipP) + '</p>';
   app.innerHTML = h;
   return true;
 }
