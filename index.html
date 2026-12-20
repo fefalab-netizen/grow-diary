@@ -26,7 +26,7 @@
 [data-stage=harvest]{--ac:#ffb23e;--acrgb:255,178,62;--on:#1b0f00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:16px/1.4 var(--sans);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+body{margin:0;color:var(--ink);font:16px/1.4 var(--sans);min-height:100vh;min-height:100dvh;overflow-x:clip}
 body::before{content:"";position:fixed;inset:-8%;z-index:-3;pointer-events:none;
   background:
     conic-gradient(from 210deg at 48% 42%,rgba(255,50,200,.34),rgba(0,230,255,.26),rgba(167,123,255,.32),rgba(196,240,46,.24),rgba(255,178,62,.28),rgba(255,50,200,.34)),
@@ -52,7 +52,7 @@ h1,h2,h3,p{margin:0}
 #app{position:relative;max-width:720px;margin:0 auto;padding:0 18px calc(132px + env(safe-area-inset-bottom))}
 
 /* top bar (glass) */
-.topbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;
+.topbar{position:relative;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin:0 -18px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
   background:linear-gradient(rgba(6,10,7,.42),rgba(6,10,7,.1));-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 .eyebrow{display:inline-block;font:700 13px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ac)}
@@ -616,7 +616,6 @@ details.itl li{margin:0 0 8px;padding-left:8px;font:500 13px/1.6 var(--sans)}det
 .nb33-nums span{font:600 12px/1.3 var(--mono);padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.06)}
 .nb33-nums span.p{background:rgba(240,200,60,.18);color:#f2d66a}
 .nb33-row p{margin:0;font:400 13.5px/1.45 var(--sans);color:var(--dim)}
-.nb33-page .refhd{padding-top:calc(64px + env(safe-area-inset-top))}
 .nb33-page .refsec p,.nb33-page .nb28-ul li{font-weight:500}
 .nb33-page .hint,.nb33-page .nb33-row p{color:#000;font-weight:550}
 
@@ -1331,7 +1330,7 @@ function route() {
   if (key === curKey) return;
   scrollMem[curKey] = window.scrollY;
   var prev = curKey; curKey = key;
-  var go = function () { renderBase(key, true); window.scrollTo(0, scrollMem[key] || 0); };
+  var go = function () { renderBase(key, true); var sy = scrollMem[key] || 0; window.scrollTo(0, sy); requestAnimationFrame(function () { window.scrollTo(0, sy); }); setTimeout(function () { window.scrollTo(0, sy); }, 80); }; /* nb35: re-assert scroll after iOS settles */
   if (prev) swap(go); else go();
 }
 function renderBase(key, animate) {
