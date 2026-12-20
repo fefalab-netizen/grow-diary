@@ -6661,7 +6661,11 @@ body.nb34-on #app{display:none}
 #nb34 .sum{background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:13px}
 #nb34 input[type=range]{flex:1;min-width:140px;padding:0}
 #nb34 input[type=number]{width:90px}
-.nb34btn{margin-left:6px}
+.nb34btn{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;border:1px solid rgba(255,220,180,.55);background:radial-gradient(circle at 34% 30%,#ffc27a 0,#ff8a1f 55%,#e25c00 100%);box-shadow:0 0 0 3px rgba(255,138,31,.16),0 0 14px rgba(255,138,31,.55);-webkit-tap-highlight-color:transparent}
+.nb34btn + .bugbtn{margin-left:8px}
+.nb34btn svg{display:block;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(90,30,0,.45))}
+.nb34btn:active{transform:scale(.92)}
+.nb34btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 <div id="nb34" hidden></div>
 <script id="nb34js">
@@ -6940,8 +6944,7 @@ check();
 function addBtn() {
   if (!/^#\/?$/.test(location.hash || '#/')) return;
   var tb = document.querySelector('#app .topbar'); if (!tb || tb.querySelector('.nb34btn')) return;
-  var a = document.createElement('a'); a.className = 'nb34btn iconbtn'; a.href = '#/sol'; a.textContent = '☀️ Sun'; a.setAttribute('aria-label', 'Sun Map');
-  a.style.cssText = 'display:inline-flex;align-items:center;text-decoration:none;font-size:13px;white-space:nowrap;padding:0 8px;width:auto';
+  var a = document.createElement('a'); a.className = 'nb34btn'; a.href = '#/sol'; a.innerHTML = '<svg viewBox="0 0 16 16" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="7" y="0" width="2" height="1" fill="#fff1a8"/><rect x="3" y="1" width="1" height="1" fill="#fff1a8"/><rect x="12" y="1" width="1" height="1" fill="#fff1a8"/><rect x="5" y="2" width="6" height="1" fill="#ffe14a"/><rect x="4" y="3" width="2" height="1" fill="#ffe14a"/><rect x="6" y="3" width="2" height="1" fill="#fffbe0"/><rect x="8" y="3" width="4" height="1" fill="#ffe14a"/><rect x="2" y="4" width="1" height="1" fill="#fff1a8"/><rect x="3" y="4" width="2" height="1" fill="#ffe14a"/><rect x="5" y="4" width="2" height="1" fill="#fffbe0"/><rect x="7" y="4" width="6" height="1" fill="#ffe14a"/><rect x="13" y="4" width="1" height="1" fill="#fff1a8"/><rect x="2" y="5" width="3" height="1" fill="#ffe14a"/><rect x="5" y="5" width="2" height="1" fill="#fffbe0"/><rect x="7" y="5" width="7" height="1" fill="#ffe14a"/><rect x="14" y="5" width="1" height="1" fill="#fff1a8"/><rect x="0" y="6" width="1" height="1" fill="#fff1a8"/><rect x="2" y="6" width="12" height="1" fill="#ffe14a"/><rect x="15" y="6" width="1" height="1" fill="#fff1a8"/><rect x="0" y="7" width="1" height="1" fill="#fff1a8"/><rect x="2" y="7" width="12" height="1" fill="#ffe14a"/><rect x="15" y="7" width="1" height="1" fill="#fff1a8"/><rect x="0" y="8" width="1" height="1" fill="#fff1a8"/><rect x="2" y="8" width="12" height="1" fill="#ffe14a"/><rect x="15" y="8" width="1" height="1" fill="#fff1a8"/><rect x="0" y="9" width="1" height="1" fill="#fff1a8"/><rect x="2" y="9" width="9" height="1" fill="#ffe14a"/><rect x="11" y="9" width="1" height="1" fill="#f29a12"/><rect x="12" y="9" width="1" height="1" fill="#ffe14a"/><rect x="13" y="9" width="1" height="1" fill="#f29a12"/><rect x="15" y="9" width="1" height="1" fill="#fff1a8"/><rect x="2" y="10" width="1" height="1" fill="#fff1a8"/><rect x="3" y="10" width="8" height="1" fill="#ffe14a"/><rect x="11" y="10" width="2" height="1" fill="#f29a12"/><rect x="13" y="10" width="1" height="1" fill="#ffe14a"/><rect x="14" y="10" width="1" height="1" fill="#fff1a8"/><rect x="2" y="11" width="1" height="1" fill="#fff1a8"/><rect x="3" y="11" width="10" height="1" fill="#ffe14a"/><rect x="13" y="11" width="1" height="1" fill="#fff1a8"/><rect x="4" y="12" width="8" height="1" fill="#ffe14a"/><rect x="5" y="13" width="6" height="1" fill="#ffe14a"/><rect x="3" y="14" width="1" height="1" fill="#fff1a8"/><rect x="12" y="14" width="1" height="1" fill="#fff1a8"/><rect x="7" y="15" width="2" height="1" fill="#fff1a8"/></svg>'; a.setAttribute('aria-label', 'Sun Map'); a.title = 'Sun Map';
   var bug = tb.querySelector('.bugbtn'); if (bug) bug.before(a); else tb.appendChild(a);
 }
 new MutationObserver(addBtn).observe(document.getElementById('app'), { childList: true, subtree: true });
