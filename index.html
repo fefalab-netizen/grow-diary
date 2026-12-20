@@ -26,7 +26,7 @@
 [data-stage=harvest]{--ac:#ffb23e;--acrgb:255,178,62;--on:#1b0f00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:16px/1.4 var(--sans);min-height:100vh;min-height:100dvh;overflow-x:clip}
+body{margin:0;color:var(--ink);font:16px/1.4 var(--sans);min-height:100vh;min-height:100dvh;overflow:hidden}
 body::before{content:"";position:fixed;inset:-8%;z-index:-3;pointer-events:none;
   background:
     conic-gradient(from 210deg at 48% 42%,rgba(255,50,200,.34),rgba(0,230,255,.26),rgba(167,123,255,.32),rgba(196,240,46,.24),rgba(255,178,62,.28),rgba(255,50,200,.34)),
@@ -49,10 +49,10 @@ h1,h2,h3,p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#app{position:relative;max-width:720px;margin:0 auto;padding:0 18px calc(132px + env(safe-area-inset-bottom))}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;max-width:720px;margin:0 auto;padding:0 18px calc(132px + env(safe-area-inset-bottom))}
 
 /* top bar (glass) */
-.topbar{position:relative;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;
+.topbar{position:sticky;top:0;z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;
   margin:0 -18px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;
   background:linear-gradient(rgba(6,10,7,.42),rgba(6,10,7,.1));-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%)}
 .eyebrow{display:inline-block;font:700 13px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--ac)}
@@ -1154,10 +1154,10 @@ function selectRoom(id) {
   nav = $('.rooms'); if (nav) { nav.scrollLeft = sx; var on = $('.rchip.on', nav); if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
 }
 function redraw() {
-  var nav = $('.rooms'), sx = nav ? nav.scrollLeft : 0, y = window.scrollY;
+  var nav = $('.rooms'), sx = nav ? nav.scrollLeft : 0, y = (app.scrollTop || 0);
   renderBase(curBase || 'home', false);
   nav = $('.rooms'); if (nav) nav.scrollLeft = sx;
-  window.scrollTo(0, y);
+  app.scrollTop = y;
   if (sheetEl.classList.contains('open')) document.body.classList.add('noscroll');
 }
 function gardenSheet() {
@@ -1328,9 +1328,9 @@ function route() {
   closeOverlay(true);
   var key = a === 'plant' ? 'plant:' + id + ':' + (parts[2] === 'gallery' ? 'gallery' : 'diary') : a === 'new' ? 'new' : a === 'edit' ? 'edit:' + id : a === 'log' ? 'log:' + id : a === 'archive' ? 'archive' : a === 'inbox' ? 'inbox' : a === 'ref' ? 'ref:' + id : 'home';
   if (key === curKey) return;
-  scrollMem[curKey] = window.scrollY;
+  scrollMem[curKey] = (app.scrollTop || 0);
   var prev = curKey; curKey = key;
-  var go = function () { renderBase(key, true); var sy = scrollMem[key] || 0; window.scrollTo(0, sy); requestAnimationFrame(function () { window.scrollTo(0, sy); }); setTimeout(function () { window.scrollTo(0, sy); }, 80); }; /* nb35: re-assert scroll after iOS settles */
+  var go = function () { renderBase(key, true); var sy = scrollMem[key] || 0; app.scrollTop = sy; requestAnimationFrame(function () { app.scrollTop = sy; }); setTimeout(function () { app.scrollTop = sy; }, 80); }; /* nb35: re-assert scroll after iOS settles */
   if (prev) swap(go); else go();
 }
 function renderBase(key, animate) {
@@ -1349,7 +1349,7 @@ function renderBase(key, animate) {
   if (ok === false) { toast('That plant was not found.', true); curKey = ''; goReplace('#/'); return; }
   app.className = animate ? 'anim' : '';
 }
-function refresh() { var y = window.scrollY; renderBase(curBase || 'home', false); window.scrollTo(0, y); }
+function refresh() { var y = (app.scrollTop || 0); renderBase(curBase || 'home', false); app.scrollTop = y; }
 window.addEventListener('hashchange', route);
 
 /* ---------- views: home ---------- */
@@ -3049,7 +3049,7 @@ var GAME = window.GAME = (function () {
     if (!built) build();
     if (isOpen) return;
     focusBack = document.activeElement;
-    scroll0 = window.scrollY || 0; ovf0 = document.documentElement.style.overflow;
+    scroll0 = (app.scrollTop || 0) || 0; ovf0 = document.documentElement.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     isOpen = true; window.GAME_ON = true; root.classList.add('open'); fxNotify();
     paused = false; st = 'start'; plants = []; pests = []; parts = []; pops = []; nugs = []; newJar = null; rooms = [null]; queue = [];
@@ -3060,7 +3060,7 @@ var GAME = window.GAME = (function () {
     if (!isOpen) return;
     isOpen = false; stop(); root.classList.remove('open'); paused = false;
     pests = []; parts = []; pops = []; nugs = []; plants = []; st = 'start'; armed = null; trayCache = ''; if (trayEl) trayEl.classList.remove('show');
-    document.documentElement.style.overflow = ovf0; window.scrollTo(0, scroll0);
+    document.documentElement.style.overflow = ovf0; app.scrollTop = scroll0;
     window.GAME_ON = false; fxNotify();
     if (focusBack && focusBack.focus && focusBack.isConnected) try { focusBack.focus({ preventScroll: true }); } catch (e) {}
   }
@@ -6242,7 +6242,7 @@ var NEON = [[255, 48, 200], [0, 230, 255], [180, 70, 255], [180, 255, 40], [255,
 var NSV = 'http://www.w3.org/2000/svg';
 
 /* ---------- page-wide passive input bus ---------- */
-var subs = [], lastX = innerWidth / 2, lastY = innerHeight / 2, lastSY = window.scrollY || 0, lastTouchT = 0, o = { passive: true, capture: true };
+var subs = [], lastX = innerWidth / 2, lastY = innerHeight / 2, lastSY = (app.scrollTop || 0) || 0, lastTouchT = 0, o = { passive: true, capture: true };
 function emit(e) { if (window.GAME_ON) return; for (var i = 0; i < subs.length; i++) { try { subs[i](e); } catch (_) {} } }
 addEventListener('pointerdown', function (e) { lastX = e.clientX; lastY = e.clientY; emit({ type: 'down', x: lastX, y: lastY, dx: 0, dy: 0 }); }, o);
 addEventListener('pointermove', function (e) {
@@ -6258,7 +6258,7 @@ addEventListener('touchmove', function (e) {
   emit({ type: 'move', x: lastX, y: lastY, dx: dx, dy: dy });
 }, o);
 addEventListener('scroll', function () {
-  var d = (window.scrollY || 0) - lastSY; lastSY = window.scrollY || 0; if (!d) return;
+  var d = ((app.scrollTop || 0) || 0) - lastSY; lastSY = (app.scrollTop || 0) || 0; if (!d) return;
   if (performance.now() - lastTouchT < 80) return;
   emit({ type: 'scroll', x: lastX, y: lastY, dx: 0, dy: -d });
 }, o);
