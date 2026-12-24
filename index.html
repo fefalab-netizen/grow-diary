@@ -698,6 +698,23 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 .nb-tlp.hide .nb-tlctl,.nb-tlp.hide .nb-tlx{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.nb-tlctl,.nb-tlx{transition:none}}
 </style>
+<style id="logcompactcss">
+/* log compact: Nueva entrada / New entry form */
+.ftitle.logtitle{font-size:28px;margin:6px 0 10px}
+.form.logform{gap:9px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.form.logform label.f,.form.logform .f{gap:5px}
+.form.logform input,.form.logform select{min-height:44px;padding:9px 12px}
+.form.logform textarea{min-height:72px;padding:9px 12px}
+.form.logform .rad span{min-height:42px}
+.form.logform .btn{min-height:44px}
+.form.logform .issf select,.form.logform .issf input{margin-top:4px}
+.form.logform .issf .seg{margin:6px 0}
+.form.logform .issf .seg button{min-height:42px}
+.form.logform .status{min-height:0}
+.form.logform .status:empty{display:none}
+.dock.logsave{justify-content:flex-end;width:auto;left:auto;right:max(14px, calc(50% - 340px));transform:none;padding:8px;z-index:25}
+.dock.logsave .newp{margin-left:0;cursor:pointer}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1396,7 +1413,7 @@ function cardHTML(p, i, n) {
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
     '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div>' + cardExtras(p) + '</div></a>';
 }
-/* diary version */ var DIARY_VERSION = 'v1.0.1';
+/* diary version */ var DIARY_VERSION = 'v1.0.2';
 function viewHome() {
   document.body.removeAttribute('data-stage');
   var sel = selRoom(), rooms = sortedRooms(), all = S.plants.filter(function (q) { return !q.archived; }).sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
@@ -1693,14 +1710,14 @@ function viewLog(pid) {
   document.body.setAttribute('data-stage', p.stage);
   var pend = { photo: null };
   var h = '<div class="topbar"><a class="iconbtn round" href="#/plant/' + esc(pid) + '" data-act="back" data-fb="#/plant/' + esc(pid) + '" aria-label="Back">' + ico('back') + '</a><span class="eyebrow">' + esc(p.name) + '</span><span style="width:46px"></span></div>';
-  h += '<h1 class="ftitle">New entry</h1><form class="form" id="eform" novalidate>' +
+  h += '<h1 class="ftitle logtitle">New entry</h1><form class="form logform" id="eform" novalidate>' +
     '<label class="f">Date<input type="date" name="date" value="' + todayStr() + '"></label>' +
     '<label class="f">Note<textarea name="note" maxlength="5000" placeholder="What did you see or do today?"></textarea></label>' +
     '<div class="f">Photo<label class="btn" for="photoIn">' + ico('cam') + ' Add photo</label><input class="sr" id="photoIn" type="file" accept="image/*"><div class="pprev" id="pprev"><img alt="Photo preview"><button type="button" id="pclr" aria-label="Remove photo">' + ico('close') + '</button></div><div class="status" id="pstat"></div></div>' +
     '<div class="grid2"><label class="f">Height (cm)<input name="height" inputmode="decimal" autocomplete="off" placeholder="optional"></label><label class="f">pH<input name="ph" inputmode="decimal" autocomplete="off" placeholder="optional"></label></div>' +
     '<fieldset class="f"><legend class="sr">Feeding</legend>Feeding<div class="rad"><label><input type="radio" name="feed" value="" checked><span>None</span></label><label><input type="radio" name="feed" value="fed"><span>Fed</span></label><label><input type="radio" name="feed" value="water"><span>Water only</span></label></div></fieldset>' +
     '<label class="f">Amount or notes<input name="feedNote" maxlength="60" autocomplete="off" placeholder="e.g. 1.2 L, half strength"></label>' +
-    issFieldset() + '<button class="btn pri big" type="submit" id="esave">Save entry</button></form>';
+    issFieldset() + '</form><div class="dock pill logsave"><button class="newp" type="submit" form="eform" id="esave">' + ico('check') + ' Save entry</button></div>';
   app.innerHTML = h;
   var prev = $('#pprev'), pimg = $('img', prev), stat = $('#pstat');
   issWire(pend);
