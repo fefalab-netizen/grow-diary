@@ -416,7 +416,7 @@ select{width:100%;min-height:50px;font:17px var(--sans);color:var(--ink);backgro
 .nblock{margin-top:12px}.nblock .btn{width:100%}
 .warnbox{border:1px solid rgba(255,178,62,.6);background:rgba(255,178,62,.09);color:#ffd9a0;border-radius:12px;padding:12px;margin:10px 0;font:600 14px/1.45 var(--sans)}
 .archimg{display:block;width:100%;padding:0;border:0;background:none;border-radius:14px;overflow:hidden;margin:10px 0}.archimg img{display:block;width:100%;height:auto}
-.qlinks{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.qlinks{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 2px}.qlinks a.ql-arch{padding:0 12px;font-size:17px;letter-spacing:0;gap:5px}.qlinks .nb-batch{margin-left:auto;min-height:38px}
 .qlinks a{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(16,24,20,.42);color:var(--ink);text-decoration:none;font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .qlinks a i{font-style:normal;color:var(--ac)}
 .qlinks a.hot{border-color:#ffb23e;color:#ffb23e}
@@ -1396,7 +1396,7 @@ function cardHTML(p, i, n) {
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
     '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div>' + cardExtras(p) + '</div></a>';
 }
-/* diary version */ var DIARY_VERSION = 'v1.0.0';
+/* diary version */ var DIARY_VERSION = 'v1.0.1';
 function viewHome() {
   document.body.removeAttribute('data-stage');
   var sel = selRoom(), rooms = sortedRooms(), all = S.plants.filter(function (q) { return !q.archived; }).sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
@@ -1422,7 +1422,6 @@ function viewHome() {
       : '<a class="nb37sig todo" href="#/sol?room=' + encodeURIComponent(cr.id) + '">☀️ Link Sun Map</a>'; }
   h += homeExtras();
   nb26Room = sel;
-  h += nb26BatchBtn();
   if (!all.length) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
   else if (!n) h += '<div class="empty">' + ico('leaf') + '<h2>Nothing in “' + esc(cr.name) + '” yet</h2><p>Add a plant here, or move one in from its plant page.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
   else if (sel === 'all' && rooms.length > 1) {
@@ -2733,7 +2732,7 @@ function viewInbox() {
 /* ---- home extras ---- */
 function homeExtras() {
   var nA = S.plants.filter(function (p) { return p.archived; }).length, nI = inboxEntries().length, due = dueJars(); homeDueN = due.length;
-  var h = '<nav class="qlinks" aria-label="' + esc(TX2.moreAria) + '"><a href="#/ref">' + esc(TX2.reference) + '</a><a href="#/archive">' + esc(TX2.archive) + ' <i>' + nA + '</i></a>' + (nI ? '<a class="hot" href="#/inbox">' + esc(TX2.unsorted) + ' <i>' + nI + '</i></a>' : '') + '</nav>';
+  var h = '<nav class="qlinks" aria-label="' + esc(TX2.moreAria) + '"><a href="#/ref" aria-label="Reference" title="Reference">' + 'Ref</a><a class="ql-arch" href="#/archive" aria-label="Archive" title="Archive">📁 <i>' + nA + '</i></a>' + (nI ? '<a class="hot" href="#/inbox">' + esc(TX2.unsorted) + ' <i>' + nI + '</i></a>' : '') + nb26BatchBtn() + '</nav>';
   if (due.length) h += '<a class="duebar" href="#/plant/' + esc(due[0].p.id) + '"><span class="duedot"></span><span>' + esc(TX2.dueBar(due.length)) + '<small>' + esc(due.slice(0, 3).map(function (d) { return d.j.label + ' \u00b7 ' + d.p.name; }).join(', ')) + '</small></span></a>';
   return h;
 }
@@ -4323,7 +4322,7 @@ async function boot() {
 app.innerHTML = '<p class="summary" style="padding-top:40vh;text-align:center">Loading…</p>';
 
 /* ---------- nb26: sticky notes, batch logging, timelapse ---------- */
-var NB26 = {"fx": "Transition", "fx_fade": "Fade", "fx_zoom": "Zoom", "fx_slide": "Slide", "fx_none": "None", "day": "Day", "today": "today", "batch": "Log a group", "title": "Log a group", "room": "All in this room", "strain": "Same strain", "date": "Date", "feed": "Water & nutrients", "none": "None", "fed": "Fed", "water": "Water only", "feedNote": "Amount or notes", "ph": "pH", "note": "Note", "save": "Save to plants", "cancel": "Cancel", "saved": "Logged on %d plants", "saved1": "Logged on 1 plant", "pick": "Pick at least one plant.", "empty": "Add water, pH or a note.", "phbad": "pH must be between 0 and 14.", "tl": "Timelapse", "slow": "Slow", "normal": "Normal", "fast": "Fast", "close": "Close", "nostr": "No strain", "pause": "Pause or play"};
+var NB26 = {"fx": "Transition", "fx_fade": "Fade", "fx_zoom": "Zoom", "fx_slide": "Slide", "fx_none": "None", "day": "Day", "today": "today", "batch": "Group log", "title": "Log a group", "room": "All in this room", "strain": "Same strain", "date": "Date", "feed": "Water & nutrients", "none": "None", "fed": "Fed", "water": "Water only", "feedNote": "Amount or notes", "ph": "pH", "note": "Note", "save": "Save to plants", "cancel": "Cancel", "saved": "Logged on %d plants", "saved1": "Logged on 1 plant", "pick": "Pick at least one plant.", "empty": "Add water, pH or a note.", "phbad": "pH must be between 0 and 14.", "tl": "Timelapse", "slow": "Slow", "normal": "Normal", "fast": "Fast", "close": "Close", "nostr": "No strain", "pause": "Pause or play"};
 function nb26Active(p) { return p && !p.archived && p.stage !== 'harvest'; }
 function nb26Note(p) {
   if (!nb26Active(p)) return '';
@@ -4338,7 +4337,7 @@ function nb26Note(p) {
 }
 function nb26BatchBtn() {
   var n = S.plants.filter(nb26Active).length;
-  return n >= 2 ? '<div class="nb-batchrow"><button type="button" class="rchip nb-batch" data-act="nb26batch">✎ ' + esc(NB26.batch) + '</button></div>' : '';
+  return n >= 2 ? '<button type="button" class="rchip nb-batch" data-act="nb26batch">✎ ' + esc(NB26.batch) + '</button>' : '';
 }
 var nb26Sel = {}, nb26Room = 'all';
 function nb26Sheet() {
@@ -6680,7 +6679,7 @@ body.nb34-on #app{display:none}
 #nb34 .sg button:disabled{opacity:.4}
 #nb34 .sg .lbl{flex:none}
 #nb34 .sgok{color:#8fe39a;font-size:12px}
-.nb37sig{display:inline-flex;align-items:center;gap:4px;margin:-2px 0 8px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,200,90,.45);background:rgba(255,190,70,.10);color:#ffd98a;font-size:13px;text-decoration:none;max-width:100%}
+.nb37sig{display:inline-flex;align-items:center;gap:4px;margin:-2px 0 4px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,200,90,.45);background:rgba(255,190,70,.10);color:#ffd98a;font-size:13px;text-decoration:none;max-width:100%}
 .nb37sig.todo{opacity:.75;border-style:dashed}
 .nb34btn{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;border:1px solid rgba(255,220,180,.55);background:radial-gradient(circle at 34% 30%,#ffc27a 0,#ff8a1f 55%,#e25c00 100%);box-shadow:0 0 0 3px rgba(255,138,31,.16),0 0 14px rgba(255,138,31,.55);-webkit-tap-highlight-color:transparent}
 .nb34btn + .bugbtn{margin-left:8px}
