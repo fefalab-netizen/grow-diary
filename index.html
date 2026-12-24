@@ -1184,6 +1184,7 @@ function selectRoom(id) {
   LS.set(KEY_ROOM, id);
   var nav = $('.rooms'), sx = nav ? nav.scrollLeft : 0;
   viewHome();
+  nb37Split(); /* v1.0.4: viewHome() drops the .app-scroll wrapper, restore it so the page can scroll */
   nav = $('.rooms'); if (nav) { nav.scrollLeft = sx; var on = $('.rchip.on', nav); if (on) nav.scrollLeft = Math.max(0, on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2); }
 }
 function redraw() {
@@ -1413,7 +1414,7 @@ function cardHTML(p, i, n) {
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
     '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div>' + cardExtras(p) + '</div></a>';
 }
-/* diary version */ var DIARY_VERSION = 'v1.0.3';
+/* diary version */ var DIARY_VERSION = 'v1.0.4';
 function viewHome() {
   document.body.removeAttribute('data-stage');
   var sel = selRoom(), rooms = sortedRooms(), all = S.plants.filter(function (q) { return !q.archived; }).sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
