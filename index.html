@@ -1136,6 +1136,11 @@ function thumbFor(p, es) { var e = es.filter(function (x) { return x.photo; })[0
 
 /* ---------- garden name + grow rooms ---------- */
 function gardenName() { var g = (LS.get(KEY_GARDEN) || '').trim(); return g || GARDEN_DEF; }
+window.__nb38 = {
+  plants: function () { return S.plants.filter(function (p) { return !p.archived; }).map(function (p) { var r = roomOf(p); var st = STAGES[SI[p.stage]] || {}; var sun = null; try { var si = r && window.__sunMapRoomInfo ? window.__sunMapRoomInfo(r.id) : null; if (si) sun = si.name + (si.plotCount ? ' · ~' + si.avgHours.toFixed(1) + ' h sun today' : ''); } catch (_) {} return { id: p.id, name: p.name, strain: p.strain || '', stage: st.name || p.stage, day: plantDay(p), room: r ? r.name : '', sun: sun }; }); },
+  logs: function (pid) { return S.entries.filter(function (e) { return e.plantId === pid; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.created || 0) - (a.created || 0); }).slice(0, 3).map(function (e) { return e.date + ': ' + String(e.note || '').slice(0, 160) + (e.ph != null ? ' (pH ' + e.ph + ')' : ''); }); },
+  save: function (pid, note) { var e = { id: rid('e'), plantId: pid, date: todayStr(), note: String(note).slice(0, 5000), photo: null, height: null, ph: null, feed: '', feedNote: '', created: Date.now() }; return putMany([], [e]); }
+};
 window.__nb37RoomList = function () { return sortedRooms().map(function (r) { return { id: r.id, name: r.name, outdoor: nb27Type(r) === 'outdoor' }; }); };
 function sortedRooms() { return S.rooms.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0) || (a.created || 0) - (b.created || 0); }); }
 function getRoom(id) { return S.rooms.filter(function (r) { return r.id === id; })[0]; }
@@ -7121,6 +7126,373 @@ addBtn();
   };
 })();
 
+</script>
+<style id="nb38css">
+#nb38{position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;overflow:hidden;z-index:3;background:#0d1511;color:#e8f0ea;font:400 14px/1.4 system-ui,-apple-system,sans-serif}
+#nb38 *{box-sizing:border-box}
+#nb38 .hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+#nb38 .hd h1{font-size:18px;margin:0;flex:1;white-space:nowrap}
+#nb38 select,#nb38 button,#nb38 textarea{font:inherit;color:inherit}
+#nb38 select{background:#14201a;border:1px solid #34503f;border-radius:10px;padding:6px;max-width:42vw;min-width:0}
+#nb38 button{background:#1b2a22;border:1px solid #34503f;border-radius:10px;padding:6px 9px;cursor:pointer}
+#nb38 button.on{background:#d8b43a;color:#1b1420;border-color:#d8b43a;font-weight:700}
+#nb38 .cphoto{flex:0 0 auto;position:relative;height:175px;width:auto;margin:0 12px;padding:0;transform:none;border-radius:12px;overflow:hidden;background:#14201a;border:1px solid #34503f;touch-action:none}
+#nb38 .cphoto canvas{width:100%;height:100%;display:block}
+#nb38 .cphoto .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 14px;text-align:center}
+#nb38 .cphoto .tip{font-size:12px;color:#9fb3a6;margin:0}
+#nb38 .ptools{position:absolute;left:6px;right:6px;bottom:6px;display:flex;gap:6px;align-items:center}
+#nb38 .ptools input[type=range]{flex:1;min-width:0;padding:0}
+#nb38 .nb38-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:8px 12px calc(40px + env(safe-area-inset-bottom))}
+body.nb38-on #app,body.nb38-on #nb34{display:none}
+#nb38 .fl{font-size:12px;color:#9fb3a6;margin:6px 0 3px}
+#nb38 .pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:3px;scrollbar-width:none}
+#nb38 .pills button{flex:none;border-radius:999px;min-height:38px;white-space:nowrap}
+#nb38 .card{background:#14201a;border:1px solid #34503f;border-radius:12px;padding:8px 10px;margin:8px 0}
+#nb38 .card h3{margin:0 0 2px;font-size:15px}
+#nb38 .card p{margin:2px 0}
+#nb38 .why{color:#c9d8cd;font-size:13px}
+#nb38 .strip{display:flex;gap:8px;overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch}
+#nb38 .strip figure{flex:none;margin:0;width:132px}
+#nb38 .strip img{width:132px;height:88px;object-fit:cover;border-radius:8px;display:block;background:#16241b}
+#nb38 .strip figcaption{font-size:11px;color:#9fb3a6;text-align:center}
+#nb38 .first{font-size:13px;color:#ffd98a}
+#nb38 a.guide{display:inline-block;margin-top:4px;color:#8fe39a}
+#nb38 .rem{font-size:13px;color:#c9d8cd;margin:4px 0}
+#nb38 .cnt{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;margin:6px 0}
+#nb38 .call{font-weight:700;font-size:15px;margin:6px 0}
+#nb38 .chk{display:block;margin:3px 0}
+#nb38 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#nb38 textarea{width:100%;min-height:120px;background:#14201a;border:1px solid #34503f;border-radius:10px;padding:6px;margin-top:6px}
+#nb38 .cmp{position:absolute;inset:0;background:rgba(6,10,8,.94);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 10px 10px;z-index:2}
+#nb38 .cmp .pair{flex:1;display:flex;gap:6px;min-height:0}
+#nb38 .cmp .pair div{flex:1;display:flex;flex-direction:column;min-width:0}
+#nb38 .cmp img,#nb38 .cmp canvas{width:100%;flex:1;object-fit:contain;background:#14201a;border-radius:8px;min-height:0}
+.nb38btn{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;border:1px solid rgba(255,220,180,.55);background:radial-gradient(circle at 34% 30%,#ffc27a 0,#ff8a1f 55%,#e25c00 100%);box-shadow:0 0 0 3px rgba(255,138,31,.16),0 0 14px rgba(255,138,31,.55);-webkit-tap-highlight-color:transparent}
+.nb38btn + .nb34btn{margin-left:6px}
+.nb34btn + .bugbtn{margin-left:6px}
+#app > .topbar:has(.nb38btn), #app .topbar:has(.nb38btn){gap:6px;padding-left:10px;padding-right:10px}
+@media (max-width:430px){#app .topbar .nb38btn,#app .topbar .nb34btn,#app .topbar .bugbtn{width:34px;height:34px;flex:none}#app .topbar .nb38btn svg,#app .topbar .nb34btn svg{width:23px;height:23px}#app .topbar .bugbtn img{width:23px;height:23px}#app .topbar .iconbtn{width:40px;height:40px;flex:none}#app .topbar:has(.nb38btn){gap:6px;padding-left:14px;padding-right:14px}#app .topbar:has(.nb38btn) .eyebrow{font-size:12px;letter-spacing:.14em}}
+.nb38btn svg{display:block;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(90,30,0,.45))}
+.nb38btn:active{transform:scale(.92)}
+.nb38btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* question flow */
+#nb38 .qbar{display:flex;align-items:center;gap:8px;margin:6px 0 2px;min-height:32px}
+#nb38 .qbar .qprog{flex:1;font-size:12px;color:#9fb3a6}
+#nb38 .qbar button{padding:4px 9px;font-size:13px;min-height:32px}
+#nb38 .qq{font-size:16px;font-weight:700;margin:6px 0 8px}
+#nb38 .qopts{display:flex;flex-direction:column;gap:7px}
+#nb38 .qopts button{min-height:46px;text-align:left;padding:10px 12px;font-size:15px;border-radius:12px}
+#nb38 .qopts button:active{background:#24382c}
+#nb38 .trail{font-size:12px;color:#9fb3a6;margin:2px 0 4px}
+#nb38 .rank{display:inline-block;min-width:20px;color:#d8b43a;font-weight:700}
+</style>
+<div id="nb38" hidden></div>
+<script id="nb38js">
+(function () {
+'use strict';
+var root = document.getElementById('nb38');
+var C = {
+  n: ['Nitrogen deficiency (N)', 'Even yellowing that starts on the lower leaves.', 'Check pH, watering, and whether the last feeding was light before adding nitrogen.'],
+  mg: ['Magnesium deficiency (Mg)', 'Yellowing between veins on lower leaves; veins stay green, then rust-colored spots.', 'Check pH (6–7 in soil, 5.8–6.2 in hydro) and whether your water is very soft.'],
+  k: ['Potassium deficiency (K)', 'Burnt edges and tips on lower leaves, sometimes with spots.', 'Check pH and EC before adding potassium.'],
+  p: ['Phosphorus deficiency (P)', 'Dark green lower leaves, dark or purplish spots; cold can cause this.', 'Check root temperature and pH before adding phosphorus.'],
+  ca: ['Calcium deficiency (Ca)', 'Deformed new leaves with small brown/yellow spots.', 'Check pH and whether the water is very soft (RO water without Cal-Mag).'],
+  fe: ['Iron / manganese deficiency (Fe/Mn)', 'New leaves yellow between veins, veins stay green.', 'Check for high pH: at high pH, iron gets locked out.'],
+  s: ['Sulfur deficiency (S)', 'New leaves evenly yellow, plant lighter at the top.', 'Check pH and the fertilizer; it is uncommon.'],
+  burn: ['Nutrient excess / nutrient burn', 'Burnt tips, very dark green leaves.', 'Measure EC/PPM and watering; consider flushing the medium.'],
+  lockout: ['pH / root lockout', 'Mixed symptoms even when nutrients are present.', 'Measure the pH of the water and the runoff first.'],
+  overwater: ['Overwatering', 'Drooping but firm leaves, medium always wet.', 'Let it dry and check the pot\'s drainage.'],
+  underwater: ['Underwatering', 'Limp, soft leaves and stems; light pot.', 'Check the pot weight and water evenly.'],
+  lightburn: ['Light burn', 'Top leaves pale or yellow near the light, edges curling up.', 'Measure light distance and bud temperature.'],
+  heat: ['Heat stress', 'Edges curling up (taco shape), dry tips.', 'Measure temperature and ventilation.'],
+  spidermites: ['Spider mites', 'Pale or silvery specks; check the underside with a loupe.', 'Check the underside with a loupe and isolate the plant.'],
+  thrips: ['Thrips', 'Silvery patches with black specks.', 'Look for slender insects and use blue traps.'],
+  pm: ['Powdery mildew (white powder)', 'White flour-like patches on the leaf.', 'Improve ventilation and lower humidity at night.'],
+  aphids: ['Aphids', 'Clusters of soft insects under leaves and on stems, sticky honeydew and white shed skins.', 'Check the underside of the leaves and isolate the plant.'],
+  whiteflies: ['Whiteflies', 'Tiny white flies that rise in a cloud when you move the plant; flat nymphs under the leaves.', 'Gently shake the plant and put out yellow traps.'],
+  broadmites: ['Broad mites', 'Twisted, shiny new growth curled downward; almost invisible.', 'Look at new growth with a loupe and isolate the plant.'],
+  rootaphids: ['Root aphids', 'The plant looks thirsty or deficient for no clear reason; small aphids on roots or the stem base.', 'Check the roots and drainage for aphids.'],
+  gnats: ['Fungus gnats', 'Small black flies on the soil that fly up when you water; larvae damage roots.', 'Let the top layer dry and use yellow traps.'],
+  budworm: ['Caterpillars / budworm', 'Bitten leaves, droppings and brown areas inside the bud.', 'Look for caterpillars and droppings and remove damaged parts.'],
+  botrytis: ['Bud rot (botrytis)', 'A leaf in the bud dries and turns brown; inside, soft brown tissue and gray mold.', 'Carefully open the affected bud and lower humidity.'],
+  septoria: ['Septoria leaf spot', 'Round brown or gray spots with a yellow halo on lower leaves.', 'Remove affected leaves and improve air circulation.'],
+  fusarium: ['Fusarium', 'Yellowing and wilting, often on one side only; brown roots and stem base.', 'Check the stem base and roots; avoid overwatering.'],
+  rootrot: ['Root rot', 'Yellow, wilted plant with wet medium; brown, slimy, bad-smelling roots.', 'Check roots and drainage; let it dry between waterings.'],
+  dampoff: ['Damping off', 'Seedlings with a thin brown stem at soil level that fall over.', 'Check watering and ventilation for the seedlings.']
+};
+var RULES = {
+  'bajas|parejo': ['n', 'lockout', 'overwater'], 'bajas|venas': ['mg', 'k', 'n'], 'bajas|bordes': ['k', 'burn', 'lockout'], 'bajas|manchas': ['mg', 'septoria', 'k'], 'bajas|enrulado': ['overwater', 'underwater', 'k'], 'bajas|plagas': ['spidermites', 'thrips', 'pm'],
+  'nuevas|parejo': ['s', 'fe', 'lightburn'], 'nuevas|venas': ['fe', 's', 'ca'], 'nuevas|bordes': ['burn', 'ca', 'heat'], 'nuevas|manchas': ['ca', 'thrips', 'broadmites'], 'nuevas|enrulado': ['broadmites', 'ca', 'heat'], 'nuevas|plagas': ['thrips', 'broadmites', 'pm'],
+  'toda|parejo': ['n', 'lockout', 'underwater'], 'toda|venas': ['mg', 'fe', 'lockout'], 'toda|bordes': ['burn', 'k', 'heat'], 'toda|manchas': ['spidermites', 'septoria', 'ca'], 'toda|enrulado': ['overwater', 'underwater', 'heat'], 'toda|plagas': ['spidermites', 'pm', 'thrips']
+};
+/* ---- question flow (one question at a time) ---- */
+var QZ = {
+  part: ['What are you checking?', [['hojas', '🍃 Leaves'], ['cogollo', '🔬 Bud or trichomes'], ['raices', 'Roots or stem base'], ['plantulas', '🌱 Seedlings']]],
+  where: ['Where did it start?', [['bajas', 'Older lower leaves'], ['nuevas', 'New top leaves'], ['toda', 'Whole plant'], ['lado', 'One side only']]],
+  look: ['What does it look like?', [['parejo', 'Even yellowing'], ['venas', 'Yellow between green veins'], ['bordes', 'Burnt edges or tips'], ['manchas', 'Spots'], ['enrulado', 'Curling or drooping'], ['bichos', 'Insects, webbing or powder'], ['moho', 'Mold']]],
+  mix: ['Are several different symptoms mixed together (spots, edges, odd colors)?', [['si', 'Yes, several mixed'], ['no', 'No, mostly even yellowing']]],
+  tops: ['Are the top leaves pale or whitish right next to the light?', [['si', 'Yes, the light is very close'], ['no', 'No, even yellowing on new growth']]],
+  lado: ['Is that side also wilting?', [['si', 'Yes, it wilts on that side'], ['no', 'No, it is only yellow']]],
+  bordes: ['Which looks closest?', [['oscuro', 'Burnt tips, very dark green leaves'], ['viejas', 'Brown, dry edges, mostly lower down'], ['taco', 'Edges curling up like a taco, dry patches'], ['palido', 'Pale or white top tips, near the light']]],
+  mbajas: ['What kind of spots do you see?', [['oxido', 'Rust-colored specks, yellow between veins'], ['halo', 'Round brown spots with a yellow halo'], ['violeta', 'Dark or purplish spots, dark green leaf'], ['mordidas', 'Holes or bites']]],
+  mnuevas: ['What kind of spots do you see?', [['deformes', 'Brown specks and deformed new leaves'], ['plateado', 'Silvery streaks with black specks'], ['brillante', 'Shiny, twisted new growth'], ['claros', 'Pale specks']]],
+  forma: ['Are the leaves drooping or curling?', [['caidas', 'Drooping or limp'], ['enruladas', 'Curled or twisted']]],
+  maceta: ['How is the pot?', [['pesada', 'Heavy and wet'], ['liviana', 'Light and dry'], ['normal', 'Normal weight, but the plant looks sick']]],
+  brotes: ['What does the new growth look like?', [['abajo', 'Shiny and curled downward'], ['deformes', 'Spotted and deformed'], ['arriba', 'Edges curling up, dry']]],
+  viejas: ['What do the curled leaves look like?', [['abajo', 'Curled downward, wet pot'], ['secos', 'Dry edges'], ['taco', 'Edges curling up like a taco']]],
+  bichos: ['What do you see most clearly?', [['telarana', 'Pale specks and fine webbing'], ['plateado', 'Silvery streaks and black specks'], ['grupos', 'Small bugs clustered under the leaf, or sticky honeydew'], ['blancas', 'Tiny white flies that take off when you move the plant'], ['mordidas', 'Holes, bites or droppings'], ['polvo', 'White powder like flour']]],
+  moho: ['What does the mold look like?', [['blanco', 'White powder like flour on the leaves'], ['gris', 'Gray or brown mold, soft tissue']]],
+  raiz: ['What do you see on the roots or the base?', [['podridas', 'Brown, slimy or bad-smelling roots'], ['bichos', 'Small insects on the roots'], ['mosquitas', 'Small black flies on the soil'], ['base', 'Brown stem base, wilting on one side'], ['fino', 'Thin, pinched stem at the soil line'], ['nose', 'I can\'t see the roots; the plant is yellow or wilting']]],
+  rmaceta: ['How is the pot?', [['mojada', 'Always wet'], ['liviana', 'Light, but the plant looks thirsty'], ['lado', 'Wilting on one side only']]],
+  plantula: ['What is wrong with the seedling?', [['caida', 'It fell over; the stem is thin at the soil line'], ['mosquitas', 'There are small black flies in the soil'], ['lacia', 'It is drooping or limp'], ['amarilla', 'It is yellow or not growing']]],
+  pmaceta: ['How is the soil?', [['mojada', 'Wet, and the pot is heavy'], ['seca', 'Dry, and the pot is light']]],
+  pamar: ['What else do you notice?', [['mosquitas', 'There are small black flies in the soil'], ['fino', 'The stem is thin or brown at the base'], ['mojada', 'The soil is always wet'], ['nada', 'None of that']]]
+};
+function qNext(a) {
+  if (!a.part) return 'part';
+  if (a.part === 'cogollo') return null;
+  if (a.part === 'hojas') {
+    if (!a.where) return 'where';
+    if (!a.look) return 'look';
+    var w = a.where, l = a.look, nw = w === 'nuevas';
+    if (l === 'parejo') { if (w === 'lado') return a.lado ? null : 'lado'; if (nw) return a.tops ? null : 'tops'; return a.mix ? null : 'mix'; }
+    if (l === 'bordes') return a.bordes ? null : 'bordes';
+    if (l === 'manchas') return (nw ? a.mnuevas : a.mbajas) ? null : (nw ? 'mnuevas' : 'mbajas');
+    if (l === 'enrulado') { if (!a.forma) return 'forma'; if (a.forma === 'caidas') return a.maceta ? null : 'maceta'; return nw ? (a.brotes ? null : 'brotes') : (a.viejas ? null : 'viejas'); }
+    if (l === 'bichos') return a.bichos ? null : 'bichos';
+    if (l === 'moho') return a.moho ? null : 'moho';
+    return null;
+  }
+  if (a.part === 'raices') { if (!a.raiz) return 'raiz'; if (a.raiz === 'nose') return a.rmaceta ? null : 'rmaceta'; return null; }
+  if (a.part === 'plantulas') { if (!a.plantula) return 'plantula'; if (a.plantula === 'lacia') return a.pmaceta ? null : 'pmaceta'; if (a.plantula === 'amarilla') return a.pamar ? null : 'pamar'; return null; }
+  return 'part';
+}
+function qKeys(a) {
+  var w = a.where, l = a.look, k;
+  if (a.part === 'hojas') {
+    if (l === 'parejo') {
+      if (w === 'lado') return a.lado === 'si' ? ['fusarium', 'rootrot'] : ['fusarium', 'n', 'lockout'];
+      if (w === 'nuevas') return a.tops === 'si' ? ['lightburn', 'heat', 's'] : ['s', 'fe', 'lockout'];
+      if (a.mix === 'si') return ['lockout', 'n'];
+      return w === 'toda' ? ['n', 'lockout', 'underwater'] : ['n', 'lockout', 'overwater'];
+    }
+    if (l === 'venas') { k = (RULES[(w === 'lado' ? 'toda' : w) + '|venas'] || ['mg']).slice(); if (w === 'lado') k = ['fusarium'].concat(k.slice(0, 2)); return k; }
+    if (l === 'bordes') return { oscuro: ['burn', 'k'], viejas: ['k', 'burn', 'lockout'], taco: ['heat', 'lightburn', 'k'], palido: ['lightburn', 'heat', 'burn'] }[a.bordes] || ['burn', 'k', 'heat'];
+    if (l === 'manchas') {
+      if (w === 'nuevas') return { deformes: ['ca', 'broadmites'], plateado: ['thrips', 'spidermites'], brillante: ['broadmites', 'ca'], claros: ['spidermites', 'thrips'] }[a.mnuevas] || RULES['nuevas|manchas'];
+      return { oxido: ['mg', 'k'], halo: ['septoria', 'mg'], violeta: ['p', 'lockout'], mordidas: ['budworm', 'k'] }[a.mbajas] || RULES['bajas|manchas'];
+    }
+    if (l === 'enrulado') {
+      if (a.forma === 'caidas') return a.maceta === 'pesada' ? ['overwater', 'rootrot'] : a.maceta === 'liviana' ? ['underwater', 'rootaphids'] : ['lockout', 'rootaphids', 'fusarium'];
+      if (w === 'nuevas') return { abajo: ['broadmites', 'heat'], deformes: ['ca', 'broadmites'], arriba: ['heat', 'lightburn', 'broadmites'] }[a.brotes] || RULES['nuevas|enrulado'];
+      k = { abajo: ['overwater', 'underwater'], secos: ['k', 'heat'], taco: ['heat', 'lightburn'] }[a.viejas] || RULES['bajas|enrulado'];
+      if (w === 'lado' && a.viejas === 'abajo') k = ['fusarium', 'overwater'];
+      return k;
+    }
+    if (l === 'bichos') return { telarana: ['spidermites', 'thrips'], plateado: ['thrips', 'spidermites'], grupos: ['aphids', 'whiteflies'], blancas: ['whiteflies', 'aphids'], mordidas: ['budworm'], polvo: ['pm', 'spidermites'] }[a.bichos] || ['spidermites', 'thrips', 'pm'];
+    if (l === 'moho') return a.moho === 'gris' ? ['botrytis', 'pm'] : ['pm', 'botrytis'];
+    return [];
+  }
+  if (a.part === 'raices') {
+    if (a.raiz === 'nose') return { mojada: ['rootrot', 'overwater', 'gnats'], liviana: ['rootaphids', 'underwater'], lado: ['fusarium', 'rootrot'] }[a.rmaceta] || [];
+    return { podridas: ['rootrot', 'overwater', 'fusarium'], bichos: ['rootaphids', 'gnats'], mosquitas: ['gnats', 'overwater'], base: ['fusarium', 'rootrot'], fino: ['dampoff', 'rootrot'] }[a.raiz] || [];
+  }
+  if (a.part === 'plantulas') {
+    if (a.plantula === 'lacia') return a.pmaceta === 'mojada' ? ['overwater', 'dampoff'] : ['underwater', 'gnats'];
+    if (a.plantula === 'amarilla') return { mosquitas: ['gnats'], fino: ['dampoff'], mojada: ['overwater', 'rootrot'], nada: ['n', 'overwater', 'gnats'] }[a.pamar] || [];
+    return { caida: ['dampoff', 'overwater'], mosquitas: ['gnats', 'overwater'] }[a.plantula] || [];
+  }
+  return [];
+}
+var REFNAME = {};
+var st = { pid: '', where: '', what: '', qa: [], img: null, zoom: 1, px: 0, py: 0, marks: [], tap: 'lechoso', pist: false, cal: false, cmp: null };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': String.fromCharCode(38)+'amp;', '<': String.fromCharCode(38)+'lt;', '>': String.fromCharCode(38)+'gt;', '"': String.fromCharCode(38)+'quot;' }[c]; }); }
+function bridge() { return window.__nb38 || null; }
+function plants() { var b = bridge(); return b ? b.plants() : []; }
+function plant() { var ps = plants(); for (var i = 0; i < ps.length; i++) if (ps[i].id === st.pid) return ps[i]; return null; }
+function imgs(k) { return ['temprano', 'medio', 'avanzado'].map(function (s, i) { return { src: 'ref-img/' + k + '-' + s + '.svg', cap: ['Temprano', 'Medio', 'Avanzado'][i] }; }); }
+function strip(list) { return '<div class="strip">' + list.map(function (im) { return '<figure><img loading="lazy" src="' + im.src + '" alt="' + esc(im.cap) + '" data-cmp="' + im.src + '"><figcaption>' + esc(im.cap) + '</figcaption></figure>'; }).join('') + '</div>'; }
+function counts() { var c = { claro: 0, lechoso: 0, ambar: 0 }; st.marks.forEach(function (m) { c[m.t]++; }); var tot = st.marks.length; return { c: c, tot: tot, pc: tot ? c.claro / tot : 0, pl: tot ? c.lechoso / tot : 0, pa: tot ? c.ambar / tot : 0 }; }
+function call(k) {
+  if (!k.tot) return 'Mark trichomes to see the recommendation.';
+  var cloudyAmber = k.pl + k.pa;
+  if (k.pa >= 0.20) return '✂️ Late window — harvest soon';
+  if (cloudyAmber < 0.50) return '⏳ Wait (check again in 3–4 days)';
+  if ((k.pa >= 0.05 && k.pa <= 0.15) || (k.pl >= 0.70 && k.pa < 0.05)) return '✅ Peak harvest window';
+  return '⏳ Almost: check again in 2–3 days';
+}
+function pct(x) { return Math.round(x * 100) + '%'; }
+function build() {
+  var h = '<div class="hd"><button type="button" data-c="back">← Back</button><h1>🔍 Check plant</h1><select id="c-plant" aria-label="Plant"></select></div>';
+  h += '<div class="cphoto" id="c-photo"><canvas id="c-cv"></canvas><div class="empty" id="c-empty"><button type="button" data-c="pick">📷 Upload / take photo</button><p class="tip">Tip: take the photo in natural or white light (warm or purple lights hide yellowing).</p></div><div class="ptools" id="c-ptools" hidden><button type="button" data-c="pick">📷</button><input type="range" id="c-zoom" min="1" max="4" step="0.1" value="1" aria-label="Zoom"><span id="c-zv">1×</span></div><input type="file" id="c-file" accept="image/*" hidden></div>';
+  h += '<div class="nb38-scroll" id="c-scroll"></div><div class="cmp" id="c-cmp" hidden></div>';
+  root.innerHTML = h;
+  bind();
+}
+function fillPlants() {
+  var sel = document.getElementById('c-plant'), ps = plants();
+  sel.innerHTML = '<option value="">No plant selected</option>' + ps.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+  if (st.pid && !ps.some(function (p) { return p.id === st.pid; })) st.pid = '';
+  sel.value = st.pid;
+}
+function qAns() { var a = {}; st.qa.forEach(function (x) { a[x.q] = x.v; }); return a; }
+function qLabel(q, v) { var o = QZ[q][1]; for (var i = 0; i < o.length; i++) if (o[i][0] === v) return o[i][1].replace(/^[^\p{L}\d¿]+\s*/u, ''); return v; }
+function qTrail() { return st.qa.map(function (x) { return qLabel(x.q, x.v); }).join(' · '); }
+function isTric() { return st.qa.length > 0 && st.qa[0].v === 'cogollo'; }
+function render() {
+  fillPlants();
+  st.where = isTric() ? 'tric' : '';
+  var sc = document.getElementById('c-scroll'), h = '', a = qAns(), nq = qNext(a);
+  if (st.qa.length) {
+    h += '<div class="qbar"><button type="button" data-c="qback">← Back</button><span class="qprog">' + (nq ? 'Question ' + (st.qa.length + 1) : (isTric() ? 'Trichomes' : 'Result')) + '</span><button type="button" data-c="qreset">↺ Start over</button></div>';
+  }
+  if (nq) {
+    if (!st.qa.length) h += '<div class="qbar"><span class="qprog">Question 1</span></div>';
+    h += '<div class="qq">' + QZ[nq][0] + '</div><div class="qopts">' + QZ[nq][1].map(function (o) { return '<button type="button" data-q="' + nq + '" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+  } else if (isTric()) {
+    var k = counts();
+    h += '<p class="rem">Look at the bud calyxes, not the sugar leaves (they turn amber sooner).</p>';
+    h += '<div class="pills">' + [['claro', '🔵 Clear'], ['lechoso', '🥛 Cloudy'], ['ambar', '🟠 Amber']].map(function (t) { return '<button type="button" data-tap="' + t[0] + '" class="' + (st.tap === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '<button type="button" data-c="undo">↩ Undo</button><button type="button" data-c="tclear">🗑 Clear</button></div>';
+    h += '<p class="rem">' + (st.img ? 'Tap the photo to mark each trichome.' : 'No photo: tap Clear, Cloudy or Amber to add +1.') + '</p>';
+    h += '<div class="cnt" id="c-cnt"><span>🔵 ' + k.c.claro + ' · ' + pct(k.pc) + '</span><span>🥛 ' + k.c.lechoso + ' · ' + pct(k.pl) + '</span><span>🟠 ' + k.c.ambar + ' · ' + pct(k.pa) + '</span><span>Total ' + k.tot + '</span></div>';
+    h += '<label class="chk"><input type="checkbox" data-ck="pist"' + (st.pist ? ' checked' : '') + '> Most pistils brown</label><label class="chk"><input type="checkbox" data-ck="cal"' + (st.cal ? ' checked' : '') + '> Swollen calyxes</label>';
+    h += '<div class="call" id="c-call">' + call(k) + '</div>';
+    if (st.pist || st.cal) h += '<p class="rem">Brown pistils and swollen calyxes go along with ripeness, but trichome color is what matters.</p>';
+    h += strip([{ src: 'ref-img/trich-claro.svg', cap: 'Clear' }, { src: 'ref-img/trich-lechoso.svg', cap: 'Cloudy' }, { src: 'ref-img/trich-ambar.svg', cap: 'Amber' }]);
+    h += '<p class="rem">Reference illustrations. Amber color does not guarantee a more sedating effect.</p>';
+  } else {
+    var keys = qKeys(a);
+    h += '<div class="trail">' + esc(qTrail()) + '</div>';
+    h += '<div class="qq" style="margin-top:2px">Possible causes</div>';
+    keys.forEach(function (kk, i) {
+      var c = C[kk] || [kk, '', ''];
+      h += '<div class="card"><h3><span class="rank">' + (i + 1) + '.</span>' + esc(c[0]) + '</h3><p class="why">' + esc(c[1]) + '</p><p class="first">Check first: ' + esc(c[2]) + '</p><a class="guide" href="#/ref/' + kk + '">View guide →</a></div>';
+    });
+    h += '<p class="rem">This is guidance, not a diagnosis. Compare it with your photo above and with the guide.</p>';
+  }
+  if (!nq) h += '<div class="acts"><button type="button" data-c="save">📝 Save to diary</button><button type="button" data-c="copy">🤖 Copy for AI</button><span id="c-msg" class="rem"></span></div><textarea id="c-fallback" hidden readonly></textarea>';
+  sc.innerHTML = h; sc.scrollTop = 0;
+  drawPhoto();
+}
+function summary() {
+  if (isTric()) { var k = counts(); return '🔍 Trichomes: clear ' + pct(k.pc) + ', cloudy ' + pct(k.pl) + ', amber ' + pct(k.pa) + ' (' + k.tot + ') → ' + call(k); }
+  var a = qAns();
+  if (qNext(a)) return '🔍 Check not finished: ' + (qTrail() || 'no answers');
+  var keys = qKeys(a);
+  return '🔍 Check: ' + qTrail() + ' → possible causes: ' + keys.map(function (k) { return (C[k] || [k])[0]; }).join(', ');
+}
+function promptText() {
+  var p = plant(), b = bridge(), lines = ['Help me check this cannabis plant.', ''];
+  if (p) {
+    lines.push('Plant: ' + p.name + (p.strain ? ' (' + p.strain + ')' : ''));
+    lines.push('Stage: ' + p.stage + ' · Grow day: ' + p.day + (p.room ? ' · Room: ' + p.room : ''));
+    if (p.sun) lines.push('Sun: ' + p.sun);
+    var logs = b ? b.logs(p.id) : [];
+    lines.push('Latest notes:'); if (!logs.length) lines.push('- (no notes)');
+    logs.forEach(function (l) { lines.push('- ' + l); });
+  } else lines.push('Plant: no plant selected');
+  lines.push(''); lines.push(summary());
+  if (!isTric()) lines.push('Answers: ' + (qTrail() || '(no answers)'));
+  lines.push(''); lines.push('What might be going on, and what should I check first (pH, watering, EC) before changing the fertilizer?');
+  return lines.join('\n');
+}
+function msg(t) { var m = document.getElementById('c-msg'); if (m) m.textContent = t; }
+var COL = { claro: '#38bdf8', lechoso: '#ffffff', ambar: '#f0a030' };
+function drawPhoto() {
+  var cv = document.getElementById('c-cv'), box = document.getElementById('c-photo'); if (!cv) return;
+  var w = box.clientWidth, hgt = box.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = w * dpr; cv.height = hgt * dpr; var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, hgt);
+  document.getElementById('c-empty').hidden = !!st.img; document.getElementById('c-ptools').hidden = !st.img;
+  if (!st.img) return;
+  var s = Math.min(w / st.img.width, hgt / st.img.height) * st.zoom;
+  var dw = st.img.width * s, dh = st.img.height * s, x = (w - dw) / 2 + st.px, y = (hgt - dh) / 2 + st.py;
+  ctx.drawImage(st.img, x, y, dw, dh);
+  if (st.where === 'tric') st.marks.forEach(function (m) { if (m.x == null) return; ctx.beginPath(); ctx.arc(x + m.x * dw, y + m.y * dh, 5, 0, 7); ctx.fillStyle = COL[m.t]; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = m.t === 'claro' ? '#0b1c24' : '#111'; ctx.stroke(); });
+  cv._geo = { x: x, y: y, dw: dw, dh: dh };
+}
+function bind() {
+  var file = document.getElementById('c-file');
+  root.addEventListener('click', function (e) {
+    var im = e.target.closest('img[data-cmp]');
+    if (im) { openCmp(im.getAttribute('data-cmp'), im.alt); return; }
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-q')) { st.qa.push({ q: b.getAttribute('data-q'), v: b.getAttribute('data-v') }); render(); return; }
+    var cq = b.getAttribute('data-c');
+    if (cq === 'qback') { st.qa.pop(); render(); return; }
+    if (cq === 'qreset') { st.qa = []; render(); return; }
+    if (b.hasAttribute('data-tap')) { st.tap = b.getAttribute('data-tap'); if (!st.img) st.marks.push({ t: st.tap, x: null, y: null }); render(); return; }
+    var c = b.getAttribute('data-c');
+    if (c === 'back') { location.hash = '#/'; return; }
+    if (c === 'pick') { file.click(); return; }
+    if (c === 'undo') { st.marks.pop(); render(); return; }
+    if (c === 'tclear') { st.marks = []; render(); return; }
+    if (c === 'cmpclose') { document.getElementById('c-cmp').hidden = true; return; }
+    if (c === 'save') {
+      if (!st.pid) { msg('Choose a plant above.'); return; }
+      var bb = bridge(); if (!bb) return;
+      bb.save(st.pid, summary()).then(function () { msg('Saved to diary ✓'); }, function () { msg('Couldn\'t save.'); });
+      return;
+    }
+    if (c === 'copy') {
+      var txt = promptText();
+      var fb = function () { var ta = document.getElementById('c-fallback'); ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); msg('Copy the text in the box'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { msg('Copied ✓'); }, fb); else fb();
+      return;
+    }
+  });
+  root.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'c-plant') { st.pid = t.value; }
+    else if (t.id === 'c-file') {
+      var f = t.files && t.files[0]; if (!f) return;
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () { st.img = img; st.zoom = 1; st.px = 0; st.py = 0; document.getElementById('c-zoom').value = 1; document.getElementById('c-zv').textContent = '1×'; drawPhoto(); render(); };
+      img.src = url; t.value = '';
+    } else if (t.hasAttribute('data-ck')) { if (t.getAttribute('data-ck') === 'pist') st.pist = t.checked; else st.cal = t.checked; render(); }
+  });
+  root.addEventListener('input', function (e) { if (e.target.id === 'c-zoom') { st.zoom = +e.target.value; document.getElementById('c-zv').textContent = (Math.round(st.zoom * 10) / 10).toString() + '×'; drawPhoto(); } });
+  var ph = document.getElementById('c-photo'), drag = null, moved = false;
+  ph.addEventListener('pointerdown', function (e) { if (!st.img) return; drag = { x: e.clientX, y: e.clientY, px: st.px, py: st.py }; moved = false; try { ph.setPointerCapture(e.pointerId); } catch (_) {} });
+  ph.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; if (moved) { st.px = drag.px + dx; st.py = drag.py + dy; drawPhoto(); } });
+  ph.addEventListener('pointerup', function (e) {
+    if (!drag) return; drag = null;
+    if (moved || st.where !== 'tric') return;
+    var cv = document.getElementById('c-cv'), g = cv._geo; if (!g) return;
+    var r = cv.getBoundingClientRect(), x = (e.clientX - r.left - g.x) / g.dw, y = (e.clientY - r.top - g.y) / g.dh;
+    if (x < 0 || y < 0 || x > 1 || y > 1) return;
+    st.marks.push({ t: st.tap, x: x, y: y }); render();
+  });
+  ph.addEventListener('pointercancel', function () { drag = null; });
+  window.addEventListener('resize', function () { if (!root.hidden) drawPhoto(); });
+}
+function openCmp(src, cap) {
+  var el = document.getElementById('c-cmp');
+  el.innerHTML = '<div class="hd" style="padding:0 0 8px"><button type="button" data-c="cmpclose">✕ Close</button><h1>Compare</h1></div><div class="pair"><div><canvas id="c-mine"></canvas><span class="rem" style="text-align:center">Your photo</span></div><div><img src="' + src + '" alt="' + esc(cap) + '"><span class="rem" style="text-align:center">' + esc(cap) + '</span></div></div>';
+  el.hidden = false;
+  var cv = document.getElementById('c-mine');
+  setTimeout(function () {
+    var w = cv.clientWidth, h = cv.clientHeight; cv.width = w; cv.height = h; var ctx = cv.getContext('2d');
+    if (st.img) { var s = Math.min(w / st.img.width, h / st.img.height); ctx.drawImage(st.img, (w - st.img.width * s) / 2, (h - st.img.height * s) / 2, st.img.width * s, st.img.height * s); }
+    else { ctx.fillStyle = '#9fb3a6'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('No photo yet', w / 2, h / 2); }
+  }, 30);
+}
+function isCheck() { return /^#\/check\/?(\?.*)?$/.test(location.hash); }
+function show() { if (!root.firstChild) build(); root.hidden = false; document.body.classList.add('nb38-on'); render(); document.getElementById('c-scroll').scrollTop = 0; }
+function hide() { if (!root.hidden) { root.hidden = true; document.body.classList.remove('nb38-on'); } }
+function check() { if (isCheck()) setTimeout(show, 0); else hide(); }
+window.addEventListener('hashchange', check); window.addEventListener('load', check); check();
+var MAG = '<svg viewBox="0 0 16 16" width="26" height="26" shape-rendering="crispEdges" aria-hidden="true" focusable="false"><rect x="4" y="1" width="5" height="1" fill="#1d2b4f"/><rect x="2" y="2" width="2" height="1" fill="#1d2b4f"/><rect x="9" y="2" width="2" height="1" fill="#1d2b4f"/><rect x="1" y="3" width="1" height="2" fill="#1d2b4f"/><rect x="11" y="3" width="1" height="2" fill="#1d2b4f"/><rect x="0" y="5" width="1" height="3" fill="#1d2b4f"/><rect x="12" y="5" width="1" height="3" fill="#1d2b4f"/><rect x="1" y="8" width="1" height="2" fill="#1d2b4f"/><rect x="11" y="8" width="1" height="2" fill="#1d2b4f"/><rect x="2" y="10" width="2" height="1" fill="#1d2b4f"/><rect x="9" y="10" width="2" height="1" fill="#1d2b4f"/><rect x="4" y="11" width="5" height="1" fill="#1d2b4f"/><rect x="4" y="2" width="5" height="1" fill="#bfe9ff"/><rect x="2" y="3" width="9" height="2" fill="#bfe9ff"/><rect x="1" y="5" width="11" height="3" fill="#8fd3f4"/><rect x="2" y="8" width="9" height="2" fill="#6fb8e0"/><rect x="4" y="10" width="5" height="1" fill="#6fb8e0"/><rect x="3" y="3" width="2" height="2" fill="#ffffff"/><rect x="10" y="10" width="2" height="2" fill="#3a3a3a"/><rect x="11" y="11" width="2" height="2" fill="#2b2b2b"/><rect x="12" y="12" width="2" height="2" fill="#2b2b2b"/><rect x="13" y="13" width="2" height="2" fill="#1d1d1d"/></svg>';
+function addBtn() {
+  if (!/^#\/?$/.test(location.hash || '#/')) return;
+  var tb = document.querySelector('#app .topbar'); if (!tb || tb.querySelector('.nb38btn')) return;
+  var a = document.createElement('a'); a.className = 'nb38btn'; a.href = '#/check'; a.innerHTML = MAG; a.setAttribute('aria-label', 'Check plant'); a.title = 'Check plant';
+  var sun = tb.querySelector('.nb34btn'); if (sun) sun.before(a); else { var bug = tb.querySelector('.bugbtn'); if (bug) bug.before(a); else tb.appendChild(a); }
+}
+new MutationObserver(addBtn).observe(document.getElementById('app'), { childList: true, subtree: true });
+window.addEventListener('hashchange', function () { setTimeout(addBtn, 0); });
+addBtn();
+})();
 </script>
 </body>
 </html>
