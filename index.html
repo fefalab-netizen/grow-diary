@@ -114,6 +114,8 @@ h1,h2,h3,p{margin:0}
 .empty p{color:var(--dim);margin-bottom:16px}
 .storline{font:500 11px/1.5 var(--mono);letter-spacing:.06em;color:var(--faint);text-align:center;margin-top:26px;text-transform:uppercase}
 .storline.warn{color:#ffb23e}
+/* diary version */
+.diaryver{margin:8px 0 0;text-align:center;font:600 9px/1 var(--mono);letter-spacing:.08em;color:rgba(241,245,234,.45)}
 
 /* dock */
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(calc(100% - 28px),680px);z-index:20;display:flex;align-items:center;gap:12px}
@@ -1394,6 +1396,7 @@ function cardHTML(p, i, n) {
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
     '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div>' + cardExtras(p) + '</div></a>';
 }
+/* diary version */ var DIARY_VERSION = 'v1.0.0';
 function viewHome() {
   document.body.removeAttribute('data-stage');
   var sel = selRoom(), rooms = sortedRooms(), all = S.plants.filter(function (q) { return !q.archived; }).sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
@@ -1430,6 +1433,7 @@ function viewHome() {
   }
   else h += '<div class="bento">' + ps.map(function (p, i) { return cardHTML(p, i, n); }).join('') + '</div>';
   h += '<p class="storline" id="storline">\u00a0</p>';
+  /* diary version */ h += '<!-- diary version --><p class="diaryver">' + DIARY_VERSION + '</p>';
   h += '<nav class="dock pill" aria-label="Main"><a class="jr" href="#/">' + ico('book') + '<span><small>Journal</small><b>All plants</b></span></a><a class="newp" href="#/new">' + ico('plus') + ' New plant</a></nav>';
   app.innerHTML = h + qcamHTML(); qcamWire();
   storageInfo().then(function (o) {
