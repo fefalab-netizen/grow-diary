@@ -1413,7 +1413,7 @@ function cardHTML(p, i, n) {
     '<div class="cbody"><div class="cname">' + esc(p.name) + '</div>' + (p.strain ? '<div class="cstrain">' + esc(p.strain) + '</div>' : '') +
     '<span class="badge">' + esc(s.short) + '</span><div class="cday">' + (plantDay(p) < 1 ? 'Germinating' : 'Day ' + plantDay(p)) + '</div>' + cardExtras(p) + '</div></a>';
 }
-/* diary version */ var DIARY_VERSION = 'v1.0.2';
+/* diary version */ var DIARY_VERSION = 'v1.0.3';
 function viewHome() {
   document.body.removeAttribute('data-stage');
   var sel = selRoom(), rooms = sortedRooms(), all = S.plants.filter(function (q) { return !q.archived; }).sort(function (a, b) { return (a.created || 0) - (b.created || 0); });
@@ -1433,10 +1433,11 @@ function viewHome() {
   });
   if (sel === 'all') h += '<button class="rchip more" data-act="roommanage" aria-label="Manage rooms">' + ico('dots') + '</button>';
   h += '<button class="rchip add" data-act="roomadd">+ Room</button></nav>';
-  h += nb27Strip(sel);
+  var strip = nb27Strip(sel), sun = '';
   if (cr && nb27Type(cr) === 'outdoor') { var si = window.__sunMapRoomInfo ? window.__sunMapRoomInfo(cr.id) : null;
-    h += si ? '<a class="nb37sig" href="#/sol?g=' + encodeURIComponent(si.id) + '">☀️ ' + esc(si.name) + (si.plotCount ? ' · ~' + si.avgHours.toFixed(1) + ' h sun today' : '') + '</a>'
-      : '<a class="nb37sig todo" href="#/sol?room=' + encodeURIComponent(cr.id) + '">☀️ Link Sun Map</a>'; }
+    sun = si ? '<a class="nb37sig" href="#/sol?g=' + encodeURIComponent(si.id) + '" title="' + esc(si.name) + '">📌' + (si.plotCount ? ' ~' + si.avgHours.toFixed(1) + ' h' : '') + '</a>'
+      : '<a class="nb37sig todo" href="#/sol?room=' + encodeURIComponent(cr.id) + '">📌 Link Sun Map</a>'; }
+  if (strip || sun) h += '<div class="nb42row">' + strip + sun + '</div>';
   h += homeExtras();
   nb26Room = sel;
   if (!all.length) h += '<div class="empty">' + ico('leaf') + '<h2>Plant your first seed</h2><p>Add a plant, then log photos, heights, pH and feedings as it grows.</p><a class="btn pri" href="#/new">+ New plant</a></div>';
@@ -6326,7 +6327,7 @@ var vcbs = [];
 document.addEventListener('visibilitychange', function () { vcbs.forEach(function (f) { f(!document.hidden && !window.GAME_ON); }); });
 
 /* ---------- mode manager ---------- */
-var mode = lget(KEY); if (mode !== 'full' && mode !== 'light' && mode !== 'off') mode = 'full';
+var mode = lget(KEY); if (mode !== 'full' && mode !== 'light' && mode !== 'off') mode = 'off';
 var auto = lget(KEYA) === '1', autoWhy = lget(KEYA + 'Why') || '';
 function eff() { return mode === 'full' && auto ? 'light' : mode; }
 var listeners = [];
@@ -6698,6 +6699,10 @@ body.nb34-on #app{display:none}
 #nb34 .sgok{color:#8fe39a;font-size:12px}
 .nb37sig{display:inline-flex;align-items:center;gap:4px;margin:-2px 0 4px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,200,90,.45);background:rgba(255,190,70,.10);color:#ffd98a;font-size:13px;text-decoration:none;max-width:100%}
 .nb37sig.todo{opacity:.75;border-style:dashed}
+/* v1.0.3 climate + sun in one row */ .nb42row{display:flex;align-items:stretch;gap:6px;margin:-2px 0 10px;min-width:0}
+.nb42row .nb27-strip{flex:1 1 auto;width:auto;min-width:0;margin:0;white-space:nowrap;overflow:hidden}
+.nb42row .nb27-strip small{flex:none}
+.nb42row .nb37sig{flex:none;margin:0;white-space:nowrap;font-size:12.5px;padding:5px 10px}
 .nb34btn{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;border:1px solid rgba(255,220,180,.55);background:radial-gradient(circle at 34% 30%,#ffc27a 0,#ff8a1f 55%,#e25c00 100%);box-shadow:0 0 0 3px rgba(255,138,31,.16),0 0 14px rgba(255,138,31,.55);-webkit-tap-highlight-color:transparent}
 .nb34btn + .bugbtn{margin-left:8px}
 .nb34btn svg{display:block;width:26px;height:26px;pointer-events:none;filter:drop-shadow(0 1px 0 rgba(90,30,0,.45))}
