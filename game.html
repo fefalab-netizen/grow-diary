@@ -363,7 +363,7 @@ var GAME = window.GAME = (function () {
       else if (g === 'nextwave') contWave(); else if (g === 'club') openClub(st === 'summary' ? 'summary' : 'break');
       else if (g === 'ctab') { clubTab = b.getAttribute('data-t'); clubMsg = ''; showClub(); var cp = cardEl.querySelector('.gm-panel'); if (cp) cp.scrollTop = 0; }
       else if (g === 'sell') { sellJar(+b.getAttribute('data-j')); if (storyPlayPend(st)) return; showClub(); } else if (g === 'buy') { buyTool(b.getAttribute('data-t')); showClub(); }
-      else if (g === 'upg') { buyUp(b.getAttribute('data-u')); showClub(); } else if (g === 'cback') { if (clubBack === 'seedpick') { showSeedPick(seedPickN); return; } clubClose(); } else if (g === 'sbuy') { buySeeds(b.getAttribute('data-s')); showClub(); } else if (g === 'sp') { seedPickSet(+b.getAttribute('data-i'), b.value); showSeedPick(seedPickN); } else if (g === 'sall') { seedFillAll(); showSeedPick(seedPickN); } else if (g === 'sgo') { seedPlant(); } else if (g === 'sshop') { seedPickN = seedPickN; clubBack = 'seedpick'; clubTab = 'seeds'; clubMsg = ''; showClub(); }
+      else if (g === 'upg') { buyUp(b.getAttribute('data-u')); showClub(); } else if (g === 'cback') { if (clubBack === 'seedpick') { showSeedPick(seedPickN); return; } clubClose(); } else if (g === 'sbuy') { buySeeds(b.getAttribute('data-s')); showClub(); } else if (g === 'sall') { seedFillAll(); showSeedPick(seedPickN); } else if (g === 'sgo') { seedPlant(); } else if (g === 'sshop') { seedPickN = seedPickN; clubBack = 'seedpick'; clubTab = 'seeds'; clubMsg = ''; showClub(); }
       else if (g === 'feed') { if (feed && !feed.k) { feedChosen(b.getAttribute('data-k')); } }
       else if (g === 'ph') measurePh(); else if (g === 'skip') { if (st === 'story') storyEnd(); else comicEnd(); } else if (g === 'cpick') { if (storyOn()) { story.pick = +b.getAttribute('data-i'); storySave(); } showClub(); } else if (g === 'info') infoToggle(); else if (g === 'story') startComic(false);
       else if (g === 'tool') useTool(b.getAttribute('data-t'));
@@ -1777,13 +1777,13 @@ function newGame() { storyReset(); score = 0; kills = 0; jars = []; rooms = [nul
     function badge(nm) { var sd = seedInfo(nm); return (w.names.indexOf(nm) >= 0 || (w.purple && sd.tr === 'purple')) ? ' [Order]' : ''; }
     var h = '<h2>Choose your seeds</h2><p class="gm-coins">You have ' + coinH(coins) + '</p>' + storyNote();
     for (var k = 0; k < np; k++) {
-      h += '<div class="gm-sdpot"><b>Pot ' + (k + 1) + '</b><select data-g="sp" data-i="' + k + '" aria-label="Seed for pot ' + (k + 1) + '">' + owned.map(function (nm) {
+      h += '<div class="gm-sdpot"><b>Pot ' + (k + 1) + '</b><select data-sp="1" data-i="' + k + '" aria-label="Seed for pot ' + (k + 1) + '">' + owned.map(function (nm) {
         return '<option value="' + nm + '"' + (seedPicks[k] === nm ? ' selected' : '') + '>' + nm + (nm === PATIO ? ' (∞)' : ' ×' + seedHave(nm)) + badge(nm) + '</option>'; }).join('') + '</select></div>';
     }
     h += '<p class="gm-note">Your seeds: ' + owned.map(function (nm) { return nm + ' ' + (nm === PATIO ? '∞' : '×' + seedHave(nm)) + (badge(nm) ? ' <span class="gm-sdtag">Order</span>' : ''); }).join(' · ') + '</p>';
     h += '<div class="gm-btns"><button type="button" class="gm-go" data-g="sgo">Plant ▶</button>' + (np > 1 ? '<button type="button" class="gm-alt" data-g="sall">Fill all with ' + seedPicks[0] + '</button>' : '') + '<button type="button" class="gm-alt gm-clubb" data-g="sshop">Buy seeds</button></div>';
     card(h); cardEl.querySelector('.gm-panel').classList.add('gm-club');
-    cardEl.querySelectorAll('select[data-g=sp]').forEach(function (sl) { sl.addEventListener('change', function () { seedPickSet(+sl.getAttribute('data-i'), sl.value); showSeedPick(seedPickN); }); });
+    cardEl.querySelectorAll('select[data-sp]').forEach(function (sl) { sl.addEventListener('change', function () { seedPickSet(+sl.getAttribute('data-i'), sl.value); showSeedPick(seedPickN); }); });
   }
   function seedUsed(nm, except) { var c = 0; seedPicks.forEach(function (x, i) { if (x === nm && i !== except) c++; }); return c; }
   function seedFixPicks() { seedPicks.forEach(function (x, i) { if (x !== PATIO && seedUsed(x, -1) > seedHave(x)) seedPicks[i] = PATIO; }); }
